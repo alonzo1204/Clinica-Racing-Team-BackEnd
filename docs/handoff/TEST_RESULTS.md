@@ -1,10 +1,8 @@
-# Evidencia MP-02
+# Verificación MP-03
 
-Windows, Node 24, clúster PostgreSQL 18 temporal exclusivo en loopback 55432, datos sintéticos y adaptadores de memoria. Servicio preexistente fuera de pruebas. Clúster temporal detenido y .env.test temporal retirado.
+Windows, Node 24.19, PostgreSQL 18 temporal en 127.0.0.1:55432 con datos sintéticos. Directorios temporales para imágenes de pruebas. Clúster de prueba detenido. No se utilizaron bases de desarrollo ni producción.
 
-- npm run db:migrate → db:migrate:status → db:migrate:undo → db:migrate y npm run admin:bootstrap por tubería. Éxito en base aislada. Rollback vacío y rechazo sobre evidencia cubiertos también por integración.
-- Primer typecheck detectó campo phone_verified_at omitido y después tipo desconocido en hook de prueba. Ambos corregidos. Ejecuciones parciales previas de test:unit y test:integration aprobadas.
-- Validación consolidada final. npm run typecheck, lint, format:check y build pasaron. npm test pasó 48 casos en 5 archivos, 29 unitarios y 19 de integración, sin fallos ni omisiones. Incluye cobertura MP-01.
-- Probados login, bloqueo, expiración, revocación, concurrencia de rotación y consumo, aislamiento RBAC y de propósito, reenvíos, límites, OTP gestionado y local, recuperación, enumeración y ausencia o fallo del proveedor.
-- Tras pasar las pruebas, PowerShell trató una advertencia LF/CRLF de Git como error. Repetición independiente de git diff --check con código 0. Sin cambios de configuración global.
-- No ejecutados Docker, GitHub Actions, navegador Angular ni envíos reales. La aceptación simulada de envío no demuestra entrega externa.
+- Umzug desde base vacía con db:migrate, db:migrate:status, db:migrate:undo, reaplicación y estado sin pendientes. Prueba adicional desde MP-02 con propietario ya inicializado. Reversión denegada con datos.
+- Validación consolidada final. npm run typecheck, npm run lint, npm run format:check y npm run build pasaron. db:migrate, db:migrate:undo y db:migrate pasaron. npm run media:cleanup en esquema vacío devolvió cleaned=0.
+- npm test pasó 61 casos en 7 archivos, 33 unitarios y 28 de integración, cero fallos y omisiones. 13 casos nuevos cubren validación, concurrencia, autorización, auditoría y rollback, protección de originales, límites, orientación, variantes, referencias y compensación idempotente.
+- OpenAPI contiene 32 operaciones totales. No se ejecutaron CI remota, Docker, proveedores reales ni antimalware. La suite completa no se repitió tras los cambios exclusivamente documentales.

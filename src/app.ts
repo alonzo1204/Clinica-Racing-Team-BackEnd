@@ -1,3 +1,7 @@
+import { Store } from "./modules/identity/store.js";
+import { publicRoutes } from "./modules/business.routes.js";
+import { LocalStorage } from "./modules/media/storage.js";
+import { MediaService } from "./modules/media/media.service.js";
 import {
   adminRoutes,
   type IdentityOptions,
@@ -49,7 +53,16 @@ export function createApp(
   );
   app.use(express.json({ limit: c.HTTP_BODY_LIMIT }));
   app.use(c.API_PREFIX, routes(probe));
-  if (identity) app.use(c.API_PREFIX + "/admin", adminRoutes(c, identity));
+  if (identity) {
+    const store = new Store(identity.db);
+    const media = new MediaService(
+      store,
+      c,
+      identity.storage ?? LocalStorage.forEnvironment(c.NODE_ENV),
+    );
+    app.use(c.API_PREFIX + "/public", publicRoutes(store, media));
+    app.use(c.API_PREFIX + "/admin", adminRoutes(c, identity, media));
+  }
   app.use(() => {
     throw new NotFoundError();
   });

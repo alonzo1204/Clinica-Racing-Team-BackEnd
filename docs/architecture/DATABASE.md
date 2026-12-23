@@ -44,3 +44,11 @@ Nombres conceptuales adicionales. CustomerAccount y AuthSession separados de Adm
 admins usa UUID, correo normalizado único, teléfono único y fechas de verificación independientes. roles y permissions se unen mediante role_permissions y admin_roles con PK compuestas y FK. auth_sessions guarda generaciones con digest único e índice parcial de una generación actual por familia. Bloquear primero administrador y luego sesión al renovar. Un replay se registra y confirma antes del rechazo.
 
 verification_challenges asocia sujeto lógico con espacio de nombres, propósito, canal, huellas HMAC de destino e IP, entrega y vencimiento. Índice único parcial de pendiente por sujeto y propósito e índices temporales por sujeto, destino, fuente y canal. Bloqueos transaccionales consultivos ordenados para cuotas y FOR UPDATE para consumo. security_events guarda referencias, actor opcional y metadatos mínimos. Índices por actor, tiempo e IP seudonimizada. Restringir borrado al nivel de permisos operativos. Down solo para esquema recién inicializado, se detiene ante cuentas, eventos o desafíos. Sin borrado automático de evidencias.
+
+## Migración 202612230002-business-media
+
+business_settings tiene UUID y fila única con versión para control optimista, columnas tipadas de negocio, horarios, ubicación, redes, teléfonos y SEO JSONB validados con Zod. logo_id y favicon_id referencian media_assets. PATCH bloquea la fila y verifica versión y recursos de branding en orden determinista. Archivo y limpieza bloquean cada activo y comprueban referencias vigentes. Extender esta comprobación al añadir entidades propietarias.
+
+media_assets utiliza UUID externo y clave física UUID distinta y única. Clasificación y propósito vinculados por restricciones. Derivados en variants JSONB con dimensiones, bytes y checksum. Fechas UTC de creación, disponibilidad, edición, archivo y limpieza. Índices por orden de publicación, autor y limpieza pendiente. La baja lógica es archived.
+
+audit_logs tiene FK de administrador o proceso excluyentes, correlación UUID, estados filtrados, motivo codificado e índices por fecha, actor, recurso y acción. No hay retención automática. La reversión explícita retira únicamente permisos de MP-03 y se bloquea con medios, auditoría o configuración modificada. La migración de MP-02 permanece intacta.

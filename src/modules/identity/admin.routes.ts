@@ -1,3 +1,6 @@
+import { businessRoutes } from "../business.routes.js";
+import type { MediaService } from "../media/media.service.js";
+import type { StorageProvider } from "../media/storage.js";
 import {
   Router,
   type Request,
@@ -33,6 +36,7 @@ import { IdentityVerification } from "./verification.js";
 export interface IdentityOptions {
   db: Sequelize;
   providers?: Providers;
+  storage?: StorageProvider;
 }
 const cookie = "__Host-crt-refresh";
 const flags = {
@@ -58,7 +62,11 @@ function limit(max: number) {
   });
 }
 const accepted = { accepted: true };
-export function adminRoutes(c: Config, { db, providers }: IdentityOptions) {
+export function adminRoutes(
+  c: Config,
+  { db, providers }: IdentityOptions,
+  media: MediaService,
+) {
   const router = Router(),
     store = new Store(db);
   const sessions = new Sessions(
@@ -325,5 +333,6 @@ export function adminRoutes(c: Config, { db, providers }: IdentityOptions) {
         ),
       ),
   );
+  router.use(businessRoutes(c, store, media, requirePermission));
   return router;
 }

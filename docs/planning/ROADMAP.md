@@ -1,13 +1,13 @@
 # Roadmap oficial V2.2
 
-Las dependencias son técnicas. No implican autorización de inicio. Los números de fase se expresan sin prefijo en la columna de dependencias. Los códigos T y D remiten a [DECISIONS](DECISIONS.md). Cada fase requiere alcance aceptado y evidencia de los criterios aplicables. Omitir opciones descartadas y documentar su impacto. MP-02 es el último alcance autorizado. Identidad probada localmente. Proveedores pendientes.
+Las dependencias son técnicas. No implican autorización de inicio. Los números de fase se expresan sin prefijo en la columna de dependencias. Los códigos T y D remiten a [DECISIONS](DECISIONS.md). Cada fase requiere alcance aceptado y evidencia de los criterios aplicables. Omitir opciones descartadas y documentar su impacto. MP-03 es el último alcance autorizado. Identidad probada localmente. Proveedores pendientes.
 
 | MP | Fase | Depende de | Criterio de aceptación futuro o documental | Decisión bloqueante |
 |---|---|---|---|---|
 | MP-00 | Architecture & Project Planning | — | Alcance, reglas, decisiones, arquitectura y cuatro informes enlazados. IDs preservados. | Cerrada por encargo MP-01. |
 | MP-01 | Backend Foundation & Database Infrastructure | 00 | Arranque validado, estado de disponibilidad, errores uniformes, conexión y migración de prueba aislada, pruebas de base repetibles. | Verificar entorno y alcance V2.2. |
 | MP-02 | Authentication, Administrators, RBAC & Multi-Channel Verification | 01 | Acceso denegado por defecto, sesión revocable y pruebas positivas y negativas por acción. | T10 resuelta, matriz inicial implementada. Presupuesto y proveedores para entrega real pendientes. |
-| MP-03 | Business Settings, Audit & Media | 02 | Configuración pública filtrada, cambios auditables, evidencia privada inaccesible al público. | D15, D16, archivos y auditoría. |
+| MP-03 | Business Settings, Audit & Media | 02 | Configuración pública filtrada, cambios auditables, evidencia privada inaccesible al público. | Verificado localmente. Proveedor y retención pendientes antes de producción. |
 | MP-04 | Workshop CMS, Services, Banners & Gallery | 03 | Solo contenido vigente visible, sin registro operativo. | Contenido público y política editorial. |
 | MP-05 | Product Catalog, Brands & Categories | 03 | Publicar y archivar, verificar visibilidad en detalle y listado, filtros y modalidad de contacto elegida. | Atributos y compatibilidades. |
 | MP-06 | Motorcycle Catalog & Specifications | 03 y marcas de 05 si se comparten | Ficha por unidad, galería y estado coherente en todas las vistas. | Ficha y estados de publicación. |

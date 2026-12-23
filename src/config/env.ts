@@ -25,6 +25,13 @@ const origin = z
   });
 const secret = z.string().regex(/^[a-f0-9]{64}$/);
 const schema = z.object({
+  MEDIA_MAX_BYTES: positive.pipe(z.number().max(16777216)).default(10485760),
+  MEDIA_MAX_PIXELS: positive.pipe(z.number().max(40000000)).default(25000000),
+  MEDIA_MAX_DIMENSION: positive.pipe(z.number().max(16000)).default(10000),
+  MEDIA_THUMBNAIL: positive.pipe(z.number().max(1024)).default(320),
+  MEDIA_MEDIUM: positive.pipe(z.number().max(2048)).default(800),
+  MEDIA_LARGE: positive.pipe(z.number().max(4096)).default(1600),
+  MEDIA_QUALITY: positive.pipe(z.number().max(100)).default(82),
   JWT_SECRET: secret,
   OTP_SECRET: secret,
   SMS_DAILY_LIMIT: z
@@ -90,6 +97,8 @@ export function parseConfig(
         result.error.issues.map((i) => i.path.join(".")).join(", "),
     );
   const c = result.data;
+  if (c.MEDIA_THUMBNAIL > c.MEDIA_MEDIUM || c.MEDIA_MEDIUM > c.MEDIA_LARGE)
+    throw Error("Invalid media sizes");
   if (c.JWT_SECRET === c.OTP_SECRET) throw Error("Separate secrets required");
   if (
     c.NODE_ENV === "production" &&

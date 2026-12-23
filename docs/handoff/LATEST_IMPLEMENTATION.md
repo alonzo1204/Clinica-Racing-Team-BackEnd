@@ -1,6 +1,6 @@
-# Entrega MP-02
+# Última entrega · MP-03
 
-- src/database/migrations/202612230001-admin-identity.ts incorpora ocho tablas y matriz RBAC inicial. Migración explícita, rollback protegido y primer propietario mediante npm run admin:bootstrap con stdin.
-- src/modules/identity centraliza permisos, sesiones, credenciales, recuperación y rutas. src/modules/verification separa desafío y transporte. Store usa consultas parametrizadas con la conexión Sequelize y transacciones existentes.
-- Express, entorno, redacción, plantillas, lockfile, contrato OpenAPI y CI adaptados. Nuevas dependencias jose 6.3.1, argon2 0.44.0, cookie 1.1.1 y libphonenumber-js 1.13.19.
-- README y docs describen operación y límites. Sin integración comercial, frontend, proveedores, commit ni push.
+- src/database/migrations/202612230002-business-media.ts crea business_settings, media_assets, audit_logs y cinco permisos adicionales. Reutiliza business.settings.manage. Sin cambios en la migración MP-02.
+- src/modules/settings, audit, media y business.routes.ts añaden diez operaciones documentadas en OpenAPI. Se reutilizan autenticación, permisos, errores, validación, respuesta y transacciones existentes.
+- Sharp 0.35.6 valida imágenes y genera WebP. Proveedor local, compensación y comando explícito media:cleanup. Sin SDK externos. Actualizados entorno, README, diseño, decisiones y roadmap.
+- Sin modificaciones en frontend o JL System. Sin commit ni push.

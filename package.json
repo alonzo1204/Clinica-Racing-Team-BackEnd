@@ -21,7 +21,8 @@
     "db:migrate": "tsx src/database/cli.ts migrate",
     "db:migrate:status": "tsx src/database/cli.ts status",
     "db:migrate:undo": "tsx src/database/cli.ts undo",
-    "db:seed": "tsx src/database/cli.ts seed"
+    "db:seed": "tsx src/database/cli.ts seed",
+    "media:cleanup": "tsx src/modules/media/cleanup.ts"
   },
   "dependencies": {
     "argon2": "^0.44.0",
@@ -36,6 +37,7 @@
     "pg-hstore": "^2.0.0",
     "pino": "^10.0.0",
     "sequelize": "^6.0.0",
+    "sharp": "^0.35.6",
     "zod": "^4.0.0"
   },
   "devDependencies": {

@@ -1,7 +1,7 @@
-# Pendientes tras MP-02
+# Revisión tras MP-03
 
-- BLOQUEADO POR PROVEEDOR para entrega real, verificación y recuperación pública efectiva. Elegir correo y SMS, aprobar credenciales externas, origen de enlaces, callback autenticado, presupuesto y regiones. Verificar SMS en Perú antes del lanzamiento. Sin bypass operativo. Procedimiento de contingencia en README.
-- Un operador autorizado debe configurar JWT_SECRET y OTP_SECRET independientes, aplicar migración e inicializar propietario para cada instalación nueva. Restringir acceso al rol de base y a la CLI.
-- Validar topología HTTPS same-site, CORS, CSRF y renovación de una sola petición a la vez en Angular. Limitador HTTP por proceso. Revisar proxy, límites distribuidos y retención de eventos antes del despliegue.
-- La solicitud pública de recuperación despacha en proceso tras responder. Puede perderse ante reinicios. Evaluar outbox durable antes de habilitar proveedor real. Evaluar latencia del verificador gestionado bajo bloqueo, política de recuperación del propietario y privilegios iniciales.
-- Docker y CI aún sin evidencia de ejecución. Requiere revisión del propietario antes de MP-03.
+- Aprobar proveedor de objetos persistente, política de retención y respaldo, controles de acceso y evaluación de antimalware. El proveedor local queda deshabilitado en producción. No existe purga de auditoría o archivados.
+- Revisar límites de carga y memoria bajo tráfico concurrente. Los fallos físicos externos se detectan al leer. No existe reconciliación periódica. El comando manual solo actúa sobre claves registradas elegibles.
+- Ampliar el control de referencias antes de añadir propietarios de archivos. No abrir cargas públicas de comprobantes ni acceso general a privados.
+- Pendientes MP-02. Proveedores reales de correo y SMS, origen de enlaces, presupuesto, áreas permitidas, callbacks, recuperación operativa y prueba en Perú. SMS_OTP obligatorio antes de V1. Verificar topología HTTPS, CSRF y cuotas por proceso.
+- CI remota y Docker siguen sin verificación local. Revisión y aprobación del propietario antes de MP-04.

@@ -1,5 +1,5 @@
-# MP-02 · Identidad administrativa
+# MP-03 · Configuración, auditoría y medios
 
-VERIFIED localmente para el alcance MP-02 sobre fc148db. JWT, familias de sesión, RBAC, CLI de inicialización, eventos de seguridad, verificación y recuperación con pruebas aisladas. Los proveedores reales de EMAIL_LINK, EMAIL_OTP y SMS_OTP están deshabilitados. SMS_OTP sigue siendo obligatorio para V1. No se han creado administradores en desarrollo ni producción.
+VERIFIED localmente sobre 8f2507b. Configuración pública filtrada y edición versionada, auditoría de negocio, imágenes procesadas y almacenamiento local de desarrollo y prueba. Identidad MP-02 conservada. Sin proveedores externos ni módulos de fases posteriores.
 
-Revisar [resultados](TEST_RESULTS.md), [pendientes](PENDING_REVIEW.md) y [roadmap](../planning/ROADMAP.md). Detenido hasta aprobación. MP-03 no iniciado.
+Producción sin proveedor de medios habilitado. SMS_OTP obligatorio para V1, correo y SMS reales aún bloqueados por proveedor. Revisar [resultados](TEST_RESULTS.md) y [pendientes](PENDING_REVIEW.md). MP-04 no iniciado. Esperar autorización.

@@ -43,3 +43,15 @@ Registrar cambios con fecha, fuente, alternativa, impacto y evidencia.
 ## MP-02 · Decisiones de implementación
 
 D16 tiene una matriz inicial cerrada owner, auditor y operator. Sin edición arbitraria de permisos. jose para JWT con algoritmo fijado, argon2 para hash, cookie para lectura de cabecera y libphonenumber-js para normalización internacional. Sin SDK de SMS o correo. Proveedor, remitente, origen de enlaces, presupuesto, regiones, política de conservación y pruebas de entrega real pendientes antes de V1.
+
+## MP-03 · Decisiones implementadas
+
+| Rol | Permisos vinculados a MP-03 |
+|---|---|
+| owner | business.settings.read, business.settings.manage existente, audit.read, media.read, media.manage, media.private.read |
+| auditor | business.settings.read, audit.read |
+| operator | media.read y media.manage públicos |
+
+Para privados se exige permiso adicional y coincidencia de creador en cada acceso. Ningún rol recibe acceso global a evidencias de pago. Las futuras reglas del recurso propietario serán obligatorias en MP-09 y MP-11. Subida binaria autenticada para limitar bytes antes de Sharp sin dependencias multipart. Sharp es la única dependencia nueva para decodificación real y transformación. Las variantes son un conjunto fijo por activo sin ciclo de vida independiente.
+
+PENDING proveedor de objetos, persistencia, copia y recuperación, retención de medios y auditoría, permisos operativos de base y evaluación de antimalware especializado antes de producción. Continúan pendientes correo y SMS de MP-02. Ningún proveedor contratado.

@@ -139,3 +139,4 @@ dist
 !.env.example
 !.env.test.example
 *.tsbuildinfo
+.crt-media*/

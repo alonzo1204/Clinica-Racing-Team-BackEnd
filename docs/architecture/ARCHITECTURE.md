@@ -41,7 +41,7 @@ Errores homogéneos con code, message, requestId y detalles de campo seguros. Di
 
 src/server.ts valida entorno, verifica PostgreSQL y abre HTTP. src/app.ts construye Express sin escuchar. routes/index.ts monta modules/health con sonda inyectada. shared separa errores, middleware, validación y respuesta. Zod deposita entradas validadas en res.locals.input sin mutar query de Express 5. Reserva controladores, repositorios y adaptadores para responsabilidades reales. Futuras rutas de módulo pueden incorporar controller, service, schema, model y types con un único dueño de cada regla. Sin directorios vacíos.
 
-El contrato estático [OpenAPI](../../openapi.json) cubre los tres GET. Propuesta de listados con page y pageSize acotados, sort por campos permitidos, filtros tipados por módulo y desempate por ID. Logger técnico por plantilla de ruta, nunca URL cruda. La auditoría de negocio llegará en MP-03. El limitador en memoria es por proceso. Antes de usar cookies de autenticación implementar defensa CSRF. El timeout de readiness es 2,5 s y el de apagado 10 s.
+El contrato estático [OpenAPI](../../openapi.json) cubre salud, administración y operaciones MP-03. Propuesta de listados con page y pageSize acotados, sort por campos permitidos, filtros tipados por módulo y desempate por ID. Logger técnico por plantilla de ruta, nunca URL cruda. La auditoría de negocio se implementó en MP-03. El limitador en memoria es por proceso. Antes de usar cookies de autenticación implementar defensa CSRF. El timeout de readiness es 2,5 s y el de apagado 10 s.
 
 ## 6. ARQUITECTURA DE IDENTIDAD Y OTP
 
@@ -277,3 +277,13 @@ JWT HS256 con issuer crt-identity, audiencia crt-admin, tipo at+jwt, duración 5
 La cookie se envía automáticamente. Cada escritura exige Origin exacto y X-CRT-CSRF=1, encabezado no simple que obliga a preflight entre orígenes. La política requiere frontend y API del mismo sitio. Mantener lista de orígenes confiables mínima. No protege de XSS en un origen permitido. No almacenar tokens en localStorage. El límite HTTP por IP es local al proceso y presupone proxy no confiable.
 
 Verification admite modo local y gestionado con referencia de proveedor y señal de cancelación. EMAIL_LINK requiere modo local. El adaptador futuro formará la URL desde origen configurado de confianza, nunca Host de la solicitud. Entregar secreto al cliente mediante fragmento, eliminarlo de la navegación y enviarlo por POST. Ningún proveedor se instancia en el arranque real. Pruebas inyectan adaptadores test en memoria. SMS_OTP obligatorio para V1, todavía no operativo. Antes de habilitarlo aprobar países, coste, cuota y callbacks autenticados. Interfaz peruana futura con +51 y números E.164.
+
+## MP-03 · Configuración, auditoría y archivos
+
+business.routes monta lecturas públicas separadas y reutiliza el guard administrativo de identidad con sesión, CSRF, autorización y Store. Las escrituras críticas vuelven a comprobar permisos dentro de la transacción. Los listados se ordenan por created_at e id descendentes, page desde 1 y pageSize 20 por defecto, máximo 100.
+
+AuditService registra en la transacción comercial actor o proceso, correlación, acción, recurso y cambios limitados por esquema. Instantáneas de versión, referencias, horarios, categoría y estado según corresponda. Los demás cambios indican nombres de campos, sin valores de contacto, texto libre, archivos, claves físicas ni credenciales. Sin rutas para editar o purgar. SecurityEvent mantiene los eventos de identidad. La inmutabilidad es de API, no una garantía contra administradores de PostgreSQL.
+
+StorageProvider ofrece escritura exclusiva, lectura, retirada controlada y lectura temporal con autorización. Adaptador local solo para desarrollo y pruebas. No se publican claves físicas ni enlaces privados permanentes. Sharp comprueba firma, formato declarado, límites y decodificación. Rechaza SVG y animaciones detectadas. Rota por EXIF, retira metadatos y genera tres tamaños WebP sin ampliar. No guarda original público. El original privado no se transforma y se entrega como adjunto tras verificar permiso, creador e integridad.
+
+El manifiesto pending y su auditoría se confirman antes de escribir. Cada objeto se relee y se contrasta su SHA-256 antes de pasar a available. Si falla se registra failed y se intenta compensación. Un fallo antes de compensar queda recuperable con la CLI. Ante pérdida o corrupción detectada en lectura el recurso deja de estar disponible. La recuperación no sustituye las copias de seguridad. No se han implementado OCR ni trabajos de MP-14.

@@ -1,6 +1,6 @@
 # Clínica Racing Team · Backend
 
-MP-02 incorpora identidad administrativa y verificación. [Alcance V2.2](docs/planning/PROJECT_SCOPE.md) · [Estado](docs/handoff/CURRENT_STATUS.md) · [Arquitectura](docs/architecture/ARCHITECTURE.md).
+MP-03 incorpora configuración comercial, auditoría y gestión de imágenes. [Alcance V2.2](docs/planning/PROJECT_SCOPE.md) · [Estado](docs/handoff/CURRENT_STATUS.md) · [Arquitectura](docs/architecture/ARCHITECTURE.md).
 
 ## Inicio local en Windows
 
@@ -105,3 +105,23 @@ La clave solo viaja por la tubería en memoria. No redirigir a archivo ni regist
 Usar HTTPS, un frontend del mismo sitio y origen incluido en CORS_ORIGINS. Angular mantiene accessToken solo en memoria. En cada escritura enviar Origin del navegador y X-CRT-CSRF con valor 1, y usar withCredentials en login, renovación y cierre. En rutas privadas añadir Authorization Bearer. Sincronizar renovaciones entre pestañas. Ver [contrato](openapi.json) y [políticas](docs/architecture/BUSINESS_RULES.md).
 
 No hay proveedor operativo. El envío solicitado no implica entrega. No existe recuperación pública efectiva hasta disponer de correo verificado y proveedor real. Si se pierde el acceso, suspender operaciones sensibles, verificar al responsable por canal independiente con doble aprobación y registrar incidencia. Un operador autorizado puede bloquear la cuenta afectada y revocar sesiones mediante el procedimiento administrativo disponible. Si se pierde el propietario, escalar al custodio de infraestructura, preservar evidencia, restaurar desde copia autorizada en entorno controlado o aprobar un procedimiento excepcional revisado para rotar credenciales, invalidar desafíos y sesiones y auditar el cambio. Nunca vaciar tablas, repetir bootstrap ni marcar canales como verificados manualmente.
+
+## MP-03 · Configuración y medios
+
+Aplicar `npm run db:migrate` sobre el destino autorizado. Configuración inicial vacía, versión 0. GET /api/v1/admin/settings devuelve la versión que debe acompañar los cambios en PATCH. Los objetos enviados reemplazan su campo completo. Si llega 409, releer y reconciliar antes de guardar. GET /api/v1/public/settings excluye razón social, RUC, versión e identificadores internos de configuración. Los datos de contacto son públicos por diseño. No guardar secretos en campos comerciales.
+
+Para POST /api/v1/admin/media?purpose=branding enviar bytes directos con Content-Type image/jpeg, image/png o image/webp, encabezado opcional X-File-Name, bearer, Origin autorizado y X-CRT-CSRF. No usar multipart ni base64. Propósitos públicos branding, banner, service, gallery, product, motorcycle y prize. receipt es exclusivamente privado y administrativo. Los archivos públicos solo se muestran en /api/v1/public/media/{id}/{variant} con thumbnail, medium o large. Usar solo activos de branding disponibles para logoId y faviconId. DELETE archiva sin eliminación física. [OpenAPI](openapi.json) describe permisos, errores y parámetros.
+
+| Variable | Valor técnico inicial revisable |
+|---|---:|
+| MEDIA_MAX_BYTES | 10485760 (10 MiB) |
+| MEDIA_MAX_PIXELS | 25000000 |
+| MEDIA_MAX_DIMENSION | 10000 por lado |
+| MEDIA_THUMBNAIL | 320 px |
+| MEDIA_MEDIUM | 800 px |
+| MEDIA_LARGE | 1600 px |
+| MEDIA_QUALITY | 82 |
+
+El proveedor local usa .crt-media-development o .crt-media-test desde la raíz del backend con subdirectorios public y private fuera de cualquier webroot. Restringir permisos del sistema operativo a la cuenta de servicio. No compartir directorios entre entornos ni servirlos como estáticos. Producción devuelve 503 en operaciones de almacenamiento hasta aprobar e implementar un proveedor persistente.
+
+`npm run media:cleanup` procesa hasta 100 registros fallidos o pendientes de más de una hora por invocación. Ejecutar manualmente desde la raíz, verificando entorno y base. Repetible. No recorre archivos desconocidos sin manifiesto, no purga archivados ni evidencias privadas que estuvieron disponibles. Sin programador automático.

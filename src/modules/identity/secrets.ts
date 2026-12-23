@@ -24,12 +24,15 @@ export const digest = (value: string) =>
 const issuer = "crt-identity",
   audience = "crt-admin";
 export class Tokens {
-  constructor(private readonly key: Uint8Array) {}
+  constructor(
+    private readonly key: Uint8Array,
+    private readonly target: "crt-customer" | "crt-admin" = audience,
+  ) {}
   async sign(admin: string, session: string) {
     return new SignJWT({ sid: session })
       .setProtectedHeader({ alg: "HS256", typ: "at+jwt" })
       .setIssuer(issuer)
-      .setAudience(audience)
+      .setAudience(this.target)
       .setSubject(admin)
       .setIssuedAt()
       .setExpirationTime("5m")
@@ -39,7 +42,7 @@ export class Tokens {
     try {
       const { payload } = await jwtVerify(raw, this.key, {
         issuer,
-        audience,
+        audience: this.target,
         algorithms: ["HS256"],
         typ: "at+jwt",
         requiredClaims: ["sub", "sid", "exp", "iat"],

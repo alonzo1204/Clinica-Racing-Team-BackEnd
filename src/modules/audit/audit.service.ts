@@ -29,6 +29,12 @@ export const filters = z
         "product_compatibility",
         "promotion",
         "raffle_event",
+        "customer",
+        "participant",
+        "purchase",
+        "purchase_policy",
+        "payment_method",
+        "payment_attempt",
         "raffle_prize",
         "raffle_terms_version",
         "raffle_lifecycle",
@@ -128,6 +134,7 @@ const snapshot = z.object({
       "motorcycle",
       "prize",
       "raffle",
+      "payment_qr",
       "receipt",
     ])
     .optional(),
@@ -140,8 +147,42 @@ const snapshot = z.object({
 });
 export type Trace =
   | { actor: string; requestId: string }
-  | { process: "media.cleanup" | "media.integrity"; requestId: string };
+  | {
+      process:
+        | "checkout.customer"
+        | "checkout.guest"
+        | "checkout.expiry"
+        | "checkout.receipt"
+        | "media.cleanup"
+        | "media.integrity";
+      requestId: string;
+    };
 const catalogFields = {
+  customer: [],
+  participant: [],
+  purchase: [],
+  payment_attempt: [],
+  payment_method: [
+    "name",
+    "holder",
+    "destination",
+    "instructions",
+    "type",
+    "qrId",
+    "position",
+    "active",
+    "currency",
+  ],
+  purchase_policy: [
+    "minUnits",
+    "maxUnits",
+    "activeLimit",
+    "expiryPolicy",
+    "durationMinutes",
+    "requirePhone",
+    "requireDocument",
+    "methodIds",
+  ],
   raffle_event: [
     "name",
     "summary",
@@ -341,7 +382,33 @@ const catalogSnapshot = z
     version: z.int(),
     count: z.int(),
     archivedAt: z.date().nullable(),
-    status: workshopSnapshot.shape.status,
+    status: z.enum([
+      "DRAFT",
+      "PUBLISHED",
+      "ARCHIVED",
+      "PENDING_PAYMENT",
+      "UNDER_REVIEW",
+      "PAYMENT_REJECTED",
+      "EXPIRED",
+      "CANCELLED",
+      "CONFIRMED",
+      "SUBMITTED",
+      "REJECTED",
+      "APPROVED",
+    ]),
+    units: z.int(),
+    termsId: z.uuid(),
+    eventVersion: z.int(),
+    policyVersion: z.int(),
+    purchaseId: z.uuid(),
+    methodId: z.uuid(),
+    minUnits: z.int(),
+    maxUnits: z.int(),
+    durationMinutes: z.int(),
+    activeLimit: z.int(),
+    requirePhone: z.boolean(),
+    requireDocument: z.boolean(),
+    qrId: z.uuid().nullable(),
     featured: z.boolean(),
     price: z
       .string()
@@ -373,6 +440,12 @@ type Entry = {
   resource: "settings" | "media" | Resource | Catalog;
   id: string;
   action:
+    | "purchase.expired"
+    | "purchase.cancelled"
+    | "purchase.linked"
+    | "payment_attempt.read"
+    | "payment_attempt.rejected"
+    | "payment_attempt.review"
     | "settings.updated"
     | "media.pending"
     | "media.available"

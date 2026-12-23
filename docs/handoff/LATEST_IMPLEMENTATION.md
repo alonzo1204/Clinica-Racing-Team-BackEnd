@@ -1,5 +1,5 @@
-# MP-08 · Implementación
+# MP-09 · Implementación
 
-Eventos independientes, premios, bases versionadas, archivos públicos y comandos de ciclo de vida. 22 operaciones administrativas y cinco públicas. La migración 202612230007-raffles incorpora cinco tablas, protección de configuración y bases, permisos, medios e INT12. La apertura es explícita y el fin de ventana determina el cierre efectivo. No se emiten tickets ni se reciben compras o pagos.
+F01–F05, F07, F11 y F18 cubren la base de invitados, datos y compras. H01–H07 separan cuentas, clientes y participantes. G01, G03, G05–G11 y G17 incorporan pago completo declarado, métodos configurables, control de intentos y comprobantes privados. G08 queda parcial hasta conciliación. Ver [reglas](../architecture/BUSINESS_RULES.md).
 
-[Reglas E01–E21 e INT12](../architecture/BUSINESS_RULES.md) y [decisiones pendientes](../planning/DECISIONS.md). Sin cambios en frontend, migraciones previas ni dependencias.
+43 operaciones nuevas. La migración crea diez tablas, amplía media_references y registra permisos. Los cambios de capacidad se serializan por evento. La actividad comercial impide cancelar o archivar el evento. Sin cambios al frontend, migraciones publicadas ni dependencias. Sin proveedores reales, emisión, aprobación ni ingresos.

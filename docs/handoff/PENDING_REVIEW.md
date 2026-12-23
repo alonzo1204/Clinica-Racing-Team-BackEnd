@@ -1,4 +1,4 @@
-# Revisión tras MP-08
+# Revisión tras MP-09
 
 - Aprobar contenido real, permisos de imagen, destinos HTTPS y cualquier ampliación de permisos del operador. Revisar que el texto libre y fotos no identifiquen clientes ni vehículos de terceros. La visibilidad del medio público es independiente de la entrada.
 - Mantener media_references y el bloqueo de recursos al incorporar futuros propietarios. Las asociaciones de contenido archivado siguen protegidas. Retención y eventual eliminación pendientes.
@@ -12,4 +12,6 @@
 
 - MP-07 requiere revisar D17, solapamientos, vocabulario de demanda, umbrales de similitud, capacidad de búsqueda y política de conservación. No se ha habilitado purga automática. Comprobar la configuración de logs de proxy antes de producción para excluir consultas. Sin despliegue.
 
-- MP-08 requiere aprobar bases reales, privacidad, inmutabilidad, fechas y políticas de cancelación. Revisar [decisiones de MP-09 y MP-10](../planning/DECISIONS.md) antes de aceptar operaciones. Faltan cupos reales, actividad comercial, pagos y adjudicación. Sin despliegue ni inicio de MP-09.
+- MP-08 requiere aprobar bases reales, privacidad, inmutabilidad, fechas y políticas de cancelación. Revisar [decisiones de MP-09 y MP-10](../planning/DECISIONS.md) antes de aceptar operaciones. MP-09 integra cupos y actividad comercial. Pendientes conciliación y adjudicación.
+
+- Revisar propuestas MP-09 para D14–D17 y dependencias MP-10/11/12. La falta de correo bloquea alta, recuperación, cambio de correo y prueba de titularidad. Sin SMS no se valida ni cambia el teléfono. Falta almacenamiento productivo para comprobantes y QR. Revisar retención, cifrado, antimalware, límites, datos de cobro y privacidad de encabezados. No habilitar ventas reales con este alcance.

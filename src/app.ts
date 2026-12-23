@@ -1,3 +1,4 @@
+import { customerRoutes, publicCheckout } from "./modules/purchases/routes.js";
 import { Store } from "./modules/identity/store.js";
 import { publicRoutes } from "./modules/business.routes.js";
 import { LocalStorage } from "./modules/media/storage.js";
@@ -71,6 +72,14 @@ export function createApp(
       store,
       c,
       identity.storage ?? LocalStorage.forEnvironment(c.NODE_ENV),
+    );
+    app.use(
+      c.API_PREFIX + "/customer",
+      customerRoutes(c, store, media, identity.providers),
+    );
+    app.use(
+      c.API_PREFIX + "/public",
+      publicCheckout(c, store, identity.providers),
     );
     app.use(c.API_PREFIX + "/public", publicRoutes(store, media, c));
     app.use(c.API_PREFIX + "/admin", adminRoutes(c, identity, media));

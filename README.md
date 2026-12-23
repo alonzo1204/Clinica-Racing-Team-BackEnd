@@ -168,3 +168,11 @@ Aplicar 202612230007-raffles en el entorno autorizado. La administración usa /a
 Enviar POST con version a /{id}/publish y luego /{id}/schedule. En la ventana de ventas, /{id}/open es obligatorio. Los comandos pause, resume, close, cancel y unpublish también exigen version. DELETE archiva. Volver a consultar ante 409. Ver [OpenAPI](openapi.json).
 
 GET /api/v1/public/raffles admite page, pageSize, featured y state efectivo. Consultar /{slug}, /{slug}/prizes, /{slug}/terms y /{slug}/status. Calcular la cuenta regresiva con serverTime y las fechas del evento. eligible expresa condiciones actuales del evento. MP-08 no ofrece compras, cupos disponibles, pagos ni emisión.
+
+## MP-09 · Clientes, compras y pagos manuales
+
+Aplicar 202612230008-purchases en un entorno autorizado. No se cargan destinos de pago. Como owner crear un método en /api/v1/admin/payment-methods, habilitarlo con POST a /{id}/enable y configurar PUT /api/v1/admin/raffles/{id}/payment-methods con la versión actual del evento, métodos, requisitos y límites explícitos. Esta operación incrementa la versión del evento. Consultar GET /api/v1/public/raffles/{slug}/payment-methods antes de ofrecer la compra. La elegibilidad de MP-08 sigue describiendo la ventana del evento. La transacción verifica además política, métodos y cupos.
+
+Las escrituras requieren Origin permitido y X-CRT-CSRF con valor 1. El registro comienza en /api/v1/customer/auth/register. La activación requiere una prueba real y el perfil. Usar Authorization con Bearer para clientes o Guest para la credencial temporal de POST /api/v1/public/raffles/{slug}/guest-session. Guardarla fuera de URLs y logs. POST /api/v1/public/raffles/{slug}/purchases recibe cantidad, UUID de bases, aceptación, clave de idempotencia y perfil solo para invitados. Reintentar con la misma credencial, clave y datos.
+
+En /api/v1/customer/purchases/{id}/attempts se envía la imagen original como cuerpo binario y los encabezados X-Method-Id, X-Amount, X-Operation-At, X-Reference y X-Purchase-Version. Excluirlos de logs en proxies. Ver [OpenAPI](openapi.json) para consulta, cancelación, vinculación y revisión. No hay aprobación ni emisión. Correo, SMS y almacenamiento productivo siguen bloqueados.

@@ -26,7 +26,7 @@ type Asset = {
   status: "available" | "pending" | "failed" | "archived";
   mime: string;
   checksum: string;
-  created_by: string;
+  created_by: string | null;
   variants: Record<string, { checksum: string }>;
 };
 const key = (a: Asset, v: Variant) =>
@@ -92,13 +92,91 @@ export class MediaService {
   private async allowed(tx: Store, row: Asset, a?: Actor) {
     return (
       row.visibility === "public" ||
-      (!!a && row.created_by === (await owned(tx, a)))
+      (!!a &&
+        row.created_by !== null &&
+        row.created_by === (await owned(tx, a)))
     );
   }
   async detail(id: string, a: Actor) {
     const row = await requireAsset(this.store, id);
     if (!(await this.allowed(this.store, row, a))) throw new NotFoundError();
     return dto(row);
+  }
+  // Stage a private original outside the event transaction. A failed or abandoned
+  // upload remains discoverable by the existing pending/failed cleanup process.
+  async withReceipt<T>(
+    purchaseId: string,
+    mime: string,
+    bytes: Buffer,
+    requestId: string,
+    attach: (tx: Store, id: string) => Promise<T>,
+  ) {
+    const storage = this.provider();
+    const image = await prepare(this.config, bytes, mime, true);
+    const id = randomUUID();
+    const row = await this.store.one<Asset>(
+      `INSERT INTO media_assets(id,storage_key,original_name,mime,bytes,checksum,width,height,visibility,purpose,status,variants,receipt_purchase_id)
+    VALUES($1,$2,'receipt',$3,$4,$5,$6,$7,'private','receipt','pending','{}',$8) RETURNING *`,
+      id,
+      randomUUID(),
+      image.mime,
+      bytes.length,
+      image.checksum,
+      image.width,
+      image.height,
+      purchaseId,
+    );
+    if (!row) throw new ConflictError();
+    const trace = { process: "checkout.receipt", requestId } as const;
+    try {
+      await storage.write(key(row, "original"), bytes);
+      if (checksum(await storage.read(key(row, "original"))) !== image.checksum)
+        throw new ServiceUnavailableError();
+      return await this.store.atomic(async (tx) => {
+        const result = await attach(tx, id);
+        const saved = await tx.one(
+          "UPDATE media_assets SET status='available',available_at=clock_timestamp(),updated_at=clock_timestamp() WHERE id=$1 AND status='pending' RETURNING id",
+          id,
+        );
+        if (!saved) throw new ConflictError();
+        await AuditService.record(tx, trace, {
+          resource: "media",
+          id,
+          action: "media.available",
+          after: {
+            status: "available",
+            purpose: "receipt",
+            visibility: "private",
+          },
+        });
+        return result;
+      });
+    } catch (error) {
+      await this.fail(id, trace, "pending").catch(() => undefined);
+      await this.cleanOne(id, trace).catch(() => undefined);
+      throw error;
+    }
+  }
+  async receipt(
+    purchaseId: string,
+    attemptId: string,
+    allowed: () => Promise<boolean>,
+  ) {
+    if (!(await allowed())) throw new NotFoundError();
+    const row = await this.store.one<Asset>(
+      `SELECT m.* FROM media_assets m JOIN payment_attempts t ON t.receipt_id=m.id
+     WHERE t.purchase_id=$1 AND t.id=$2 AND m.receipt_purchase_id=$1 AND m.status='available' AND m.visibility='private' AND m.purpose='receipt'`,
+      purchaseId,
+      attemptId,
+    );
+    if (!row) throw new NotFoundError();
+    const data = await this.provider().temporary(
+      key(row, "original"),
+      new Date(Date.now() + 5000),
+      allowed,
+    );
+    if (checksum(data) !== row.checksum) throw new ServiceUnavailableError();
+    return { mime: row.mime, data };
   }
   async upload(
     a: Actor,

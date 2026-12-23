@@ -1331,7 +1331,13 @@
                 "raffle_event",
                 "raffle_prize",
                 "raffle_terms_version",
-                "raffle_lifecycle"
+                "raffle_lifecycle",
+                "customer",
+                "participant",
+                "purchase",
+                "purchase_policy",
+                "payment_method",
+                "payment_attempt"
               ]
             },
             "required": false
@@ -1484,7 +1490,8 @@
                 "motorcycle",
                 "prize",
                 "receipt",
-                "raffle"
+                "raffle",
+                "payment_qr"
               ]
             },
             "required": true
@@ -9890,6 +9897,2488 @@
           "429": { "$ref": "#/components/responses/Business429" }
         }
       }
+    },
+    "/customer/auth/register": {
+      "post": {
+        "summary": "Customer register",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": { "accepted": { "const": true } },
+                      "required": ["accepted"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CustomerRegister" }
+            }
+          }
+        }
+      }
+    },
+    "/customer/auth/activate": {
+      "post": {
+        "summary": "Customer activate",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": { "accepted": { "const": true } },
+                      "required": ["accepted"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CustomerActivate" }
+            }
+          }
+        }
+      }
+    },
+    "/customer/auth/forgot": {
+      "post": {
+        "summary": "Customer forgot",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": { "accepted": { "const": true } },
+                      "required": ["accepted"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CustomerForgot" }
+            }
+          }
+        }
+      }
+    },
+    "/customer/auth/recover": {
+      "post": {
+        "summary": "Customer recover",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": { "accepted": { "const": true } },
+                      "required": ["accepted"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CustomerRecover" }
+            }
+          }
+        }
+      }
+    },
+    "/customer/auth/login": {
+      "post": {
+        "summary": "Customer login",
+        "security": [],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "accessToken": { "type": "string" },
+                        "expiresIn": { "type": "integer" }
+                      },
+                      "required": ["accessToken", "expiresIn"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CustomerLogin" }
+            }
+          }
+        }
+      }
+    },
+    "/customer/auth/refresh": {
+      "post": {
+        "summary": "Customer refresh",
+        "security": [{ "customerRefresh": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "accessToken": { "type": "string" },
+                        "expiresIn": { "type": "integer" }
+                      },
+                      "required": ["accessToken", "expiresIn"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/customer/auth/logout": {
+      "post": {
+        "summary": "Customer logout",
+        "security": [{ "customerJWT": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": { "accepted": { "const": true } },
+                      "required": ["accepted"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/customer/auth/revoke-all": {
+      "post": {
+        "summary": "Customer revoke-all",
+        "security": [{ "customerJWT": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": { "accepted": { "const": true } },
+                      "required": ["accepted"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/customer/auth/change-password": {
+      "post": {
+        "summary": "Customer change-password",
+        "security": [{ "customerJWT": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": { "accepted": { "const": true } },
+                      "required": ["accepted"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerChangePassword"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customer/auth/verification/request": {
+      "post": {
+        "summary": "Customer verification/request",
+        "security": [{ "customerJWT": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": { "accepted": { "const": true } },
+                      "required": ["accepted"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerVerificationRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customer/auth/verification/confirm": {
+      "post": {
+        "summary": "Customer verification/confirm",
+        "security": [{ "customerJWT": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": { "accepted": { "const": true } },
+                      "required": ["accepted"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerVerificationConfirm"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customer/profile": {
+      "get": {
+        "summary": "Own private profile",
+        "security": [{ "customerJWT": [] }],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/CustomerPrivate" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/public/raffles/{slug}/payment-methods": {
+      "get": {
+        "summary": "Enabled commercial instructions",
+        "security": [],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PaymentInstructions"
+                          },
+                          "maxItems": 30
+                        },
+                        "policy": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "minUnits": { "type": "integer" },
+                                "maxUnits": { "type": "integer" },
+                                "durationMinutes": { "type": "integer" },
+                                "requirePhone": { "type": "boolean" },
+                                "requireDocument": { "type": "boolean" }
+                              },
+                              "required": [
+                                "minUnits",
+                                "maxUnits",
+                                "durationMinutes",
+                                "requirePhone",
+                                "requireDocument"
+                              ],
+                              "additionalProperties": false
+                            },
+                            { "type": "null" }
+                          ]
+                        }
+                      },
+                      "required": ["items", "policy"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/public/raffles/{slug}/guest-session": {
+      "post": {
+        "summary": "Single purchase guest grant, valid for 24 hours",
+        "security": [],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "token": { "type": "string" },
+                        "expiresAt": { "type": "string", "format": "date-time" }
+                      },
+                      "required": ["token", "expiresAt"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/public/raffles/{slug}/purchases": {
+      "post": {
+        "summary": "Accept exact terms ID. Supply guest profile only with Guest authorization. Reuse the same idempotency key for retries.",
+        "security": [{ "customerJWT": [] }, { "guestSession": [] }],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/Purchase" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Checkout" }
+            }
+          }
+        }
+      }
+    },
+    "/customer/purchases": {
+      "get": {
+        "summary": "List authorized purchases",
+        "security": [{ "customerJWT": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "eventId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_PAYMENT",
+                "UNDER_REVIEW",
+                "PAYMENT_REJECTED",
+                "EXPIRED",
+                "CANCELLED",
+                "CONFIRMED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/Purchase" },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/customer/purchases/{id}": {
+      "get": {
+        "summary": "Private purchase detail",
+        "security": [{ "customerJWT": [] }, { "guestSession": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/Purchase" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/customer/purchases/{id}/cancel": {
+      "post": {
+        "summary": "Cancel unpaid purchase",
+        "security": [{ "customerJWT": [] }, { "guestSession": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/Purchase" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/customer/purchases/{id}/attempts/{attemptId}/receipt": {
+      "get": {
+        "summary": "Private payment evidence",
+        "security": [{ "customerJWT": [] }, { "guestSession": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "attemptId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "image/jpeg": {
+                "schema": { "type": "string", "format": "binary" }
+              },
+              "image/png": {
+                "schema": { "type": "string", "format": "binary" }
+              },
+              "image/webp": {
+                "schema": { "type": "string", "format": "binary" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/admin/purchases": {
+      "get": {
+        "summary": "List authorized purchases",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "eventId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_PAYMENT",
+                "UNDER_REVIEW",
+                "PAYMENT_REJECTED",
+                "EXPIRED",
+                "CANCELLED",
+                "CONFIRMED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/Purchase" },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/admin/purchases/{id}": {
+      "get": {
+        "summary": "Private purchase detail",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/Purchase" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/admin/purchases/{id}/cancel": {
+      "post": {
+        "summary": "Cancel unpaid purchase",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/Purchase" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/purchases/{id}/attempts/{attemptId}/receipt": {
+      "get": {
+        "summary": "Private payment evidence",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "attemptId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "image/jpeg": {
+                "schema": { "type": "string", "format": "binary" }
+              },
+              "image/png": {
+                "schema": { "type": "string", "format": "binary" }
+              },
+              "image/webp": {
+                "schema": { "type": "string", "format": "binary" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/customer/purchases/{id}/claim/confirm": {
+      "post": {
+        "summary": "Verify guest purchase ownership",
+        "security": [{ "customerJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": { "accepted": { "const": true } },
+                      "required": ["accepted"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ClaimProof" }
+            }
+          }
+        }
+      }
+    },
+    "/customer/purchases/{id}/claim/request": {
+      "post": {
+        "summary": "Verify guest purchase ownership",
+        "security": [{ "customerJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": { "accepted": { "const": true } },
+                      "required": ["accepted"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Claim" }
+            }
+          }
+        }
+      }
+    },
+    "/customer/purchases/{id}/attempts": {
+      "post": {
+        "summary": "Submit full amount and original private image",
+        "security": [{ "customerJWT": [] }, { "guestSession": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "in": "header",
+            "name": "X-Purchase-Version",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 2147483646
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Amount",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9]\\d{0,21})\\.\\d{2}$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Method-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Operation-At",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Reference",
+            "required": true,
+            "schema": { "type": "string", "pattern": "^[a-zA-Z0-9./_-]{1,80}$" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/Purchase" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "image/jpeg": {
+              "schema": { "type": "string", "format": "binary" }
+            },
+            "image/png": { "schema": { "type": "string", "format": "binary" } },
+            "image/webp": { "schema": { "type": "string", "format": "binary" } }
+          }
+        }
+      }
+    },
+    "/admin/customers": {
+      "get": {
+        "summary": "List customers",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "registered",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["true", "false"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/CustomerDirectory"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/admin/customers/{id}": {
+      "get": {
+        "summary": "Read customers",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/CustomerDirectory" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/admin/participants": {
+      "get": {
+        "summary": "List participants",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "eventId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "customerId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Participant"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/admin/participants/{id}": {
+      "get": {
+        "summary": "Read participants",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/Participant" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/admin/payment-methods": {
+      "get": {
+        "summary": "List payment-methods",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^[A-Z]{3}$" }
+          },
+          {
+            "name": "active",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["true", "false"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/PaymentMethod"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      },
+      "post": {
+        "summary": "Create disabled method",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/PaymentMethod" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PaymentMethodCreate" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/payment-methods/{id}": {
+      "get": {
+        "summary": "Read payment-methods",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/PaymentMethod" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      },
+      "patch": {
+        "summary": "Edit unassociated method",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/PaymentMethod" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PaymentMethodPatch" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/payment-methods/{id}/enable": {
+      "post": {
+        "summary": "enable payment method",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/PaymentMethod" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/payment-methods/{id}/disable": {
+      "post": {
+        "summary": "disable payment method",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/PaymentMethod" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}/payment-methods": {
+      "get": {
+        "summary": "Event policy and methods",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "eventVersion": { "type": "integer", "minimum": 1 },
+                        "methodIds": {
+                          "type": "array",
+                          "items": { "type": "string", "format": "uuid" },
+                          "maxItems": 30
+                        },
+                        "policy": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "minUnits": { "type": "integer" },
+                                "maxUnits": { "type": "integer" },
+                                "durationMinutes": { "type": "integer" },
+                                "requirePhone": { "type": "boolean" },
+                                "requireDocument": { "type": "boolean" },
+                                "version": { "type": "integer", "minimum": 1 },
+                                "activeLimit": { "type": "integer" },
+                                "expiryPolicy": {
+                                  "type": "string",
+                                  "enum": ["RELEASE_UNPAID"]
+                                }
+                              },
+                              "required": [
+                                "minUnits",
+                                "maxUnits",
+                                "durationMinutes",
+                                "requirePhone",
+                                "requireDocument",
+                                "version",
+                                "activeLimit",
+                                "expiryPolicy"
+                              ],
+                              "additionalProperties": false
+                            },
+                            { "type": "null" }
+                          ]
+                        }
+                      },
+                      "required": ["eventVersion", "methodIds", "policy"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      },
+      "put": {
+        "summary": "Configure before first purchase",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "eventVersion": { "type": "integer", "minimum": 1 },
+                        "methodIds": {
+                          "type": "array",
+                          "items": { "type": "string", "format": "uuid" },
+                          "maxItems": 30
+                        },
+                        "policy": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "minUnits": { "type": "integer" },
+                                "maxUnits": { "type": "integer" },
+                                "durationMinutes": { "type": "integer" },
+                                "requirePhone": { "type": "boolean" },
+                                "requireDocument": { "type": "boolean" },
+                                "version": { "type": "integer", "minimum": 1 },
+                                "activeLimit": { "type": "integer" },
+                                "expiryPolicy": {
+                                  "type": "string",
+                                  "enum": ["RELEASE_UNPAID"]
+                                }
+                              },
+                              "required": [
+                                "minUnits",
+                                "maxUnits",
+                                "durationMinutes",
+                                "requirePhone",
+                                "requireDocument",
+                                "version",
+                                "activeLimit",
+                                "expiryPolicy"
+                              ],
+                              "additionalProperties": false
+                            },
+                            { "type": "null" }
+                          ]
+                        }
+                      },
+                      "required": ["eventVersion", "methodIds", "policy"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PurchasePolicy" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}/capacity": {
+      "get": {
+        "summary": "Effective capacity",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "capacity": { "type": "integer" },
+                        "reserved": { "type": "integer" },
+                        "committed": { "type": "integer" },
+                        "available": { "type": "integer" }
+                      },
+                      "required": [
+                        "capacity",
+                        "reserved",
+                        "committed",
+                        "available"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/admin/raffles/{id}/expire-reservations": {
+      "post": {
+        "summary": "Release expired unpaid holds",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": { "expired": { "type": "integer" } },
+                      "required": ["expired"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/admin/purchases/{id}/attempts/{attemptId}": {
+      "get": {
+        "summary": "Review declared payment data",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "attemptId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/PaymentAttempt" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/admin/purchases/{id}/attempts/{attemptId}/review": {
+      "post": {
+        "summary": "Begin review only",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "attemptId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/Purchase" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/purchases/{id}/attempts/{attemptId}/reject": {
+      "post": {
+        "summary": "Reject evidence and retain history",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "attemptId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/Purchase" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/PaymentRejection" }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -10396,7 +12885,8 @@
               "motorcycle",
               "prize",
               "receipt",
-              "raffle"
+              "raffle",
+              "payment_qr"
             ]
           },
           "status": {
@@ -10497,7 +12987,13 @@
               "raffle_event",
               "raffle_prize",
               "raffle_terms_version",
-              "raffle_lifecycle"
+              "raffle_lifecycle",
+              "customer",
+              "participant",
+              "purchase",
+              "purchase_policy",
+              "payment_method",
+              "payment_attempt"
             ]
           },
           "resource_id": { "type": "string", "format": "uuid" },
@@ -16995,6 +19491,809 @@
           "streamUrl"
         ],
         "additionalProperties": false
+      },
+      "CustomerRegister": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "channel": { "type": "string", "enum": ["EMAIL_LINK", "EMAIL_OTP"] }
+        },
+        "required": ["email", "channel"],
+        "additionalProperties": false
+      },
+      "CustomerActivate": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "object",
+            "properties": {
+              "firstName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90,
+                "allOf": [
+                  { "pattern": "^[^<>]*$" },
+                  { "pattern": "^[\\p{L}\\p{M} .'-]+$" }
+                ]
+              },
+              "lastName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90,
+                "allOf": [
+                  { "pattern": "^[^<>]*$" },
+                  { "pattern": "^[\\p{L}\\p{M} .'-]+$" }
+                ]
+              },
+              "country": { "type": "string", "pattern": "^[A-Z]{2}$" },
+              "email": {
+                "type": "string",
+                "maxLength": 254,
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              "phone": { "type": "string", "maxLength": 40 },
+              "documentType": {
+                "type": "string",
+                "enum": ["DNI", "PASSPORT", "CE"]
+              },
+              "documentNumber": {
+                "type": "string",
+                "pattern": "^[A-Z0-9]{6,20}$"
+              }
+            },
+            "required": ["firstName", "lastName", "country", "email"],
+            "additionalProperties": false
+          },
+          "password": { "type": "string", "minLength": 12, "maxLength": 128 },
+          "channel": { "type": "string", "enum": ["EMAIL_LINK", "EMAIL_OTP"] },
+          "proof": { "type": "string", "pattern": "^(?:[0-9]{6}|[\\w-]{43})$" }
+        },
+        "required": ["profile", "password", "channel", "proof"],
+        "additionalProperties": false
+      },
+      "CustomerForgot": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "channel": { "type": "string", "enum": ["EMAIL_LINK", "EMAIL_OTP"] }
+        },
+        "required": ["email", "channel"],
+        "additionalProperties": false
+      },
+      "CustomerRecover": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "channel": { "type": "string", "enum": ["EMAIL_LINK", "EMAIL_OTP"] },
+          "password": { "type": "string", "minLength": 12, "maxLength": 128 },
+          "proof": { "type": "string", "pattern": "^(?:[0-9]{6}|[\\w-]{43})$" }
+        },
+        "required": ["email", "channel", "password", "proof"],
+        "additionalProperties": false
+      },
+      "CustomerLogin": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "password": { "type": "string", "minLength": 1, "maxLength": 128 }
+        },
+        "required": ["email", "password"],
+        "additionalProperties": false
+      },
+      "CustomerChangePassword": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "password": { "type": "string", "minLength": 12, "maxLength": 128 }
+        },
+        "required": ["currentPassword", "password"],
+        "additionalProperties": false
+      },
+      "CustomerVerificationRequest": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "EMAIL_VERIFICATION",
+              "PHONE_VERIFICATION",
+              "EMAIL_CHANGE",
+              "PHONE_CHANGE"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["EMAIL_LINK", "EMAIL_OTP", "SMS_OTP"]
+          },
+          "newEmail": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "newPhone": { "type": "string", "maxLength": 40 },
+          "currentPassword": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128
+          }
+        },
+        "required": ["purpose", "channel"],
+        "additionalProperties": false
+      },
+      "CustomerVerificationConfirm": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "EMAIL_VERIFICATION",
+              "PHONE_VERIFICATION",
+              "EMAIL_CHANGE",
+              "PHONE_CHANGE"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["EMAIL_LINK", "EMAIL_OTP", "SMS_OTP"]
+          },
+          "newEmail": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "newPhone": { "type": "string", "maxLength": 40 },
+          "currentPassword": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128
+          },
+          "proof": { "type": "string", "pattern": "^(?:[0-9]{6}|[\\w-]{43})$" }
+        },
+        "required": ["purpose", "channel", "proof"],
+        "additionalProperties": false
+      },
+      "CustomerPrivate": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "version": { "type": "integer", "minimum": 1 },
+          "firstName": { "type": "string" },
+          "lastName": { "type": "string" },
+          "country": { "type": "string" },
+          "emailVerifiedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "phoneVerifiedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "email": { "type": "string" },
+          "phone": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "documentType": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }]
+          },
+          "documentNumber": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }]
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "firstName",
+          "lastName",
+          "country",
+          "emailVerifiedAt",
+          "phoneVerifiedAt",
+          "email",
+          "phone",
+          "documentType",
+          "documentNumber"
+        ],
+        "additionalProperties": false
+      },
+      "CustomerDirectory": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "version": { "type": "integer", "minimum": 1 },
+          "firstName": { "type": "string" },
+          "lastName": { "type": "string" },
+          "country": { "type": "string" },
+          "emailVerifiedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "phoneVerifiedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "registered": { "type": "boolean" }
+        },
+        "required": [
+          "id",
+          "version",
+          "firstName",
+          "lastName",
+          "country",
+          "emailVerifiedAt",
+          "phoneVerifiedAt",
+          "createdAt",
+          "registered"
+        ],
+        "additionalProperties": false
+      },
+      "Participant": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "eventId": { "type": "string", "format": "uuid" },
+          "customerId": { "type": "string", "format": "uuid" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "version": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["id", "eventId", "customerId", "createdAt", "version"],
+        "additionalProperties": false
+      },
+      "Purchase": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "code": { "type": "string", "format": "uuid" },
+          "eventId": { "type": "string", "format": "uuid" },
+          "units": { "type": "integer" },
+          "unitPrice": { "type": "string" },
+          "currency": { "type": "string" },
+          "total": { "type": "string" },
+          "eventVersion": { "type": "integer", "minimum": 1 },
+          "policyVersion": { "type": "integer", "minimum": 1 },
+          "termsId": { "type": "string", "format": "uuid" },
+          "acceptedAt": { "type": "string", "format": "date-time" },
+          "expiresAt": { "type": "string", "format": "date-time" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "version": { "type": "integer", "minimum": 1 },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "UNDER_REVIEW",
+              "PAYMENT_REJECTED",
+              "EXPIRED",
+              "CANCELLED",
+              "CONFIRMED"
+            ]
+          },
+          "reservationId": { "type": "string", "format": "uuid" },
+          "releasedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "committedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string", "format": "uuid" },
+                "version": { "type": "integer", "minimum": 1 },
+                "methodId": { "type": "string", "format": "uuid" },
+                "submittedAt": { "type": "string", "format": "date-time" },
+                "reason": {
+                  "anyOf": [{ "type": "string" }, { "type": "null" }]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": ["SUBMITTED", "UNDER_REVIEW", "REJECTED", "APPROVED"]
+                }
+              },
+              "required": [
+                "id",
+                "version",
+                "methodId",
+                "submittedAt",
+                "reason",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "eventId",
+          "units",
+          "unitPrice",
+          "currency",
+          "total",
+          "eventVersion",
+          "policyVersion",
+          "termsId",
+          "acceptedAt",
+          "expiresAt",
+          "createdAt",
+          "version",
+          "status",
+          "reservationId",
+          "releasedAt",
+          "committedAt",
+          "attempts"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentMethodCreate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^<>]*$"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["YAPE", "PLIN", "BANK_TRANSFER", "OTHER_MANUAL"]
+          },
+          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "holder": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "destination": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "instructions": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 800,
+            "pattern": "^[^<>]*$"
+          },
+          "qrId": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "position": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "currency",
+          "holder",
+          "destination",
+          "instructions"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentInstructions": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^<>]*$"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["YAPE", "PLIN", "BANK_TRANSFER", "OTHER_MANUAL"]
+          },
+          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "holder": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "destination": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "instructions": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 800,
+            "pattern": "^[^<>]*$"
+          },
+          "qrId": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "position": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "id": { "type": "string", "format": "uuid" }
+        },
+        "required": [
+          "name",
+          "type",
+          "currency",
+          "holder",
+          "destination",
+          "instructions",
+          "qrId",
+          "position",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentMethod": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^<>]*$"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["YAPE", "PLIN", "BANK_TRANSFER", "OTHER_MANUAL"]
+          },
+          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "holder": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "destination": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "instructions": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 800,
+            "pattern": "^[^<>]*$"
+          },
+          "qrId": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "position": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "version": { "type": "integer", "minimum": 1 },
+          "active": { "type": "boolean" }
+        },
+        "required": [
+          "name",
+          "type",
+          "currency",
+          "holder",
+          "destination",
+          "instructions",
+          "qrId",
+          "position",
+          "id",
+          "version",
+          "active"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentMethodPatch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^<>]*$"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["YAPE", "PLIN", "BANK_TRANSFER", "OTHER_MANUAL"]
+          },
+          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "holder": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "destination": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "instructions": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 800,
+            "pattern": "^[^<>]*$"
+          },
+          "qrId": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "position": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "version": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["version"],
+        "additionalProperties": false,
+        "minProperties": 2
+      },
+      "PaymentAttempt": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "version": { "type": "integer", "minimum": 1 },
+          "methodId": { "type": "string", "format": "uuid" },
+          "submittedAt": { "type": "string", "format": "date-time" },
+          "reason": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "status": {
+            "type": "string",
+            "enum": ["SUBMITTED", "UNDER_REVIEW", "REJECTED", "APPROVED"]
+          },
+          "destination": { "$ref": "#/components/schemas/PaymentInstructions" },
+          "expected": { "type": "string" },
+          "declared": { "type": "string" },
+          "currency": { "type": "string" },
+          "reference": { "type": "string" },
+          "operationAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "version",
+          "methodId",
+          "submittedAt",
+          "reason",
+          "status",
+          "destination",
+          "expected",
+          "declared",
+          "currency",
+          "reference",
+          "operationAt"
+        ],
+        "additionalProperties": false
+      },
+      "Checkout": {
+        "type": "object",
+        "properties": {
+          "units": { "type": "integer", "minimum": 1, "maximum": 2147483647 },
+          "termsId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "accepted": { "type": "boolean", "const": true },
+          "idempotencyKey": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+          },
+          "guest": {
+            "type": "object",
+            "properties": {
+              "firstName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90,
+                "allOf": [
+                  { "pattern": "^[^<>]*$" },
+                  { "pattern": "^[\\p{L}\\p{M} .'-]+$" }
+                ]
+              },
+              "lastName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 90,
+                "allOf": [
+                  { "pattern": "^[^<>]*$" },
+                  { "pattern": "^[\\p{L}\\p{M} .'-]+$" }
+                ]
+              },
+              "country": { "type": "string", "pattern": "^[A-Z]{2}$" },
+              "email": {
+                "type": "string",
+                "maxLength": 254,
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              "phone": { "type": "string", "maxLength": 40 },
+              "documentType": {
+                "type": "string",
+                "enum": ["DNI", "PASSPORT", "CE"]
+              },
+              "documentNumber": {
+                "type": "string",
+                "pattern": "^[A-Z0-9]{6,20}$"
+              }
+            },
+            "required": ["firstName", "lastName", "country", "email"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["units", "termsId", "accepted", "idempotencyKey"],
+        "additionalProperties": false
+      },
+      "ClaimProof": {
+        "type": "object",
+        "properties": {
+          "channel": { "type": "string", "enum": ["EMAIL_LINK", "EMAIL_OTP"] },
+          "proof": { "type": "string", "pattern": "^(?:[0-9]{6}|[\\w-]{43})$" }
+        },
+        "required": ["channel", "proof"],
+        "additionalProperties": false
+      },
+      "Claim": {
+        "type": "object",
+        "properties": {
+          "channel": { "type": "string", "enum": ["EMAIL_LINK", "EMAIL_OTP"] }
+        },
+        "required": ["channel"],
+        "additionalProperties": false
+      },
+      "PurchasePolicy": {
+        "type": "object",
+        "properties": {
+          "eventVersion": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483646
+          },
+          "minUnits": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "maxUnits": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440
+          },
+          "activeLimit": { "type": "integer", "minimum": 1, "maximum": 100 },
+          "expiryPolicy": { "type": "string", "const": "RELEASE_UNPAID" },
+          "requirePhone": { "type": "boolean" },
+          "requireDocument": { "type": "boolean" },
+          "methodIds": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        },
+        "required": [
+          "eventVersion",
+          "minUnits",
+          "maxUnits",
+          "durationMinutes",
+          "activeLimit",
+          "expiryPolicy",
+          "requirePhone",
+          "requireDocument",
+          "methodIds"
+        ],
+        "additionalProperties": false
+      },
+      "PaymentRejection": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483646
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "UNREADABLE",
+              "INVALID_REFERENCE",
+              "WRONG_DESTINATION",
+              "AMOUNT_MISMATCH",
+              "OTHER"
+            ]
+          }
+        },
+        "required": ["version", "reason"],
+        "additionalProperties": false
       }
     },
     "securitySchemes": {
@@ -17003,6 +20302,23 @@
         "type": "apiKey",
         "in": "cookie",
         "name": "__Host-crt-refresh"
+      },
+      "customerJWT": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Audience crt-customer"
+      },
+      "customerRefresh": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "__Host-crt-customer-refresh"
+      },
+      "guestSession": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "Authorization",
+        "description": "Guest followed by a space and the temporary session token"
       }
     },
     "parameters": {

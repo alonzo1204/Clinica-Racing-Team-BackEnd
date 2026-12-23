@@ -231,8 +231,6 @@ async function writeTerms(
   });
   return after;
 }
-// MP-09 must supply a transaction-scoped activity check before accepting purchases.
-type Activity = (tx: Store, eventId: string) => Promise<boolean>;
 export async function edit(
   store: Store,
   actor: Actor,
@@ -241,7 +239,6 @@ export async function edit(
   body: Data,
   id?: string,
   childId?: string,
-  activity?: Activity,
 ) {
   try {
     return await store.atomic(async (tx) => {
@@ -318,12 +315,14 @@ export async function edit(
         op === "publishTerms"
       )
         throw new ValidationError();
-      const data = transition(
-        old,
-        op,
-        at,
-        op === "cancel" && activity ? await activity(tx, old.id) : false,
-      );
+      const activity =
+        (op === "cancel" || op === "archive") &&
+        !!(await tx.one(
+          "SELECT id FROM purchases WHERE event_id=$1 LIMIT 1",
+          old.id,
+        ));
+      if (op === "archive" && activity) throw new ConflictError();
+      const data = transition(old, op, at, activity);
       await save(tx, "raffle_events", { ...data, last_action: op }, old.id);
       const after = await eventById(tx, old.id, at);
       await AuditService.record(tx, trace, {

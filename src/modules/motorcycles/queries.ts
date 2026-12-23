@@ -14,7 +14,11 @@ type Meta = {
   archivedAt: Date | null;
 };
 export type ModelRow = Model & Meta;
-export type Row = Listing &
+export type Row = {
+  effectivePrice: string | null;
+  saving: string;
+  promotion: unknown;
+} & Listing &
   Meta & {
     status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
     modelVersion: number;
@@ -80,22 +84,22 @@ export async function listings(
   const rows = await tx.rows<Row>(
     `SELECT l.id,l.version,l.slug,l.created_at AS "createdAt",l.updated_at AS "updatedAt",l.archived_at AS "archivedAt",
  l.model_id AS "modelId",l.model_version AS "modelVersion",l.specifications,l.code,l.title,l.model_year AS "modelYear",l.manufacture_year AS "manufactureYear",l.condition,l.mileage,l.details,
- l.price::text AS price,l.price_mode AS "priceMode",l.currency,l.availability,l.featured,l.status,l.publish_at AS "publishAt",l.unpublish_at AS "unpublishAt",
+ l.price::text AS price,${admin ? "" : `l.effective_price::text AS "effectivePrice",l.saving::text AS saving,l.promotion,`}l.price_mode AS "priceMode",l.currency,l.availability,l.featured,l.status,l.publish_at AS "publishAt",l.unpublish_at AS "unpublishAt",
  jsonb_build_object('id',b.id,'name',b.name) brand,
  jsonb_build_object('id',m.id,'name',m.name,'segment',m.segment,'variant',m.variant,'generation',m.generation) model,
  coalesce((SELECT jsonb_agg(jsonb_build_object('slot',i.slot,'mediaId',i.media_id,'alt',i.alt) ORDER BY i.position) FROM motorcycle_images i JOIN media_assets a ON a.id=i.media_id WHERE i.listing_id=l.id ${admin ? "" : "AND a.visibility='public' AND a.status='available' AND a.purpose='motorcycle'"}),'[]') images
- FROM ${admin ? "motorcycle_listings" : "visible_motorcycles"} l JOIN motorcycle_models m ON m.id=l.model_id JOIN brands b ON b.id=m.brand_id
+ FROM ${admin ? "motorcycle_listings" : "priced_motorcycles"} l JOIN motorcycle_models m ON m.id=l.model_id JOIN brands b ON b.id=m.brand_id
  WHERE ($1::uuid IS NULL OR l.id=$1) AND ($2::text IS NULL OR l.slug=$2)
  AND ($3::uuid IS NULL OR b.id=$3) AND ($4::uuid IS NULL OR m.id=$4) AND ($5::text IS NULL OR m.segment=$5)
  AND ($6::text IS NULL OR l.condition=$6) AND ($7::text IS NULL OR l.availability=$7)
  AND ($8::int IS NULL OR l.model_year >= $8) AND ($9::int IS NULL OR l.model_year <= $9)
  AND ($10::numeric IS NULL OR (l.specifications->>'displacementCc')::numeric >= $10) AND ($11::numeric IS NULL OR (l.specifications->>'displacementCc')::numeric <= $11)
  AND ($12::int IS NULL OR l.mileage >= $12) AND ($13::int IS NULL OR l.mileage <= $13)
- AND ($14::numeric IS NULL OR l.price >= $14) AND ($15::numeric IS NULL OR l.price <= $15)
+ AND ($14::numeric IS NULL OR ${admin ? "l.price" : "l.effective_price"} >= $14) AND ($15::numeric IS NULL OR ${admin ? "l.price" : "l.effective_price"} <= $15)
  AND ($16::text IS NULL OR l.currency=$16) AND ($17::boolean IS NULL OR l.featured=$17)
  AND ($18::text IS NULL OR l.status=$18)
  AND ($19::text IS NULL OR strpos(lower(concat_ws(' ',l.code,l.title,l.details->>'summary',l.details->>'description',b.name,m.name,m.variant)),lower($19))>0)
- ORDER BY ${order[q.sort]},l.id LIMIT $20 OFFSET $21`,
+ ORDER BY ${admin ? order[q.sort] : order[q.sort].replace(".price", ".effective_price")},l.id LIMIT $20 OFFSET $21`,
     id ?? null,
     slug ?? null,
     q.brandId ?? null,
@@ -165,6 +169,9 @@ export async function visible(tx: Store, c: Config, q: Query, slug?: string) {
       specifications: r.specifications,
       priceMode: r.priceMode,
       price: r.price,
+      effectivePrice: r.effectivePrice,
+      saving: r.saving,
+      promotion: r.promotion,
       currency: r.currency,
       availability: r.availability,
       featured: r.featured,

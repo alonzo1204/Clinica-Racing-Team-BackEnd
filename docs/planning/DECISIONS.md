@@ -74,3 +74,12 @@ Modelo editorial compartido con validadores separados y relaciones de medios por
 - Los trece segmentos iniciales se definen en Zod y se almacenan como texto. Permitir ampliaciones mediante cambios de contrato. Años de 1885 a 2100. Rechazar intervalos superpuestos para el mismo fabricante, modelo, generación y variante normalizados.
 - Ficha opcional JSONB tipada en modelo y copia por unidad. La identidad del modelo se fija al crear. Solo se editan active y specifications. No hay imágenes de ficha compartidas. Cada unidad tiene su portada, galería y SEO. Código, slug y modelo de la unidad son estables.
 - Revisar límites de magnitudes, hasta 24 especificaciones extra, estados documentales y ruta /motocicletas/{slug}. Mantener visibles las unidades SOLD y UNAVAILABLE publicadas sin CTA. El archivo conserva identificadores e imágenes.
+
+## MP-07 · Propuestas implementadas para revisión
+
+Se aprobaron las capacidades INT03, INT04, INT06, INT07, INT08, INT10, INT11 e INT24. Quedan sujetos a revisión los siguientes criterios de D17.
+
+- INT10 sin acumulación. Mayor prioridad, mayor ahorro y luego UUID ascendente. Categoría exacta y marcas separadas por catálogo. Próximo vencimiento dentro de siete días.
+- INT06 admite MANUAL solo para marcados, AUTOMATIC sin bonificación manual e HYBRID por defecto. Pesos de 0 a 100 con valores iniciales de 50 por marca manual, 15 por novedad de 30 días, 20 por interés proporcional hasta 100 vistas en siete días y 15 por promoción. Seis resultados por defecto, máximo doce.
+- INT07 pondera categoría o segmento con 4, marca con 2, condición y precio comparable dentro del 25 % con 1 cada uno. Hasta doce resultados. INT04 compara trigramas desde cuatro caracteres y limita sugerencias a diez.
+- INT08 limita a 500 términos distintos diarios, hasta cuatro palabras y 48 caracteres. INT24 admite cuerpos de 1024 bytes, 60 solicitudes por minuto por IP en memoria y 100000 eventos únicos diarios globales. Validar estos umbrales, política de limpieza y capacidad del servidor antes de producción.

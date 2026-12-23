@@ -90,7 +90,7 @@ export function validTrade(value: string) {
     !/^0+$/.test(value)
   );
 }
-const identifier = z
+export const identifier = z
   .strictObject({
     type: z.enum(["MPN", "OEM_PART_NUMBER", "EAN", "UPC", "OTHER"]),
     code: text(100),

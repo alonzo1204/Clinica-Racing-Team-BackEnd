@@ -12,7 +12,7 @@
 10. Excluir secretos, documentos, tokens, comprobantes y datos personales de registros, informes y ejemplos. Auditar con referencias internas mínimas.
 11. Actualizar los cuatro archivos de docs/handoff en cada entrega. Registrar estado, cambios, verificaciones efectivamente ejecutadas, límites y decisiones pendientes.
 12. Detenerse al finalizar el macroprompt autorizado. No avanzar automáticamente.
-13. No hacer commit ni push sin autorización.
+13. Aplicar el cierre automático autorizado para macroprompts según el protocolo de este archivo. Otros cambios requieren autorización para publicarse.
 14. Nunca declarar exitosa una prueba sin haberla ejecutado. Separar comprobaciones documentales, pruebas omitidas, bloqueos y resultados observados.
 
 Conservar identificadores funcionales. Registrar cambios de alcance con fecha, fuente e impacto. Priorizar la instrucción vigente del usuario sobre hipótesis anteriores. Mantener HTTP, negocio y persistencia separados. Revisar [arquitectura](docs/architecture/ARCHITECTURE.md) antes de cambiar contratos o límites de módulos.
@@ -24,3 +24,14 @@ Priorizar el alcance V2.2 de docs/planning sobre las propuestas históricas. Man
 ## Identidad desde MP-02
 
 No admitir adaptadores simulados fuera de pruebas. No incluir secretos de sesión ni pruebas de verificación en logs, auditoría o parámetros de URL. Mantener verificación de origen y protección CSRF al añadir escrituras. Validar cambios de identidad contra un clúster aislado con soporte de concurrencia.
+
+## Cierre automático de macroprompts
+
+El propietario autoriza a Codex a ejecutar este flujo al finalizar cada macroprompt de alonzo1204/Clinica-Racing-Team-BackEnd. Una instrucción explícita de la sesión que limite commit, push o merge prevalece. No iniciar otra fase.
+
+1. Verificar repositorio, rama, estado y base remota. Trabajar en una rama dedicada mp-NN/descripcion desde main actualizado. Conservar cambios ajenos y excluirlos del PR.
+2. Actualizar documentación y los cuatro archivos de handoff. Ejecutar typecheck, lint, format:check, build y pruebas con PostgreSQL aislado para código. Para cambios exclusivamente documentales comprobar el diff y los documentos afectados. Registrar resultados reales.
+3. Preparar solo rutas de la fase. Revisar el diff preparado, archivos sensibles y secretos. Ejecutar git diff --cached --check. Si hay conflictos, secretos, pruebas fallidas o cambios inseparables, resolver dentro del alcance o detener la publicación e informar.
+4. Crear commit Conventional Commits, subir solo la rama y abrir o actualizar un único PR hacia main con cambios y pruebas. Nunca usar force push, subir directamente a main ni omitir protecciones.
+5. Esperar GitHub Actions del PR y del push para el último SHA. Corregir fallos relacionados en la misma rama y verificar de nuevo. Sin evidencia de CI satisfactoria, con revisiones pendientes obligatorias o con conflictos, dejar el PR abierto e informar. Si cambia la base, validar la nueva integración antes de fusionar.
+6. Con CI satisfactoria y requisitos del repositorio cumplidos, fusionar automáticamente mediante squash comprobando el SHA esperado del PR. Verificar la CI del commit resultante en main y sincronizar la copia local mediante fast-forward si está limpia. Informar enlace al PR, SHA, resultados y cualquier bloqueo. No desplegar.

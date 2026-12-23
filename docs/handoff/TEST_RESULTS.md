@@ -5,4 +5,4 @@
 - Typecheck correcto. ESLint detectó una importación sin uso en el test. Tras retirarla pasaron lint, format:check y build.
 - Umzug aplicó cuatro migraciones desde vacío, revirtió la última y la reaplicó sobre MP-04. Estado final sin pendientes. Se comprobó el bloqueo de reversión con datos.
 - Vitest completo pasó 76 pruebas en 9 archivos. Incluye autorización, duplicados, años, tipos, árbol, medios, decimales, visibilidad, filtros, WhatsApp, versiones simultáneas y rollback por fallo de auditoría.
-- OpenAPI tiene 93 operaciones y referencias internas resueltas. Sin ejecución de Docker ni CI remota del cambio. No se usaron bases de desarrollo o producción.
+- OpenAPI tiene 93 operaciones y referencias internas resueltas. GitHub Actions de push en b8d3d63 terminó correctamente. Docker local sin ejecutar. No se usaron bases de desarrollo o producción.

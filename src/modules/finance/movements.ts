@@ -1,3 +1,4 @@
+import { isTestConnection } from "../../database/connection.js";
 import type { z } from "zod";
 import {
   ConflictError,
@@ -28,8 +29,9 @@ export type Movement = {
 export async function testFeedOnly(tx: Store) {
   if (
     process.env.NODE_ENV !== "test" ||
+    !isTestConnection(tx.db) ||
     !(await tx.one(
-      "SELECT 1 WHERE current_database()='clinica_racing_team_test' AND current_user='crt_test' AND inet_server_addr()='127.0.0.1' AND inet_server_port()=55432",
+      "SELECT 1 WHERE current_database()='clinica_racing_team_test' AND current_user='crt_test'",
     ))
   )
     throw new ForbiddenError();

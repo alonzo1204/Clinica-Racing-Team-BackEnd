@@ -1,5 +1,5 @@
-# MP-10 · Motor de tickets
+# MP-11 · Validación y conciliación de pagos
 
-Base cfa5ee5 de MP-09 verificada con CI satisfactoria. Motor y cuatro consultas administrativas verificados localmente. Consultar el PR de mp-10/ticket-generation-engine para la integración final. Sin despliegue. MP-11 pendiente de autorización.
+Verificado localmente sobre de07888 con CI de MP-10 satisfactoria. Rama mp-11/payment-validation-reconciliation. Consultar el PR para estado de integración. Aplicar 202612230010-finance en un entorno autorizado antes de usar el módulo. Sin despliegue ni inicio de MP-12.
 
 [Implementación](LATEST_IMPLEMENTATION.md) · [Pruebas](TEST_RESULTS.md) · [Pendientes](PENDING_REVIEW.md)

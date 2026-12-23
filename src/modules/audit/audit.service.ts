@@ -37,6 +37,10 @@ export const filters = z
         "payment_attempt",
         "raffle_prize",
         "raffle_terms_version",
+        "payment_approval",
+        "payment_movement",
+        "payment_case",
+        "payment_decision",
         "ticket_pool",
         "ticket_block",
         "ticket_assignment",
@@ -154,6 +158,7 @@ export type Trace =
   | { actor: string; requestId: string }
   | {
       process:
+        | "finance.automatic"
         | "ticket.engine"
         | "checkout.customer"
         | "checkout.guest"
@@ -164,6 +169,10 @@ export type Trace =
       requestId: string;
     };
 const catalogFields = {
+  payment_approval: [],
+  payment_movement: [],
+  payment_case: [],
+  payment_decision: [],
   ticket_pool: [],
   ticket_block: [],
   ticket_assignment: [],

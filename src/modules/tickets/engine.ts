@@ -1,3 +1,4 @@
+import { limits } from "./limits.js";
 import { ConflictError } from "../../shared/errors/http.js";
 import { AuditService, type Trace } from "../audit/audit.service.js";
 import type { Store } from "../identity/store.js";
@@ -26,7 +27,8 @@ class IncrementalPoolStrategy implements TicketGenerationStrategy {
       const n = Math.min(e.block_size, e.capacity - generated);
       blocks++;
       created += n;
-      if (blocks > 64 || created > 10000 || n > 5000) throw new ConflictError();
+      if (blocks > limits.blocks || created > limits.refill || n > limits.block)
+        throw new ConflictError();
       const block = await tx.one<{ id: string }>(
         "INSERT INTO raffle_ticket_blocks(event_id,start_index,quantity) VALUES($1,$2,$3) RETURNING id",
         e.id,
@@ -49,7 +51,7 @@ class IncrementalPoolStrategy implements TicketGenerationStrategy {
     const { tx, event, trace } = repo;
     const existing = await repo.tickets(p.id);
     if (existing.length === p.units) return existing;
-    if (existing.length || p.units > 5000) throw new ConflictError();
+    if (existing.length || p.units > limits.purchase) throw new ConflictError();
     await this.refill(repo, p.units);
     const rows = await tx.rows(
       `WITH chosen AS (SELECT id,position FROM raffle_tickets WHERE event_id=$1 AND assigned_at IS NULL ORDER BY position LIMIT $2 FOR UPDATE),
@@ -125,7 +127,7 @@ export class TicketEngine {
       process.env.NODE_ENV !== "test" ||
       !Number.isInteger(quantity) ||
       quantity < 1 ||
-      quantity > 1000
+      quantity > limits.segment
     )
       throw new ConflictError();
     if (

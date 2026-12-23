@@ -3,6 +3,390 @@
   "info": { "title": "Clínica Racing Team", "version": "0.1.0" },
   "servers": [{ "url": "/api/v1" }],
   "paths": {
+    "/admin/raffles/{id}/tickets": {
+      "get": {
+        "summary": "Read tickets (ticket.manage)",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["AVAILABLE", "ASSIGNED"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer", "minimum": 0 },
+                        "pageSize": { "type": "integer", "minimum": 0 },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": { "type": "string", "format": "uuid" },
+                              "status": {
+                                "type": "string",
+                                "enum": ["AVAILABLE", "ASSIGNED"]
+                              },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "assigned_at": {
+                                "type": ["string", "null"],
+                                "format": "date-time"
+                              },
+                              "block_id": {
+                                "type": ["string", "null"],
+                                "format": "uuid"
+                              },
+                              "batch_id": {
+                                "type": ["string", "null"],
+                                "format": "uuid"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "status",
+                              "created_at",
+                              "assigned_at",
+                              "block_id",
+                              "batch_id"
+                            ]
+                          }
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"]
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/admin/raffles/{id}/ticket-blocks": {
+      "get": {
+        "summary": "Read ticket-blocks (ticket.manage)",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer", "minimum": 0 },
+                        "pageSize": { "type": "integer", "minimum": 0 },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": { "type": "string", "format": "uuid" },
+                              "start_index": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "quantity": { "type": "integer", "minimum": 0 },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "start_index",
+                              "quantity",
+                              "created_at"
+                            ]
+                          }
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"]
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/admin/raffles/{id}/ticket-batches": {
+      "get": {
+        "summary": "Read ticket-batches (ticket.manage)",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["PENDING", "COMPLETED"] }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer", "minimum": 0 },
+                        "pageSize": { "type": "integer", "minimum": 0 },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": { "type": "string", "format": "uuid" },
+                              "status": {
+                                "type": "string",
+                                "enum": ["PENDING", "COMPLETED"]
+                              },
+                              "quantity": { "type": "integer", "minimum": 0 },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "completed_at": {
+                                "type": ["string", "null"],
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "status",
+                              "quantity",
+                              "created_at",
+                              "completed_at"
+                            ]
+                          }
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"]
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/admin/raffles/{id}/tickets/summary": {
+      "get": {
+        "summary": "Read tickets/summary (ticket.manage)",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": ["INCREMENTAL_POOL", "LEGACY"]
+                        },
+                        "capacity": { "type": "integer", "minimum": 0 },
+                        "blocks": { "type": "integer", "minimum": 0 },
+                        "pendingBatches": { "type": "integer", "minimum": 0 },
+                        "pendingRights": { "type": "integer", "minimum": 0 },
+                        "pendingUnits": { "type": "integer", "minimum": 0 },
+                        "materialized": { "type": "integer", "minimum": 0 },
+                        "available": { "type": "integer", "minimum": 0 },
+                        "assigned": { "type": "integer", "minimum": 0 },
+                        "reserved": { "type": "integer", "minimum": 0 },
+                        "committed": { "type": "integer", "minimum": 0 },
+                        "remaining": { "type": "integer", "minimum": 0 },
+                        "issued": { "type": "integer", "minimum": 0 }
+                      },
+                      "required": [
+                        "mode",
+                        "capacity",
+                        "blocks",
+                        "pendingBatches",
+                        "pendingRights",
+                        "pendingUnits",
+                        "materialized",
+                        "available",
+                        "assigned",
+                        "reserved",
+                        "committed",
+                        "remaining",
+                        "issued"
+                      ]
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
     "/health": {
       "get": {
         "summary": "Estado básico",
@@ -1332,6 +1716,11 @@
                 "raffle_prize",
                 "raffle_terms_version",
                 "raffle_lifecycle",
+                "ticket_pool",
+                "ticket_block",
+                "ticket_assignment",
+                "ticket_entitlement",
+                "ticket_batch",
                 "customer",
                 "participant",
                 "purchase",
@@ -12988,6 +13377,11 @@
               "raffle_prize",
               "raffle_terms_version",
               "raffle_lifecycle",
+              "ticket_pool",
+              "ticket_block",
+              "ticket_assignment",
+              "ticket_entitlement",
+              "ticket_batch",
               "customer",
               "participant",
               "purchase",
@@ -17949,6 +18343,12 @@
             "minimum": 0,
             "maximum": 2147483647
           },
+          "ticketWidth": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Frozen at publication. Defaults to digit count of numberTo."
+          },
           "numberTo": {
             "type": "integer",
             "minimum": 0,
@@ -18117,6 +18517,12 @@
             "minimum": 0,
             "maximum": 2147483647
           },
+          "ticketWidth": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Frozen at publication. Defaults to digit count of numberTo."
+          },
           "numberTo": {
             "type": "integer",
             "minimum": 0,
@@ -18274,6 +18680,12 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 2147483647
+          },
+          "ticketWidth": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Frozen at publication. Defaults to digit count of numberTo."
           },
           "numberTo": {
             "type": "integer",
@@ -18515,6 +18927,12 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 2147483647
+          },
+          "ticketWidth": {
+            "type": ["integer", "null"],
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Frozen at publication. Defaults to digit count of numberTo."
           },
           "numberTo": {
             "type": "integer",

@@ -95,6 +95,7 @@ const critical = {
   ticketMode: z.enum(["INCREMENTAL_POOL", "LEGACY"]),
   numberFrom: index,
   numberTo: index,
+  ticketWidth: z.int().min(1).max(20).nullish(),
   blockSize: count.nullable().default(null),
   refillThreshold: index.nullable().default(null),
   winnerMode: z.enum(["INTERNAL_DRAW", "EXTERNAL_RESULT"]),
@@ -110,6 +111,7 @@ export const event = eventBase.refine(
     v.publishAt <= v.opensAt &&
     v.opensAt < v.closesAt &&
     v.closesAt <= v.drawAt &&
+    (v.ticketWidth == null || v.ticketWidth >= String(v.numberTo).length) &&
     v.numberTo - v.numberFrom + 1 >= v.capacity &&
     (v.ticketMode === "LEGACY"
       ? v.blockSize === null && v.refillThreshold === null

@@ -1,3 +1,8 @@
+import {
+  up as ticketUp,
+  down as ticketDown,
+} from "../../src/database/migrations/202612230009-tickets.js";
+import { TicketEngine } from "../../src/modules/tickets/engine.js";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -116,6 +121,9 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     await up({ context });
     await down({ context });
     await up({ context });
+    await ticketUp({ context });
+    await ticketDown({ context });
+    await ticketUp({ context });
     root = await mkdtemp(join(tmpdir(), "crt-cms-"));
     disk = new LocalStorage(root, "test");
     bytes = await sharp({
@@ -191,9 +199,10 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     title: "Sintético",
     content: [{ heading: "Ejemplo", body: "Contenido de prueba" }],
   };
-  const prepare = async (code: string) => {
+  const prepare = async (code: string, extra: object = {}) => {
     const id = await create("raffles", {
       ...data(code),
+      ...extra,
       featured: true,
       images: [image(await upload("raffle"))],
     });
@@ -253,9 +262,9 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     store.rows(
       "UPDATE verification_challenges SET created_at=clock_timestamp()-interval '2 minutes' WHERE subject LIKE 'customer:%' RETURNING id",
     );
-  const setup = async (code: string, configure = true) => {
+  const setup = async (code: string, configure = true, extra: object = {}) => {
     time(opensAt);
-    const e = await prepare(code);
+    const e = await prepare(code, extra);
     const method = await create("payment-methods", {
       name: "Método de prueba",
       type: "OTHER_MANUAL",
@@ -571,4 +580,201 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     ).rejects.toThrow(/history/);
     vi.restoreAllMocks();
   });
+  const trace = { process: "ticket.engine", requestId: randomUUID() } as const;
+  const refill = (id: string) =>
+    store.atomic((tx) => TicketEngine.replenish(tx, id, trace));
+  const assign = (id: string, p: string) =>
+    store.atomic((tx) => TicketEngine.register(tx, id, p, trace));
+  async function fixture(e: Awaited<ReturnType<typeof setup>>, units: number) {
+    const token = await e.guest();
+    const p: string = (
+      await e
+        .buy(token, e.payload(randomUUID() + "@example.test", units))
+        .expect(201)
+    ).body.data.id;
+    await api()
+      .post(customer + "/purchases/" + p + "/attempts")
+      .set(headers(token))
+      .set({
+        "X-Purchase-Version": "1",
+        "X-Method-Id": e.method,
+        "X-Amount": (10.25 * units).toFixed(2),
+        "X-Reference": "TEST-REF",
+        "X-Operation-At": opensAt,
+      })
+      .type("image/png")
+      .send(bytes)
+      .expect(201);
+    await store.rows(
+      "UPDATE purchases SET status='CONFIRMED' WHERE id=$1 RETURNING id",
+      p,
+    );
+    await store.rows(
+      "UPDATE purchase_reservations SET committed_at=now() WHERE purchase_id=$1 RETURNING id",
+      p,
+    );
+    await expect(assign(e.id, p)).rejects.toThrow();
+    await store.rows(
+      "UPDATE payment_attempts SET status='APPROVED' WHERE purchase_id=$1 RETURNING id",
+      p,
+    );
+    return p;
+  }
+  it("MP10 serializes replenishment and assignments with exact immutable ranges", async () => {
+    const e = await setup("ticketpool", true, {
+      capacity: 3,
+      numberFrom: 0,
+      numberTo: 2,
+      ticketWidth: 6,
+    });
+    const p = await fixture(e, 2),
+      q = await fixture(e, 1);
+    await expect(
+      store.atomic(async (tx) => {
+        await TicketEngine.register(tx, e.id, p, trace);
+        throw Error("abort");
+      }),
+    ).rejects.toThrow("abort");
+    expect(
+      await store.rows("SELECT id FROM raffle_tickets WHERE event_id=$1", e.id),
+    ).toHaveLength(0);
+    expect(
+      await store.rows(
+        "SELECT id FROM audit_logs WHERE resource_id=$1 AND resource_type='ticket_pool'",
+        e.id,
+      ),
+    ).toHaveLength(0);
+    const pair = await Promise.all([refill(e.id), refill(e.id)]);
+    expect(pair.map((x) => x.generated)).toEqual([2, 2]);
+    const [first, second, retry] = await Promise.all([
+      assign(e.id, p),
+      assign(e.id, q),
+      assign(e.id, p),
+    ]);
+    expect(first).toEqual(retry);
+    expect(first).toHaveLength(2);
+    expect(second).toHaveLength(1);
+    expect(await refill(e.id)).toEqual({ generated: 3, available: 0 });
+    expect(
+      await store.rows(
+        "SELECT code FROM raffle_tickets WHERE event_id=$1 ORDER BY code",
+        e.id,
+      ),
+    ).toEqual(["000000", "000001", "000002"].map((code) => ({ code })));
+    await expect(
+      store.rows(
+        "UPDATE raffle_tickets SET number=99 WHERE event_id=$1 RETURNING id",
+        e.id,
+      ),
+    ).rejects.toThrow();
+    await expect(
+      store.rows(
+        "UPDATE raffle_events SET ticket_width=7 WHERE id=$1 RETURNING id",
+        e.id,
+      ),
+    ).rejects.toThrow();
+    const path = e.path + "/tickets";
+    await get(path, operator).expect(403);
+    await get(path + "?pageSize=101").expect(400);
+    const list = (await get(path + "?pageSize=1&status=ASSIGNED").expect(200))
+      .body.data.items;
+    expect(list).toHaveLength(1);
+    expect(list[0]).not.toHaveProperty("code");
+    expect((await get(path + "/summary").expect(200)).body.data).toMatchObject({
+      blocks: 2,
+      assigned: 3,
+      remaining: 0,
+      committed: 3,
+    });
+    expect(
+      (await get(e.path + "/ticket-blocks").expect(200)).body.data.items.map(
+        (r: { quantity: number }) => r.quantity,
+      ),
+    ).toEqual([2, 1]);
+    const other = await setup("ticketother", true, {
+      numberFrom: 0,
+      numberTo: 1,
+    });
+    await expect(assign(other.id, p)).rejects.toThrow();
+    await refill(other.id);
+    expect(
+      await store.rows(
+        "SELECT id FROM raffle_tickets WHERE event_id=$1",
+        other.id,
+      ),
+    ).toHaveLength(2);
+    await expect(
+      ticketDown({ context: store.db.getQueryInterface() }),
+    ).rejects.toThrow(/history/);
+    vi.restoreAllMocks();
+  }, 20000);
+  it("MP10 retains exact legacy rights and resumes interrupted bounded segments", async () => {
+    const e = await setup("ticketlegacy", true, {
+      ticketMode: "LEGACY",
+      blockSize: null,
+      refillThreshold: null,
+      numberTo: 2,
+    });
+    const p = await fixture(e, 2);
+    await Promise.all([assign(e.id, p), assign(e.id, p)]);
+    expect(
+      await store.rows(
+        "SELECT units,emitted FROM ticket_entitlements WHERE purchase_id=$1",
+        p,
+      ),
+    ).toEqual([{ units: 2, emitted: 0 }]);
+    const batch = randomUUID();
+    const run = (op: "prepare" | "run", key = batch) =>
+      store.atomic((tx) =>
+        TicketEngine.legacySegment(tx, e.id, p, key, 1, trace, op),
+      );
+    await expect(run("prepare")).rejects.toThrow();
+    await store.rows(
+      "UPDATE raffle_events SET state='RECONCILING' WHERE id=$1 RETURNING id",
+      e.id,
+    );
+    await run("prepare");
+    await expect(
+      store.atomic(async (tx) => {
+        await TicketEngine.legacySegment(tx, e.id, p, batch, 1, trace, "run");
+        throw Error("interrupted");
+      }),
+    ).rejects.toThrow("interrupted");
+    expect(
+      (await get(e.path + "/ticket-batches").expect(200)).body.data.items[0]
+        .status,
+    ).toBe("PENDING");
+    await Promise.all([run("run"), run("run")]);
+    const next = randomUUID();
+    await run("prepare", next);
+    await run("run", next);
+    await expect(run("prepare", randomUUID())).rejects.toThrow();
+    expect(await assign(e.id, p)).toMatchObject({
+      units: 2,
+      emitted: 2,
+      status: "ISSUED",
+    });
+    expect(
+      await store.rows("SELECT id FROM raffle_tickets WHERE purchase_id=$1", p),
+    ).toHaveLength(2);
+    vi.restoreAllMocks();
+  }, 15000);
+  it("MP10 samples a sparse global range in bounded chunks", async () => {
+    const e = await setup("ticketvolume", true, {
+      capacity: 2000,
+      blockSize: 2000,
+      numberTo: 2147483647,
+    });
+    const start = performance.now();
+    await refill(e.id);
+    const elapsed = performance.now() - start;
+    expect(
+      await store.one(
+        "SELECT count(distinct number)::int n FROM raffle_tickets WHERE event_id=$1",
+        e.id,
+      ),
+    ).toEqual({ n: 2000 });
+    process.stdout.write("MP10 PostgreSQL 2000: " + elapsed + " ms\n");
+    vi.restoreAllMocks();
+  }, 15000);
 });

@@ -54,7 +54,7 @@ export async function events(
   const rows = await tx.rows<EventRow>(
     `SELECT ${metadata},x.code,x.slug,x.name,x.summary,x.description,x.seo,x.stream_url AS "streamUrl",x.featured,
  x.unit_price::text AS "unitPrice",x.currency,x.capacity,x.publish_at AS "publishAt",x.opens_at AS "opensAt",x.closes_at AS "closesAt",x.draw_at AS "drawAt",x.time_zone AS "timeZone",
- x.ticket_mode AS "ticketMode",x.number_from AS "numberFrom",x.number_to AS "numberTo",x.block_size AS "blockSize",x.refill_threshold AS "refillThreshold",x.winner_mode AS "winnerMode",
+ x.ticket_mode AS "ticketMode",x.number_from AS "numberFrom",x.number_to AS "numberTo",x.ticket_width AS "ticketWidth",x.block_size AS "blockSize",x.refill_threshold AS "refillThreshold",x.winner_mode AS "winnerMode",
  x.published,x.current_terms_id AS "currentTermsId",x.state,x.last_action AS "lastAction",s.effective_state AS "effectiveState",s.eligible,s.visible,s.ready,${images("event", admin)}
  FROM raffle_events x JOIN raffle_status($1) s ON s.event_id=x.id
  WHERE (${admin ? "TRUE" : "s.visible"}) AND ($2::uuid IS NULL OR x.id=$2) AND ($3::text IS NULL OR x.slug=$3)

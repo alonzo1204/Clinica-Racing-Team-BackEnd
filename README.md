@@ -176,3 +176,7 @@ Aplicar 202612230008-purchases en un entorno autorizado. No se cargan destinos d
 Las escrituras requieren Origin permitido y X-CRT-CSRF con valor 1. El registro comienza en /api/v1/customer/auth/register. La activación requiere una prueba real y el perfil. Usar Authorization con Bearer para clientes o Guest para la credencial temporal de POST /api/v1/public/raffles/{slug}/guest-session. Guardarla fuera de URLs y logs. POST /api/v1/public/raffles/{slug}/purchases recibe cantidad, UUID de bases, aceptación, clave de idempotencia y perfil solo para invitados. Reintentar con la misma credencial, clave y datos.
 
 En /api/v1/customer/purchases/{id}/attempts se envía la imagen original como cuerpo binario y los encabezados X-Method-Id, X-Amount, X-Operation-At, X-Reference y X-Purchase-Version. Excluirlos de logs en proxies. Ver [OpenAPI](openapi.json) para consulta, cancelación, vinculación y revisión. No hay aprobación ni emisión. Correo, SMS y almacenamiento productivo siguen bloqueados.
+
+## MP-10 · Motor de tickets
+
+F08, F09 e INT13. Aplicar 202612230009-tickets antes de usar el backend actualizado. GET bajo /api/v1/admin/raffles/{id}/ para tickets, tickets/summary, ticket-blocks y ticket-batches con ticket.manage. Listas paginadas sin códigos visibles ni participantes. TicketEngine.replenish es interno y no se programa al arrancar. Sin ventas, entregas ni sorteos operativos.

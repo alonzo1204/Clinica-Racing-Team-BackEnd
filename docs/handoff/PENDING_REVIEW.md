@@ -15,3 +15,7 @@
 - MP-08 requiere aprobar bases reales, privacidad, inmutabilidad, fechas y políticas de cancelación. Revisar [decisiones de MP-09 y MP-10](../planning/DECISIONS.md) antes de aceptar operaciones. MP-09 integra cupos y actividad comercial. Pendientes conciliación y adjudicación.
 
 - Revisar propuestas MP-09 para D14–D17 y dependencias MP-10/11/12. La falta de correo bloquea alta, recuperación, cambio de correo y prueba de titularidad. Sin SMS no se valida ni cambia el teléfono. Falta almacenamiento productivo para comprobantes y QR. Revisar retención, cifrado, antimalware, límites, datos de cobro y privacidad de encabezados. No habilitar ventas reales con este alcance.
+
+## MP-10 · Motor de tickets
+
+Validar anchos y límites de bloque frente a capacidad real, conciliación LEGACY MP-11/13 y política de anulación. Sin aprobación de pagos, entrega MP-12, automatización MP-14 ni ganadores. Mantener bloqueos de lanzamiento previos.

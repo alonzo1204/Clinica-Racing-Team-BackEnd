@@ -1,3 +1,4 @@
+import { up as tickets } from "../../src/database/migrations/202612230009-tickets.js";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -110,6 +111,7 @@ describe.skipIf(!existsSync(".env.test"))("MP08 raffles", () => {
     await down({ context });
     await up({ context });
     await purchases({ context });
+    await tickets({ context });
     root = await mkdtemp(join(tmpdir(), "crt-cms-"));
     disk = new LocalStorage(root, "test");
     bytes = await sharp({

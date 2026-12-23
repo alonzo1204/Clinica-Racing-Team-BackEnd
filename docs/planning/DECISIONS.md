@@ -99,3 +99,7 @@ D14 exige configuración explícita sin valores comerciales precargados. Duraci�
 D15 mantiene requisitos de perfil revisables y exige prueba separada de titularidad. Los datos declarados por invitados sin verificar no evitan identidades alternativas. Revisar privacidad, conservación, protección en reposo y controles contra abuso. D16 mantiene revisión y lectura de evidencia separadas. D17 reutiliza límites de Verification y añade límites HTTP para invitados, sesiones y archivos. No se conectaron proveedores.
 
 MP-10 deberá preservar el bloqueo por evento y distinguir cupo comercial de numeración. MP-11 resolverá la aprobación, el compromiso de reserva, G04, G08, pagos tardíos y reembolsos sin duplicar oportunidades. MP-12 resolverá acceso privado definitivo y entrega tras la sesión temporal. Los estados APPROVED y CONFIRMED quedan reservados. Sin movimientos financieros, emisión ni selección de ganadores.
+
+## MP-10 · Motor de tickets
+
+V2.2, solicitud MP-10. F08/F09 e INT13 implementados internamente. F10 aplica al reparto automático. Validar ancho, límites operativos, tratamiento de devoluciones y condiciones finales de conciliación antes del lanzamiento. MP-12 conserva la entrega privada.

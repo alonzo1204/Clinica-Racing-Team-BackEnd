@@ -317,3 +317,9 @@ INT04 usa búsqueda de texto completo de PostgreSQL con configuración simple, n
 INT10 centraliza el cálculo en commercial_price. Los catálogos públicos usan vistas con el precio vigente. commercial_cards alimenta búsqueda, destacados INT06, relacionados INT07 y campañas aplicadas. visible_workshop preserva las condiciones del CMS y agrega la ventana de promoción INT11. Home conserva la lectura consistente en una transacción. Sin procesos programados, servicios externos ni nuevas referencias a archivos.
 
 Owner administra los tres recursos y lee analítica. Auditor recibe promotion.read para campañas y políticas, además de analytics.read. Solo owner gestiona y consulta sinónimos con search.manage. INT03 requiere catalog.manage existente. Operator conserva su matriz. AuditService registra transiciones de configuración dentro de la transacción. Las visitas públicas no producen entradas de auditoría.
+
+## MP-08 · Eventos independientes
+
+El módulo raffles separa rutas, contratos, editor, transiciones y consultas. Las entidades de premios tienen contenido propio. event.manage corresponde al owner y event.read al owner y auditor. Operator conserva su matriz. Los comandos críticos son explícitos. El editor revalida permisos, bloquea la fila del evento y comprueba versiones antes de modificar evento, premios o bases. Las mutaciones y AuditService comparten transacción. Los snapshots excluyen textos de bases y datos de participantes.
+
+INT12 utiliza raffle_status con un instante UTC proporcionado por el servidor y un reloj sustituible en pruebas. Los subrecursos públicos se leen con el evento en la misma instantánea de PostgreSQL. Una publicación necesita portada pública disponible, premios activos y bases vigentes publicadas. Las rutas públicas omiten actores, configuración de bloques e historial administrativo. La ventana efectiva se comprueba al leer, sin tareas persistentes. Un futuro proceso de MP-14 podrá enviar los comandos versionados.

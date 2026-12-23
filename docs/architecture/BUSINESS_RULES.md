@@ -62,3 +62,16 @@ Unidades canónicas en cc, kW, Nm, RPM, kg, mm, litros, km y kWh. Ausencia de un
 - INT11 exige que banner y promoción estén vigentes. El vínculo en borrador o archivado también oculta el banner. Desvincular mediante bannerId nulo antes de archivar si se desea reutilizarlo.
 - INT06 e INT07 muestran únicamente ofertas disponibles y visibles. Los relacionados son opcionales y excluyen la unidad consultada. No hay personalización ni cambios automáticos de featured.
 - INT08 solo considera la primera página sin resultados de una búsqueda completa. El vocabulario cerrado descarta términos desconocidos y cadenas con números, enlaces o signos. INT24 separa vistas, búsquedas y clics. La comparación usa de 1 a 90 días UTC incluyendo hoy y el periodo inmediatamente anterior de igual tamaño. Las cifras proceden de eventos declarados y pueden incluir bots. No representan transacciones financieras.
+
+## MP-08 · Reglas de sorteos
+
+- E01–E04 y E17 cubren alta, edición, archivo lógico, publicación independiente e historial administrativo. E05 y E06 exigen código y slug estables, publicación anterior o igual a apertura, apertura anterior a cierre y sorteo igual o posterior al cierre.
+- E07 y E08 requieren precio positivo y capacidad entera positiva. Los límites de numeración son inclusivos. INCREMENTAL_POOL exige bloque positivo de hasta la capacidad y umbral desde cero hasta menos del bloque. LEGACY excluye esos parámetros. No se genera numeración.
+- E09–E15 cubren portada, galería, descripción, bases versionadas, simultaneidad, premios propios y cuenta regresiva por fechas. E18 admite enlace HTTPS. Revisar manualmente medios y textos para excluir documentos y datos personales antes de cargarlos. Las bases estructuradas son texto plano, sin HTML. Se requiere aprobación legal y comercial previa al lanzamiento.
+- E16 queda pendiente de métricas reales. E19 y la adjudicación de E20 corresponden a MP-13. Se registra INTERNAL_DRAW para selección segura sobre elegibles congelados o EXTERNAL_RESULT para resultado externo con evidencia. E21 queda fuera de esta fase. No se aplican promociones del catálogo a tickets.
+
+### INT12 · Estado y elegibilidad
+
+El flujo parte de DRAFT. Publicar y programar habilita la visibilidad desde publishAt inclusive. SCHEDULED requiere open explícito. OPEN admite pausa y PAUSED admite reanudación sin cambiar el plazo. La ventana incluye opensAt y excluye closesAt. Al vencer, SCHEDULED, OPEN y PAUSED se muestran como SALES_CLOSED aunque state no esté actualizado. El comando close persiste el cierre. Solo un OPEN visible y vigente es elegible en MP-08. Los cerrados publicados siguen visibles. Se excluyen borradores, cancelados, ocultos y archivados.
+
+Se permite cancelar DRAFT, SCHEDULED, OPEN o PAUSED sin actividad comercial. En esta etapa no existen compras. Cierre y cancelación no permiten reapertura. Solo se archivan borradores, cerrados o cancelados. RECONCILING, READY_TO_DRAW y COMPLETED están reservados. Un reintento inmediato del mismo comando con su versión original o resultante devuelve el evento sin una segunda transición. Otro comando con versión obsoleta produce conflicto.

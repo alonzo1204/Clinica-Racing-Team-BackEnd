@@ -80,3 +80,11 @@ promotions valida un único destino con cinco FK alternativas y una referencia o
 INT24 agrega por día UTC, tipo, origen y FK en commercial_daily. commercial_dedup separa UUID y vencimiento de la interacción. commercial_quota acota admisiones diarias. La operación es atómica. INT08 almacena solo conteo, día, término permitido y última aparición en search_demand. Los índices GIN cubren títulos y resúmenes de ofertas, además de trigramas de título. El checksum indexado permite comparar imágenes públicas de producto sin procesarlas otra vez.
 
 La deduplicación lógica dura 24 horas. Los registros vencidos permanecen físicamente hasta una limpieza autorizada. Propuesta pendiente de aprobación para eliminar UUID vencidos, conservar cuotas 90 días y agregados 180 días. No se activa eliminación automática. Vigilar crecimiento antes de abrir tráfico público.
+
+## MP-08 · 202612230007-raffles
+
+raffle_events usa UUID, código y slug únicos, versión, fechas timestamptz e índices de publicación, apertura y cierre. Precio y valor referencial usan NUMERIC(14,2) y salen como texto. Capacidad y numeración son independientes de la materialización. raffle_prizes reserva cada posición activa por evento. raffle_event_images y raffle_prize_images tienen FK y orden. media_references incluye incluso vínculos archivados. Se añade el propósito público raffle y se reutiliza prize.
+
+raffle_terms_versions conserva revisiones correlativas por evento. El hash SHA-256 hexadecimal se calcula en UTF-8 sobre JSON.stringify de title y content, en ese orden, con secciones heading y body normalizadas por Zod. La FK compuesta impide elegir bases ajenas. La única actualización de bases permitida es su publicación inicial. Triggers protegen configuración congelada, premios, imágenes de premios y revisiones. El rollback se niega ante eventos, medios raffle o historial y restaura la vista y los propósitos anteriores solo en vacío.
+
+MP-09 deberá bloquear la fila del evento antes de comprobar reloj, elegibilidad, actividad y cupos de forma atómica. Conservar el UUID y hash de las bases aceptadas junto con la revisión comercial. No hay métricas de venta ni tablas financieras en esta migración.

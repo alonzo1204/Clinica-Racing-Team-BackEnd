@@ -1,5 +1,5 @@
-# MP-07 · Implementación
+# MP-08 · Implementación
 
-INT03 candidatos a duplicados, INT04 búsqueda transversal y sinónimos, INT06 destacados en home, INT07 relacionados, INT08 demanda agregada, INT10 promociones y precios efectivos, INT11 vigencia de banners e INT24 analítica de primera parte.
+Eventos independientes, premios, bases versionadas, archivos públicos y comandos de ciclo de vida. 22 operaciones administrativas y cinco públicas. La migración 202612230007-raffles incorpora cinco tablas, protección de configuración y bases, permisos, medios e INT12. La apertura es explícita y el fin de ventana determina el cierre efectivo. No se emiten tickets ni se reciben compras o pagos.
 
-Se incorporan seis operaciones públicas y 24 administrativas. Los contratos y los cuatro recursos de consulta de precios comparten la resolución SQL. Se actualizan las pruebas de catálogos y CMS para migrar hasta MP-07. Sin nuevas dependencias, cambios al frontend ni modificaciones de migraciones publicadas. Revisar [propuestas](../planning/DECISIONS.md) y [retención](../architecture/DATABASE.md).
+[Reglas E01–E21 e INT12](../architecture/BUSINESS_RULES.md) y [decisiones pendientes](../planning/DECISIONS.md). Sin cambios en frontend, migraciones previas ni dependencias.

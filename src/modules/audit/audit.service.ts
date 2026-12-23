@@ -28,6 +28,10 @@ export const filters = z
         "product_attribute",
         "product_compatibility",
         "promotion",
+        "raffle_event",
+        "raffle_prize",
+        "raffle_terms_version",
+        "raffle_lifecycle",
         "synonym",
         "featured_policy",
         "motorcycle_model",
@@ -123,6 +127,7 @@ const snapshot = z.object({
       "product",
       "motorcycle",
       "prize",
+      "raffle",
       "receipt",
     ])
     .optional(),
@@ -137,6 +142,42 @@ export type Trace =
   | { actor: string; requestId: string }
   | { process: "media.cleanup" | "media.integrity"; requestId: string };
 const catalogFields = {
+  raffle_event: [
+    "name",
+    "summary",
+    "description",
+    "code",
+    "slug",
+    "images",
+    "seo",
+    "featured",
+    "streamUrl",
+    "timeZone",
+    "publishAt",
+    "opensAt",
+    "closesAt",
+    "drawAt",
+    "unitPrice",
+    "currency",
+    "capacity",
+    "ticketMode",
+    "numberFrom",
+    "numberTo",
+    "blockSize",
+    "refillThreshold",
+    "winnerMode",
+  ],
+  raffle_prize: [
+    "name",
+    "description",
+    "deliveryConditions",
+    "position",
+    "referenceValue",
+    "currency",
+    "images",
+  ],
+  raffle_terms_version: ["title", "content", "publishedAt"],
+  raffle_lifecycle: ["state", "published"],
   promotion: [
     "name",
     "description",
@@ -250,6 +291,37 @@ function isCatalog(key: string): key is Catalog {
 }
 const catalogSnapshot = z
   .object({
+    eventId: z.uuid(),
+    currentTermsId: z.uuid().nullable(),
+    contentHash: z.string().regex(/^[a-f0-9]{64}$/),
+    published: z.boolean(),
+    state: z.enum([
+      "DRAFT",
+      "SCHEDULED",
+      "OPEN",
+      "PAUSED",
+      "SALES_CLOSED",
+      "RECONCILING",
+      "READY_TO_DRAW",
+      "COMPLETED",
+      "CANCELLED",
+    ]),
+    unitPrice: z.string().regex(/^\d+\.\d{2}$/),
+    referenceValue: z
+      .string()
+      .regex(/^\d+\.\d{2}$/)
+      .nullable(),
+    capacity: z.int(),
+    ticketMode: z.enum(["LEGACY", "INCREMENTAL_POOL"]),
+    numberFrom: z.int(),
+    numberTo: z.int(),
+    blockSize: z.int().nullable(),
+    refillThreshold: z.int().nullable(),
+    winnerMode: z.enum(["EXTERNAL_RESULT", "INTERNAL_DRAW"]),
+    position: z.int(),
+    opensAt: z.iso.datetime(),
+    closesAt: z.iso.datetime(),
+    drawAt: z.iso.datetime(),
     discountType: z.enum(["PERCENTAGE", "FIXED_AMOUNT"]),
     value: z.string().regex(/^\d+\.\d{2}$/),
     startsAt: z.iso.datetime(),
@@ -307,6 +379,7 @@ type Entry = {
     | "media.failed"
     | "media.archived"
     | "media.cleaned"
+    | `raffle_lifecycle.${"schedule" | "open" | "pause" | "resume" | "close" | "cancel" | "publish" | "unpublish" | "archive"}`
     | `${Resource | Catalog}.${"created" | "updated" | "published" | "unpublished" | "archived"}`;
   before?: unknown;
   after?: unknown;

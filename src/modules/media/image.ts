@@ -11,6 +11,7 @@ export const purposes = [
   "motorcycle",
   "prize",
   "raffle",
+  "payment_qr",
   "receipt",
 ] as const;
 export type Purpose = (typeof purposes)[number];

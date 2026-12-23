@@ -17,6 +17,7 @@ import { up as business } from "../../src/database/migrations/202612230002-busin
 import { up as workshop } from "../../src/database/migrations/202612230003-workshop-cms.js";
 import { up as catalog } from "../../src/database/migrations/202612230004-product-catalog.js";
 import { up as motorcycles } from "../../src/database/migrations/202612230005-motorcycles.js";
+import { up as purchases } from "../../src/database/migrations/202612230008-purchases.js";
 import { clock } from "../../src/modules/raffles/repository.js";
 import { up as commerce } from "../../src/database/migrations/202612230006-commerce.js";
 import {
@@ -108,6 +109,7 @@ describe.skipIf(!existsSync(".env.test"))("MP08 raffles", () => {
     await up({ context });
     await down({ context });
     await up({ context });
+    await purchases({ context });
     root = await mkdtemp(join(tmpdir(), "crt-cms-"));
     disk = new LocalStorage(root, "test");
     bytes = await sharp({

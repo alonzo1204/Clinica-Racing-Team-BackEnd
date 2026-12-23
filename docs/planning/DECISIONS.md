@@ -91,3 +91,11 @@ El alcance V2.2 y MP-08 autorizan eventos independientes, bases inmutables, prem
 - MP-09 debe definir límites por compra, evidencia de aceptación, actividad que impide cancelar y política de cupos, reserva, expiración y concurrencia. Sustituir la ausencia actual de actividad por la consulta real dentro del bloqueo del evento.
 - MP-10 debe resolver formato, rangos operativos, tamaños y reposición de bloques, LEGACY diferido o masivo, unicidad y asignación transaccional sin selección manual ni duplicación.
 - MP-11 debe resolver pagos tardíos, conciliación, reembolsos y efectos sobre cupos. MP-13 determinará elegibilidad final, selección, evidencia, múltiples premios por persona y publicación. No se adoptan reglas comerciales implícitas.
+
+## MP-09 · Propuestas y dependencias
+
+D14 exige configuración explícita sin valores comerciales precargados. Duración técnica de 1 a 1440 minutos, 1 a 100 reservas activas por identidad y máximo por compra dentro de la capacidad. Revisar el recorte al cierre, la congelación tras la primera compra y las reglas de rechazo y corrección antes de lanzamiento. Los métodos asociados no se editan. Se pueden deshabilitar. Validar el tratamiento de compradores con reservas en curso al deshabilitar el último método.
+
+D15 mantiene requisitos de perfil revisables y exige prueba separada de titularidad. Los datos declarados por invitados sin verificar no evitan identidades alternativas. Revisar privacidad, conservación, protección en reposo y controles contra abuso. D16 mantiene revisión y lectura de evidencia separadas. D17 reutiliza límites de Verification y añade límites HTTP para invitados, sesiones y archivos. No se conectaron proveedores.
+
+MP-10 deberá preservar el bloqueo por evento y distinguir cupo comercial de numeración. MP-11 resolverá la aprobación, el compromiso de reserva, G04, G08, pagos tardíos y reembolsos sin duplicar oportunidades. MP-12 resolverá acceso privado definitivo y entrega tras la sesión temporal. Los estados APPROVED y CONFIRMED quedan reservados. Sin movimientos financieros, emisión ni selección de ganadores.

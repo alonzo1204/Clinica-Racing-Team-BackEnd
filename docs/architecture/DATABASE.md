@@ -1,0 +1,32 @@
+# Modelo relacional preliminar
+
+Diseño conceptual para PostgreSQL, sin tablas ni migraciones. Los nombres orientan responsabilidades. No crear todos los modelos en MP-01.
+
+| Grupo | Entidades y relaciones candidatas |
+|---|---|
+| Administración | Admin N:M Role N:M Permission mediante asociaciones únicas si se adopta RBAC. AuditLog conserva actor interno o proceso, acción, recurso, motivo codificado, fecha y correlación. |
+| Negocio | BusinessSettings agrupa datos comerciales públicos y parámetros permitidos. Banner, Service y Gallery dependen del CMS. Service solo describe publicidad. |
+| Medios | Media clasifica visibilidad y referencia de almacenamiento. ProductImage y MotorcycleImage vinculan medios y orden con FK real. Evidencias solo mediante vínculo privado al intento de pago. |
+| Catálogos | Brand 1:N Product y Motorcycle. Category 1:N Product si se aprueba categoría simple. Modelo y versión reutilizables opcionales. Compatibilidad N:M solo con datos verificados. |
+| Evento | Event 1:N Prize y Purchase. Bases, precio vigente y capacidad diferenciados. No borrar en cascada historial comercial. |
+| Participación | Participant 1:N Purchase. Purchase N:1 Event. Guardar cantidad, precio pactado, moneda y versión de condiciones. Cuenta de cliente opcional independiente. |
+| Cobro | Purchase 1:N Payment como intentos completos. PaymentMethod 1:N Payment. Movimiento confirmado vinculable una sola vez. PaymentNotification opcional para conciliación. |
+| Emisión | Event 1:N RaffleTicket. Un número libre carece de compra. Al asignar, Purchase 1:N RaffleTicket dentro del mismo evento. |
+| Resultados | Cierre versionado con conjunto elegible. Winner referencia premio y ticket elegible de ese cierre y evento. Definir cardinalidad de suplentes antes de fijar unicidad. |
+| Operación | IdempotencyRecord guarda clave, ámbito, huella y resultado mínimo. Outbox registra trabajo durable. DeliveryAttempt registra resultado por intento sin guardar el mensaje sensible. |
+
+## Integridad y concurrencia
+
+- PK estables, campos críticos no nulos, FK e índices de consulta. Checks de cantidad positiva, importes no negativos, fechas ordenadas y capacidad válida. Usar enteros en unidad menor o decimal exacto. Sin coma flotante para dinero.
+- Unicidad de código de evento y de (evento, número) y (evento, secuencia) si se usa secuencia. FK compuesta (evento, compra) para impedir asignaciones cruzadas. Misma garantía para premio, elegibilidad y ganador.
+- Índice único parcial para un único pago aceptado por compra. Movimiento externo único por origen, cuenta receptora e identificador estable según contrato del proveedor. Conservar identidad consumida al revertir, no reasignar silenciosamente. Diferenciar ID de aviso del ID real del movimiento.
+- Clave de idempotencia única por actor o sesión de invitado, operación y clave. Misma huella devuelve el resultado previo autorizado. Cuerpo distinto produce conflicto. La clave no sustituye restricciones del negocio.
+- Serializar cambios de cupo bloqueando primero evento y después compra, intento y números en orden estable. Releer elegibilidad bajo bloqueo. Asignar la cantidad exacta o revertir todo. Un check de fila no impone límites agregados. Controlar capacidad con contador condicional o cálculo bajo el mismo bloqueo. Probar contención antes de optimizar.
+- Confirmación, adjudicación o derecho diferido, auditoría y salida durable forman una unidad atómica. Ante interbloqueo o conflicto transitorio reintentar la unidad completa con límites e idempotencia. No ejecutar llamadas externas bajo bloqueo.
+- Índices candidatos por evento y estado, compra y fecha, números libres, tareas vencidas y auditoría por recurso. Validar con consultas y volúmenes reales antes de añadir índices adicionales.
+
+## Trabajos y evolución
+
+Un consumidor reclama lotes en transacción corta, por ejemplo con SKIP LOCKED para tareas, fija propietario, versión y vencimiento y confirma antes de trabajar. Solo el intento vigente puede finalizar. Recuperar concesiones caducadas, aplicar espera creciente y derivar fallos agotados a revisión. Entrega al menos una vez. Usar clave de efecto con el proveedor si la admite y conciliar respuestas ambiguas antes de reenviar.
+
+Migraciones versionadas y revisadas, sin sincronización destructiva al arrancar. Separar permisos de migración y aplicación. Planificar cambios compatibles, relleno controlado y reversión o corrección hacia delante. Probar desde base vacía y versión anterior en PostgreSQL aislado. Definir retención, objetivo de pérdida admisible y plazo de recuperación antes de producción. Ensayar restauración de datos y medios privados.

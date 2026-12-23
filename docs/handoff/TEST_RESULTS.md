@@ -1,6 +1,6 @@
-# MP-07 · Verificación local
+# MP-08 · Verificación
 
-- PostgreSQL 18 aislado con datos sintéticos. Tras corregir el alias SQL de similitud pasaron los cinco grupos específicos. La ejecución consolidada pasó 85 pruebas en 11 archivos.
-- Se comprobaron identificadores y aproximaciones, duplicados, visibilidad, sinónimos, precios y desempates, banners, destacados, recomendaciones, eventos, privacidad, concurrencia, permisos y rollback de auditoría.
-- Typecheck, lint y build correctos. El chequeo de formato estándar detectó CRLF en cinco archivos intactos de MP-06. Sus contenidos de Git pasan Prettier. La comprobación local completa pasó con detección automática de fin de línea.
-- Umzug aplicó seis migraciones desde cero. Reversión y reaplicación de MP-07 correctas sin pendientes. Reversión con historial bloqueada. OpenAPI contiene 140 operaciones con referencias internas resueltas. Evidencia de CI en GitHub Actions.
+- PostgreSQL 18 aislado y datos sintéticos. Pasaron cuatro grupos específicos tras corregir la sintaxis de las protecciones SQL. Suite consolidada con 89 pruebas aprobadas en 12 archivos.
+- Reloj controlado sin esperas. Se verificaron límites de apertura y cierre, retraso de persistencia, pausa, reanudación, concurrencia, idempotencia, RBAC, rollback de auditoría, restricciones y protección de archivos y bases publicadas.
+- Typecheck, lint, formato con detección de saltos de línea de Windows y build correctos. Umzug aplicó siete migraciones, revirtió MP-08 en vacío y la reaplicó sobre MP-07 sin pendientes. Reversión con historial bloqueada.
+- 167 operaciones en OpenAPI y referencias internas comprobadas. Consultar GitHub Actions para la CI de la rama, PR y main.

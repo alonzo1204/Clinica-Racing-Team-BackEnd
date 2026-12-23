@@ -83,3 +83,11 @@ Se aprobaron las capacidades INT03, INT04, INT06, INT07, INT08, INT10, INT11 e I
 - INT06 admite MANUAL solo para marcados, AUTOMATIC sin bonificación manual e HYBRID por defecto. Pesos de 0 a 100 con valores iniciales de 50 por marca manual, 15 por novedad de 30 días, 20 por interés proporcional hasta 100 vistas en siete días y 15 por promoción. Seis resultados por defecto, máximo doce.
 - INT07 pondera categoría o segmento con 4, marca con 2, condición y precio comparable dentro del 25 % con 1 cada uno. Hasta doce resultados. INT04 compara trigramas desde cuatro caracteres y limita sugerencias a diez.
 - INT08 limita a 500 términos distintos diarios, hasta cuatro palabras y 48 caracteres. INT24 admite cuerpos de 1024 bytes, 60 solicitudes por minuto por IP en memoria y 100000 eventos únicos diarios globales. Validar estos umbrales, política de limpieza y capacidad del servidor antes de producción.
+
+## MP-08 · Propuestas técnicas y decisiones pendientes
+
+El alcance V2.2 y MP-08 autorizan eventos independientes, bases inmutables, premios, dos modalidades de tickets y dos de ganadores. INT12 separa estado persistido y cierre efectivo. Se propone congelar precio, moneda, capacidad, calendario, zona, modalidad, numeración, premios y bases al publicar el borrador. Antes de programar se puede retirar esa publicación para editar. Tras programar, ocultar el evento no descongela la configuración. Título, textos, imágenes de evento, destacado, SEO y transmisión siguen editables salvo cancelación o archivo. Revisar esta clasificación y la cancelación antes de integrar compras.
+
+- MP-09 debe definir límites por compra, evidencia de aceptación, actividad que impide cancelar y política de cupos, reserva, expiración y concurrencia. Sustituir la ausencia actual de actividad por la consulta real dentro del bloqueo del evento.
+- MP-10 debe resolver formato, rangos operativos, tamaños y reposición de bloques, LEGACY diferido o masivo, unicidad y asignación transaccional sin selección manual ni duplicación.
+- MP-11 debe resolver pagos tardíos, conciliación, reembolsos y efectos sobre cupos. MP-13 determinará elegibilidad final, selección, evidencia, múltiples premios por persona y publicación. No se adoptan reglas comerciales implícitas.

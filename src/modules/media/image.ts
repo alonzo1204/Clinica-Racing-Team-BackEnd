@@ -10,6 +10,7 @@ export const purposes = [
   "product",
   "motorcycle",
   "prize",
+  "raffle",
   "receipt",
 ] as const;
 export type Purpose = (typeof purposes)[number];

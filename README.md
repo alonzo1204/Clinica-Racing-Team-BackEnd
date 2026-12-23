@@ -160,3 +160,11 @@ Aplicar las migraciones antes de arrancar el backend actualizado. Bajo /api/v1/p
 Bajo /api/v1/admin se administran promotions, search/synonyms y featured. Crear el borrador, editar con version, publicar mediante POST a /{id}/publish o retirar con /{id}/unpublish. DELETE archiva. POST products/duplicate-candidates solo devuelve advertencias. GET analytics y analytics/search-demand admiten days, page y pageSize. Consultar [OpenAPI](openapi.json).
 
 Los clientes deben generar un UUID v4 nuevo por interacción y reutilizarlo únicamente al reintentar ese evento. Enviar solo referencias de recursos y origen permitido. Las lecturas no generan vistas automáticamente. Las métricas incluyen tráfico potencialmente automatizado y no acreditan ventas.
+
+## MP-08 · Sorteos
+
+Aplicar 202612230007-raffles en el entorno autorizado. La administración usa /api/v1/admin/raffles. Crear un evento con fechas ISO con zona, capacidad y numeración explícitas. Cargar la portada con propósito raffle y los medios de premios con prize. Añadir premios en /{id}/prizes, crear bases en /{id}/terms y publicar la versión elegida en /{id}/terms/{childId}/publish. Cada cambio de un hijo requiere eventVersion y devuelve la nueva versión del evento.
+
+Enviar POST con version a /{id}/publish y luego /{id}/schedule. En la ventana de ventas, /{id}/open es obligatorio. Los comandos pause, resume, close, cancel y unpublish también exigen version. DELETE archiva. Volver a consultar ante 409. Ver [OpenAPI](openapi.json).
+
+GET /api/v1/public/raffles admite page, pageSize, featured y state efectivo. Consultar /{slug}, /{slug}/prizes, /{slug}/terms y /{slug}/status. Calcular la cuenta regresiva con serverTime y las fechas del evento. eligible expresa condiciones actuales del evento. MP-08 no ofrece compras, cupos disponibles, pagos ni emisión.

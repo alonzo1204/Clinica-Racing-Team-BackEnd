@@ -1327,7 +1327,11 @@
                 "motorcycle_listing",
                 "promotion",
                 "synonym",
-                "featured_policy"
+                "featured_policy",
+                "raffle_event",
+                "raffle_prize",
+                "raffle_terms_version",
+                "raffle_lifecycle"
               ]
             },
             "required": false
@@ -1479,7 +1483,8 @@
                 "product",
                 "motorcycle",
                 "prize",
-                "receipt"
+                "receipt",
+                "raffle"
               ]
             },
             "required": true
@@ -8208,6 +8213,1683 @@
           "429": { "$ref": "#/components/responses/Business429" }
         }
       }
+    },
+    "/admin/raffles": {
+      "get": {
+        "summary": "event.read - raffle list",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "SCHEDULED",
+                "OPEN",
+                "PAUSED",
+                "SALES_CLOSED",
+                "RECONCILING",
+                "READY_TO_DRAW",
+                "COMPLETED",
+                "CANCELLED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "serverTime": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/RaffleAdmin"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "serverTime", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "post": {
+        "summary": "event.manage - draft event",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/RaffleAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RaffleCreate" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}": {
+      "get": {
+        "summary": "event.read - detail",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/RaffleAdminDetail" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "patch": {
+        "summary": "event.manage - edit event",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/RaffleAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RafflePatch" }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "event.manage - archive event",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/RaffleAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}/publish": {
+      "post": {
+        "summary": "event.manage - publish",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/RaffleAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}/unpublish": {
+      "post": {
+        "summary": "event.manage - unpublish",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/RaffleAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}/schedule": {
+      "post": {
+        "summary": "event.manage - schedule",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/RaffleAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}/open": {
+      "post": {
+        "summary": "event.manage - open",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/RaffleAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}/pause": {
+      "post": {
+        "summary": "event.manage - pause",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/RaffleAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}/resume": {
+      "post": {
+        "summary": "event.manage - resume",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/RaffleAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}/close": {
+      "post": {
+        "summary": "event.manage - close",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/RaffleAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}/cancel": {
+      "post": {
+        "summary": "event.manage - cancel",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/RaffleAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}/prizes": {
+      "get": {
+        "summary": "event.read - prizes",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "eventVersion": { "type": "integer", "minimum": 1 },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/RafflePrizeAdmin"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "eventVersion", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "post": {
+        "summary": "event.manage - add prizes",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "$ref": "#/components/schemas/RafflePrizeWritten"
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RafflePrizeCreate" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}/prizes/{childId}": {
+      "get": {
+        "summary": "event.read - prizes detail",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/RafflePrizeAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "patch": {
+        "summary": "event.manage - edit prize",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "$ref": "#/components/schemas/RafflePrizeWritten"
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RafflePrizePatch" }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "event.manage - archive prize",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "$ref": "#/components/schemas/RafflePrizeWritten"
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RafflePrizeRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}/terms": {
+      "get": {
+        "summary": "event.read - terms",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "eventVersion": { "type": "integer", "minimum": 1 },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/RaffleTermsAdmin"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "eventVersion", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "post": {
+        "summary": "event.manage - add terms",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "$ref": "#/components/schemas/RaffleTermsWritten"
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RaffleTermsCreate" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}/terms/{childId}": {
+      "get": {
+        "summary": "event.read - terms detail",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/RaffleTermsAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
+    },
+    "/admin/raffles/{id}/terms/{childId}/publish": {
+      "post": {
+        "summary": "event.manage - publish terms revision",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "childId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "$ref": "#/components/schemas/RaffleTermsWritten"
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/RaffleParent" }
+            }
+          }
+        }
+      }
+    },
+    "/public/raffles": {
+      "get": {
+        "summary": "Published raffles by effective state",
+        "security": [],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "featured",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["true", "false"] }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["SCHEDULED", "OPEN", "PAUSED", "SALES_CLOSED"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "serverTime": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/RafflePublic"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "serverTime", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
+    },
+    "/public/raffles/{slug}": {
+      "get": {
+        "summary": "Public raffle",
+        "security": [],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "string", "format": "uuid" },
+                        "slug": { "type": "string" },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "DRAFT",
+                            "SCHEDULED",
+                            "OPEN",
+                            "PAUSED",
+                            "SALES_CLOSED",
+                            "RECONCILING",
+                            "READY_TO_DRAW",
+                            "COMPLETED",
+                            "CANCELLED"
+                          ]
+                        },
+                        "effectiveState": {
+                          "type": "string",
+                          "enum": [
+                            "DRAFT",
+                            "SCHEDULED",
+                            "OPEN",
+                            "PAUSED",
+                            "SALES_CLOSED",
+                            "RECONCILING",
+                            "READY_TO_DRAW",
+                            "COMPLETED",
+                            "CANCELLED"
+                          ]
+                        },
+                        "eligible": {
+                          "type": "boolean",
+                          "description": "Current event eligibility only. No purchase API or capacity reservation."
+                        },
+                        "publishAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "opensAt": { "type": "string", "format": "date-time" },
+                        "closesAt": { "type": "string", "format": "date-time" },
+                        "drawAt": { "type": "string", "format": "date-time" },
+                        "timeZone": { "type": "string" },
+                        "currentTermsId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "code": {
+                          "type": "string",
+                          "pattern": "^[A-Z0-9][A-Z0-9._-]{0,63}$"
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 150,
+                          "pattern": "^[^<>]*$"
+                        },
+                        "summary": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 320,
+                          "pattern": "^[^<>]*$"
+                        },
+                        "description": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 5000,
+                          "pattern": "^[^<>]*$"
+                        },
+                        "featured": { "default": false, "type": "boolean" },
+                        "unitPrice": {
+                          "type": "string",
+                          "pattern": "^(?:0|[1-9]\\d{0,11})\\.\\d{2}$"
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        "capacity": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 2147483647
+                        },
+                        "winnerMode": {
+                          "type": "string",
+                          "enum": ["INTERNAL_DRAW", "EXTERNAL_RESULT"]
+                        },
+                        "images": {
+                          "default": [],
+                          "maxItems": 24,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "mediaId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "slot": {
+                                "type": "string",
+                                "enum": ["primary", "additional", "og"]
+                              },
+                              "alt": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 240,
+                                "pattern": "^[^<>]*$"
+                              }
+                            },
+                            "required": ["mediaId", "slot", "alt"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "seo": {
+                          "default": {},
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100,
+                              "pattern": "^[^<>]*$"
+                            },
+                            "description": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 320,
+                              "pattern": "^[^<>]*$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "streamUrl": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 512,
+                              "format": "uri"
+                            },
+                            { "type": "null" }
+                          ]
+                        },
+                        "serverTime": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "slug",
+                        "state",
+                        "effectiveState",
+                        "eligible",
+                        "publishAt",
+                        "opensAt",
+                        "closesAt",
+                        "drawAt",
+                        "timeZone",
+                        "currentTermsId",
+                        "code",
+                        "name",
+                        "summary",
+                        "description",
+                        "featured",
+                        "unitPrice",
+                        "currency",
+                        "capacity",
+                        "winnerMode",
+                        "images",
+                        "seo",
+                        "streamUrl",
+                        "serverTime"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
+    },
+    "/public/raffles/{slug}/prizes": {
+      "get": {
+        "summary": "Active prizes",
+        "security": [],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/RafflePrizePublic"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
+    },
+    "/public/raffles/{slug}/terms": {
+      "get": {
+        "summary": "Current published terms",
+        "security": [],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/RaffleTermsPublic" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
+    },
+    "/public/raffles/{slug}/status": {
+      "get": {
+        "summary": "INT12 - effective eligibility",
+        "security": [],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": { "type": "string", "format": "uuid" },
+                        "slug": { "type": "string" },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "DRAFT",
+                            "SCHEDULED",
+                            "OPEN",
+                            "PAUSED",
+                            "SALES_CLOSED",
+                            "RECONCILING",
+                            "READY_TO_DRAW",
+                            "COMPLETED",
+                            "CANCELLED"
+                          ]
+                        },
+                        "effectiveState": {
+                          "type": "string",
+                          "enum": [
+                            "DRAFT",
+                            "SCHEDULED",
+                            "OPEN",
+                            "PAUSED",
+                            "SALES_CLOSED",
+                            "RECONCILING",
+                            "READY_TO_DRAW",
+                            "COMPLETED",
+                            "CANCELLED"
+                          ]
+                        },
+                        "eligible": {
+                          "type": "boolean",
+                          "description": "Current event eligibility only. No purchase API or capacity reservation."
+                        },
+                        "publishAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "opensAt": { "type": "string", "format": "date-time" },
+                        "closesAt": { "type": "string", "format": "date-time" },
+                        "drawAt": { "type": "string", "format": "date-time" },
+                        "timeZone": { "type": "string" },
+                        "serverTime": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "slug",
+                        "state",
+                        "effectiveState",
+                        "eligible",
+                        "publishAt",
+                        "opensAt",
+                        "closesAt",
+                        "drawAt",
+                        "timeZone",
+                        "serverTime"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
     }
   },
   "components": {
@@ -8713,7 +10395,8 @@
               "product",
               "motorcycle",
               "prize",
-              "receipt"
+              "receipt",
+              "raffle"
             ]
           },
           "status": {
@@ -8810,7 +10493,11 @@
               "motorcycle_listing",
               "promotion",
               "synonym",
-              "featured_policy"
+              "featured_policy",
+              "raffle_event",
+              "raffle_prize",
+              "raffle_terms_version",
+              "raffle_lifecycle"
             ]
           },
           "resource_id": { "type": "string", "format": "uuid" },
@@ -13640,6 +15327,1673 @@
             }
           }
         },
+        "additionalProperties": false
+      },
+      "RaffleCreate": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{0,63}$"
+          },
+          "slug": { "type": "string", "maxLength": 240 },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "^[^<>]*$"
+          },
+          "seo": {
+            "default": {},
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[^<>]*$"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320,
+                "pattern": "^[^<>]*$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "images": {
+            "default": [],
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slot": {
+                  "type": "string",
+                  "enum": ["primary", "additional", "og"]
+                },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["mediaId", "slot", "alt"],
+              "additionalProperties": false
+            }
+          },
+          "featured": { "default": false, "type": "boolean" },
+          "streamUrl": {
+            "default": null,
+            "anyOf": [
+              { "type": "string", "maxLength": 512, "format": "uri" },
+              { "type": "null" }
+            ]
+          },
+          "unitPrice": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,11})\\.\\d{2}$"
+          },
+          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "capacity": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483647
+          },
+          "publishAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "opensAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "drawAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "timeZone": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[A-Za-z][A-Za-z0-9_+/-]*$"
+          },
+          "ticketMode": {
+            "type": "string",
+            "enum": ["INCREMENTAL_POOL", "LEGACY"]
+          },
+          "numberFrom": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "numberTo": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "blockSize": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 2147483647
+              },
+              { "type": "null" }
+            ]
+          },
+          "refillThreshold": {
+            "default": null,
+            "anyOf": [
+              { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+              { "type": "null" }
+            ]
+          },
+          "winnerMode": {
+            "type": "string",
+            "enum": ["INTERNAL_DRAW", "EXTERNAL_RESULT"]
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "summary",
+          "description",
+          "unitPrice",
+          "currency",
+          "capacity",
+          "publishAt",
+          "opensAt",
+          "closesAt",
+          "drawAt",
+          "timeZone",
+          "ticketMode",
+          "numberFrom",
+          "numberTo",
+          "winnerMode"
+        ],
+        "additionalProperties": false,
+        "description": "Positive decimal string. Provide explicit inclusive number bounds covering capacity. INCREMENTAL_POOL requires blockSize <= capacity and 0 <= refillThreshold < blockSize. LEGACY omits both. publishAt <= opensAt < closesAt <= drawAt."
+      },
+      "RafflePatch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "^[^<>]*$"
+          },
+          "seo": {
+            "default": {},
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[^<>]*$"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320,
+                "pattern": "^[^<>]*$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "images": {
+            "default": [],
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slot": {
+                  "type": "string",
+                  "enum": ["primary", "additional", "og"]
+                },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["mediaId", "slot", "alt"],
+              "additionalProperties": false
+            }
+          },
+          "featured": { "default": false, "type": "boolean" },
+          "streamUrl": {
+            "default": null,
+            "anyOf": [
+              { "type": "string", "maxLength": 512, "format": "uri" },
+              { "type": "null" }
+            ]
+          },
+          "unitPrice": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,11})\\.\\d{2}$"
+          },
+          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "capacity": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483647
+          },
+          "publishAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "opensAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "drawAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "timeZone": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[A-Za-z][A-Za-z0-9_+/-]*$"
+          },
+          "ticketMode": {
+            "type": "string",
+            "enum": ["INCREMENTAL_POOL", "LEGACY"]
+          },
+          "numberFrom": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "numberTo": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "blockSize": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 2147483647
+              },
+              { "type": "null" }
+            ]
+          },
+          "refillThreshold": {
+            "default": null,
+            "anyOf": [
+              { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+              { "type": "null" }
+            ]
+          },
+          "winnerMode": {
+            "type": "string",
+            "enum": ["INTERNAL_DRAW", "EXTERNAL_RESULT"]
+          },
+          "version": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["version"],
+        "additionalProperties": false,
+        "minProperties": 2,
+        "description": "Critical fields require an unpublished DRAFT. Provided images and SEO replace previous values."
+      },
+      "RaffleAdmin": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{0,63}$"
+          },
+          "slug": { "type": "string", "maxLength": 240 },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "^[^<>]*$"
+          },
+          "seo": {
+            "default": {},
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[^<>]*$"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320,
+                "pattern": "^[^<>]*$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "images": {
+            "default": [],
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slot": {
+                  "type": "string",
+                  "enum": ["primary", "additional", "og"]
+                },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["mediaId", "slot", "alt"],
+              "additionalProperties": false
+            }
+          },
+          "featured": { "default": false, "type": "boolean" },
+          "streamUrl": {
+            "default": null,
+            "anyOf": [
+              { "type": "string", "maxLength": 512, "format": "uri" },
+              { "type": "null" }
+            ]
+          },
+          "unitPrice": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,11})\\.\\d{2}$"
+          },
+          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "capacity": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483647
+          },
+          "publishAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "opensAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "drawAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "timeZone": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[A-Za-z][A-Za-z0-9_+/-]*$"
+          },
+          "ticketMode": {
+            "type": "string",
+            "enum": ["INCREMENTAL_POOL", "LEGACY"]
+          },
+          "numberFrom": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "numberTo": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "blockSize": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 2147483647
+              },
+              { "type": "null" }
+            ]
+          },
+          "refillThreshold": {
+            "default": null,
+            "anyOf": [
+              { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+              { "type": "null" }
+            ]
+          },
+          "winnerMode": {
+            "type": "string",
+            "enum": ["INTERNAL_DRAW", "EXTERNAL_RESULT"]
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "version": { "type": "integer", "minimum": 1 },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "archivedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "SCHEDULED",
+              "OPEN",
+              "PAUSED",
+              "SALES_CLOSED",
+              "RECONCILING",
+              "READY_TO_DRAW",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "effectiveState": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "SCHEDULED",
+              "OPEN",
+              "PAUSED",
+              "SALES_CLOSED",
+              "RECONCILING",
+              "READY_TO_DRAW",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "eligible": { "type": "boolean" },
+          "visible": { "type": "boolean" },
+          "ready": { "type": "boolean" },
+          "published": { "type": "boolean" },
+          "currentTermsId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "lastAction": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+        },
+        "required": [
+          "code",
+          "slug",
+          "name",
+          "summary",
+          "description",
+          "seo",
+          "images",
+          "featured",
+          "streamUrl",
+          "unitPrice",
+          "currency",
+          "capacity",
+          "publishAt",
+          "opensAt",
+          "closesAt",
+          "drawAt",
+          "timeZone",
+          "ticketMode",
+          "numberFrom",
+          "numberTo",
+          "blockSize",
+          "refillThreshold",
+          "winnerMode",
+          "id",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "archivedAt",
+          "state",
+          "effectiveState",
+          "eligible",
+          "visible",
+          "ready",
+          "published",
+          "currentTermsId",
+          "lastAction"
+        ],
+        "additionalProperties": false
+      },
+      "RaffleAdminDetail": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{0,63}$"
+          },
+          "slug": { "type": "string", "maxLength": 240 },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "^[^<>]*$"
+          },
+          "seo": {
+            "default": {},
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[^<>]*$"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320,
+                "pattern": "^[^<>]*$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "images": {
+            "default": [],
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slot": {
+                  "type": "string",
+                  "enum": ["primary", "additional", "og"]
+                },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["mediaId", "slot", "alt"],
+              "additionalProperties": false
+            }
+          },
+          "featured": { "default": false, "type": "boolean" },
+          "streamUrl": {
+            "default": null,
+            "anyOf": [
+              { "type": "string", "maxLength": 512, "format": "uri" },
+              { "type": "null" }
+            ]
+          },
+          "unitPrice": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,11})\\.\\d{2}$"
+          },
+          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "capacity": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483647
+          },
+          "publishAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "opensAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "closesAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "drawAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "timeZone": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[A-Za-z][A-Za-z0-9_+/-]*$"
+          },
+          "ticketMode": {
+            "type": "string",
+            "enum": ["INCREMENTAL_POOL", "LEGACY"]
+          },
+          "numberFrom": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "numberTo": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "blockSize": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 2147483647
+              },
+              { "type": "null" }
+            ]
+          },
+          "refillThreshold": {
+            "default": null,
+            "anyOf": [
+              { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+              { "type": "null" }
+            ]
+          },
+          "winnerMode": {
+            "type": "string",
+            "enum": ["INTERNAL_DRAW", "EXTERNAL_RESULT"]
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "version": { "type": "integer", "minimum": 1 },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "archivedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "SCHEDULED",
+              "OPEN",
+              "PAUSED",
+              "SALES_CLOSED",
+              "RECONCILING",
+              "READY_TO_DRAW",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "effectiveState": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "SCHEDULED",
+              "OPEN",
+              "PAUSED",
+              "SALES_CLOSED",
+              "RECONCILING",
+              "READY_TO_DRAW",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "eligible": { "type": "boolean" },
+          "visible": { "type": "boolean" },
+          "ready": { "type": "boolean" },
+          "published": { "type": "boolean" },
+          "currentTermsId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "lastAction": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "serverTime": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "code",
+          "slug",
+          "name",
+          "summary",
+          "description",
+          "seo",
+          "images",
+          "featured",
+          "streamUrl",
+          "unitPrice",
+          "currency",
+          "capacity",
+          "publishAt",
+          "opensAt",
+          "closesAt",
+          "drawAt",
+          "timeZone",
+          "ticketMode",
+          "numberFrom",
+          "numberTo",
+          "blockSize",
+          "refillThreshold",
+          "winnerMode",
+          "id",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "archivedAt",
+          "state",
+          "effectiveState",
+          "eligible",
+          "visible",
+          "ready",
+          "published",
+          "currentTermsId",
+          "lastAction",
+          "serverTime"
+        ],
+        "additionalProperties": false
+      },
+      "RafflePrizeCreate": {
+        "type": "object",
+        "properties": {
+          "eventVersion": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483646
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000,
+            "pattern": "^[^<>]*$"
+          },
+          "deliveryConditions": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "^[^<>]*$"
+          },
+          "position": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483647
+          },
+          "referenceValue": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:0|[1-9]\\d{0,11})\\.\\d{2}$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "currency": {
+            "default": null,
+            "anyOf": [
+              { "type": "string", "pattern": "^[A-Z]{3}$" },
+              { "type": "null" }
+            ]
+          },
+          "images": {
+            "default": [],
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slot": {
+                  "type": "string",
+                  "enum": ["primary", "additional", "og"]
+                },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["mediaId", "slot", "alt"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "eventVersion",
+          "name",
+          "description",
+          "deliveryConditions",
+          "position"
+        ],
+        "additionalProperties": false
+      },
+      "RafflePrizePatch": {
+        "type": "object",
+        "properties": {
+          "eventVersion": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483646
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000,
+            "pattern": "^[^<>]*$"
+          },
+          "deliveryConditions": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "^[^<>]*$"
+          },
+          "position": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483647
+          },
+          "referenceValue": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:0|[1-9]\\d{0,11})\\.\\d{2}$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "currency": {
+            "default": null,
+            "anyOf": [
+              { "type": "string", "pattern": "^[A-Z]{3}$" },
+              { "type": "null" }
+            ]
+          },
+          "images": {
+            "default": [],
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slot": {
+                  "type": "string",
+                  "enum": ["primary", "additional", "og"]
+                },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["mediaId", "slot", "alt"],
+              "additionalProperties": false
+            }
+          },
+          "version": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["version", "eventVersion"],
+        "additionalProperties": false,
+        "minProperties": 3
+      },
+      "RafflePrizeRevision": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483646
+          },
+          "eventVersion": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483646
+          }
+        },
+        "required": ["version", "eventVersion"],
+        "additionalProperties": false
+      },
+      "RaffleParent": {
+        "type": "object",
+        "properties": {
+          "eventVersion": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483646
+          }
+        },
+        "required": ["eventVersion"],
+        "additionalProperties": false
+      },
+      "RaffleTermsCreate": {
+        "type": "object",
+        "properties": {
+          "eventVersion": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483646
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180,
+            "pattern": "^[^<>]*$"
+          },
+          "content": {
+            "minItems": 1,
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160,
+                  "pattern": "^[^<>]*$"
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["heading", "body"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["eventVersion", "title", "content"],
+        "additionalProperties": false
+      },
+      "RafflePrizePublic": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000,
+            "pattern": "^[^<>]*$"
+          },
+          "deliveryConditions": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "^[^<>]*$"
+          },
+          "position": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483647
+          },
+          "referenceValue": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:0|[1-9]\\d{0,11})\\.\\d{2}$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "currency": {
+            "default": null,
+            "anyOf": [
+              { "type": "string", "pattern": "^[A-Z]{3}$" },
+              { "type": "null" }
+            ]
+          },
+          "images": {
+            "default": [],
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slot": {
+                  "type": "string",
+                  "enum": ["primary", "additional", "og"]
+                },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["mediaId", "slot", "alt"],
+              "additionalProperties": false
+            }
+          },
+          "id": { "type": "string", "format": "uuid" }
+        },
+        "required": [
+          "name",
+          "description",
+          "deliveryConditions",
+          "position",
+          "referenceValue",
+          "currency",
+          "images",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "RafflePrizeAdmin": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000,
+            "pattern": "^[^<>]*$"
+          },
+          "deliveryConditions": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "^[^<>]*$"
+          },
+          "position": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483647
+          },
+          "referenceValue": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:0|[1-9]\\d{0,11})\\.\\d{2}$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "currency": {
+            "default": null,
+            "anyOf": [
+              { "type": "string", "pattern": "^[A-Z]{3}$" },
+              { "type": "null" }
+            ]
+          },
+          "images": {
+            "default": [],
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slot": {
+                  "type": "string",
+                  "enum": ["primary", "additional", "og"]
+                },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["mediaId", "slot", "alt"],
+              "additionalProperties": false
+            }
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "version": { "type": "integer", "minimum": 1 },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "archivedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "eventId": { "type": "string", "format": "uuid" },
+          "active": { "type": "boolean" }
+        },
+        "required": [
+          "name",
+          "description",
+          "deliveryConditions",
+          "position",
+          "referenceValue",
+          "currency",
+          "images",
+          "id",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "archivedAt",
+          "eventId",
+          "active"
+        ],
+        "additionalProperties": false
+      },
+      "RafflePrizeWritten": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 3000,
+            "pattern": "^[^<>]*$"
+          },
+          "deliveryConditions": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "^[^<>]*$"
+          },
+          "position": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483647
+          },
+          "referenceValue": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:0|[1-9]\\d{0,11})\\.\\d{2}$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "currency": {
+            "default": null,
+            "anyOf": [
+              { "type": "string", "pattern": "^[A-Z]{3}$" },
+              { "type": "null" }
+            ]
+          },
+          "images": {
+            "default": [],
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slot": {
+                  "type": "string",
+                  "enum": ["primary", "additional", "og"]
+                },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["mediaId", "slot", "alt"],
+              "additionalProperties": false
+            }
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "version": { "type": "integer", "minimum": 1 },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "archivedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "eventId": { "type": "string", "format": "uuid" },
+          "active": { "type": "boolean" },
+          "eventVersion": { "type": "integer", "minimum": 1 }
+        },
+        "required": [
+          "name",
+          "description",
+          "deliveryConditions",
+          "position",
+          "referenceValue",
+          "currency",
+          "images",
+          "id",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "archivedAt",
+          "eventId",
+          "active",
+          "eventVersion"
+        ],
+        "additionalProperties": false
+      },
+      "RaffleTermsPublic": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "version": { "type": "integer", "minimum": 1 },
+          "title": { "type": "string" },
+          "content": {
+            "minItems": 1,
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160,
+                  "pattern": "^[^<>]*$"
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["heading", "body"],
+              "additionalProperties": false
+            }
+          },
+          "contentHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "publishedAt": { "type": "string", "format": "date-time" }
+        },
+        "required": [
+          "id",
+          "version",
+          "title",
+          "content",
+          "contentHash",
+          "publishedAt"
+        ],
+        "additionalProperties": false
+      },
+      "RaffleTermsAdmin": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "version": { "type": "integer", "minimum": 1 },
+          "title": { "type": "string" },
+          "content": {
+            "minItems": 1,
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160,
+                  "pattern": "^[^<>]*$"
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["heading", "body"],
+              "additionalProperties": false
+            }
+          },
+          "contentHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "publishedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "eventId": { "type": "string", "format": "uuid" },
+          "createdBy": { "type": "string", "format": "uuid" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "publishedBy": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "status": { "type": "string", "enum": ["DRAFT", "PUBLISHED"] }
+        },
+        "required": [
+          "id",
+          "version",
+          "title",
+          "content",
+          "contentHash",
+          "publishedAt",
+          "eventId",
+          "createdBy",
+          "createdAt",
+          "publishedBy",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "RaffleTermsWritten": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "version": { "type": "integer", "minimum": 1 },
+          "title": { "type": "string" },
+          "content": {
+            "minItems": 1,
+            "maxItems": 40,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160,
+                  "pattern": "^[^<>]*$"
+                },
+                "body": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 4000,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["heading", "body"],
+              "additionalProperties": false
+            }
+          },
+          "contentHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "publishedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "eventId": { "type": "string", "format": "uuid" },
+          "createdBy": { "type": "string", "format": "uuid" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "publishedBy": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "status": { "type": "string", "enum": ["DRAFT", "PUBLISHED"] },
+          "eventVersion": { "type": "integer", "minimum": 1 }
+        },
+        "required": [
+          "id",
+          "version",
+          "title",
+          "content",
+          "contentHash",
+          "publishedAt",
+          "eventId",
+          "createdBy",
+          "createdAt",
+          "publishedBy",
+          "status",
+          "eventVersion"
+        ],
+        "additionalProperties": false
+      },
+      "RafflePublic": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "slug": { "type": "string" },
+          "state": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "SCHEDULED",
+              "OPEN",
+              "PAUSED",
+              "SALES_CLOSED",
+              "RECONCILING",
+              "READY_TO_DRAW",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "effectiveState": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "SCHEDULED",
+              "OPEN",
+              "PAUSED",
+              "SALES_CLOSED",
+              "RECONCILING",
+              "READY_TO_DRAW",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "eligible": {
+            "type": "boolean",
+            "description": "Current event eligibility only. No purchase API or capacity reservation."
+          },
+          "publishAt": { "type": "string", "format": "date-time" },
+          "opensAt": { "type": "string", "format": "date-time" },
+          "closesAt": { "type": "string", "format": "date-time" },
+          "drawAt": { "type": "string", "format": "date-time" },
+          "timeZone": { "type": "string" },
+          "currentTermsId": { "type": "string", "format": "uuid" },
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9._-]{0,63}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "^[^<>]*$"
+          },
+          "featured": { "default": false, "type": "boolean" },
+          "unitPrice": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9]\\d{0,11})\\.\\d{2}$"
+          },
+          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "capacity": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483647
+          },
+          "winnerMode": {
+            "type": "string",
+            "enum": ["INTERNAL_DRAW", "EXTERNAL_RESULT"]
+          },
+          "images": {
+            "default": [],
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slot": {
+                  "type": "string",
+                  "enum": ["primary", "additional", "og"]
+                },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["mediaId", "slot", "alt"],
+              "additionalProperties": false
+            }
+          },
+          "seo": {
+            "default": {},
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[^<>]*$"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320,
+                "pattern": "^[^<>]*$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "streamUrl": {
+            "default": null,
+            "anyOf": [
+              { "type": "string", "maxLength": 512, "format": "uri" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "state",
+          "effectiveState",
+          "eligible",
+          "publishAt",
+          "opensAt",
+          "closesAt",
+          "drawAt",
+          "timeZone",
+          "currentTermsId",
+          "code",
+          "name",
+          "summary",
+          "description",
+          "featured",
+          "unitPrice",
+          "currency",
+          "capacity",
+          "winnerMode",
+          "images",
+          "seo",
+          "streamUrl"
+        ],
         "additionalProperties": false
       }
     },

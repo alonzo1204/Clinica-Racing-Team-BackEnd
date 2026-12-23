@@ -1,4 +1,4 @@
-# Revisión tras MP-07
+# Revisión tras MP-08
 
 - Aprobar contenido real, permisos de imagen, destinos HTTPS y cualquier ampliación de permisos del operador. Revisar que el texto libre y fotos no identifiquen clientes ni vehículos de terceros. La visibilidad del medio público es independiente de la entrada.
 - Mantener media_references y el bloqueo de recursos al incorporar futuros propietarios. Las asociaciones de contenido archivado siguen protegidas. Retención y eventual eliminación pendientes.
@@ -10,4 +10,6 @@
 
 - Confirmar propuestas MP-06 en DECISIONS, ruta pública, segmentos, rangos, estados y política de conservación de unidades. Validar derechos de fotos, privacidad y exactitud de fichas antes de cargar datos. Sin despliegue.
 
-- MP-07 requiere revisar D17, solapamientos, vocabulario de demanda, umbrales de similitud, capacidad de búsqueda y política de conservación. No se ha habilitado purga automática. Comprobar la configuración de logs de proxy antes de producción para excluir consultas. Sin despliegue ni inicio de MP-08.
+- MP-07 requiere revisar D17, solapamientos, vocabulario de demanda, umbrales de similitud, capacidad de búsqueda y política de conservación. No se ha habilitado purga automática. Comprobar la configuración de logs de proxy antes de producción para excluir consultas. Sin despliegue.
+
+- MP-08 requiere aprobar bases reales, privacidad, inmutabilidad, fechas y políticas de cancelación. Revisar [decisiones de MP-09 y MP-10](../planning/DECISIONS.md) antes de aceptar operaciones. Faltan cupos reales, actividad comercial, pagos y adjudicación. Sin despliegue ni inicio de MP-09.

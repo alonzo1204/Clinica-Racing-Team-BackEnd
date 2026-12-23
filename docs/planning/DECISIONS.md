@@ -68,3 +68,9 @@ Modelo editorial compartido con validadores separados y relaciones de medios por
 - Definiciones por categoría sin herencia. Valores JSONB validados incluso en borradores. Los atributos obligatorios deben existir en productos vigentes. Tipo, unidad y opciones se protegen si hay asignaciones. Para filtrar se envían categoryId, attribute y value.
 - Compatibilidad declarada por fabricante MOTORCYCLE o BOTH y modelo normalizado, con años inclusivos entre 1885 y 2100. Generación y variante opcionales. SPECIFIC requiere filas y UNIVERSAL requiere declaración explícita. UNSPECIFIED es el valor inicial. No se infiere aval del fabricante. Las filas separadas permiten sustituir texto por referencias futuras.
 - Revisar con el propietario estos límites, la unicidad por contexto de referencias de fabricante y el alcance operativo de catalog.manage antes de cargar información comercial.
+
+## MP-06 · Propuestas técnicas para revisión
+
+- Los trece segmentos iniciales se definen en Zod y se almacenan como texto. Permitir ampliaciones mediante cambios de contrato. Años de 1885 a 2100. Rechazar intervalos superpuestos para el mismo fabricante, modelo, generación y variante normalizados.
+- Ficha opcional JSONB tipada en modelo y copia por unidad. La identidad del modelo se fija al crear. Solo se editan active y specifications. No hay imágenes de ficha compartidas. Cada unidad tiene su portada, galería y SEO. Código, slug y modelo de la unidad son estables.
+- Revisar límites de magnitudes, hasta 24 especificaciones extra, estados documentales y ruta /motocicletas/{slug}. Mantener visibles las unidades SOLD y UNAVAILABLE publicadas sin CTA. El archivo conserva identificadores e imágenes.

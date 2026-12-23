@@ -146,3 +146,9 @@ Aplicar `npm run db:migrate` en un entorno autorizado antes de utilizar las ruta
 Bajo `/api/v1/admin/products`, gestionar `/brands`, `/categories`, `/attributes` y la colección raíz. Crear marca y categoría, definir atributos y crear el borrador. Asociar una imagen principal pública de propósito product y publicar mediante POST a `/{id}/publish`. PATCH reemplaza las colecciones enviadas. PATCH, DELETE y comandos requieren la versión actual. Ante 409 volver a consultar el registro antes de editar.
 
 GET `/api/v1/public/products` admite, por ejemplo, `?availability=OUT_OF_STOCK&featured=true&sort=priceAsc&pageSize=20`. Consultar `/brands`, `/categories` y `/{slug}` bajo esa misma ruta. Parámetros, esquemas y respuestas en [OpenAPI](openapi.json).
+
+## MP-06 · Motocicletas
+
+Aplicar la migración mediante `npm run db:migrate` en el entorno autorizado. Como owner, crear o elegir una marca MOTORCYCLE o BOTH en `/api/v1/admin/products/brands`. Registrar el modelo en `/api/v1/admin/motorcycles/models` y crear una unidad en `/api/v1/admin/motorcycles` con modelId. Enviar modelVersion para exigir la revisión vista. Usar slugs distintos cuando coincidan nombres. Cargar imágenes públicas de propósito motorcycle y asignar una primary antes de POST a `/{id}/publish`. Cada edición o comando requiere version. Las colecciones, details y specifications enviadas sustituyen el valor completo.
+
+Consultar `GET /api/v1/public/motorcycles?condition=USED&maxMileage=30000&sort=yearDesc`. Las opciones se sirven en /brands, /models y /segments bajo la misma ruta. Detalle por slug. El mensaje de WhatsApp incluye la ruta propuesta `/motocicletas/{slug}` si existe PUBLIC_SITE_ORIGIN. Ver [OpenAPI](openapi.json).

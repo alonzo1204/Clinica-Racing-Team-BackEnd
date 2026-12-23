@@ -1,8 +1,6 @@
-# MP-05 · Verificación local
+# MP-06 · Validación local
 
-- La CI del commit base 6374156 terminó correctamente en la ejecución 51392794492.
-- PostgreSQL 18 temporal aislado y datos sintéticos. Los cinco grupos de integración de catálogo pasaron después de corregir la disponibilidad y versión inicial en las pruebas.
-- Typecheck correcto. ESLint detectó una importación sin uso en el test. Tras retirarla pasaron lint, format:check y build.
-- Umzug aplicó cuatro migraciones desde vacío, revirtió la última y la reaplicó sobre MP-04. Estado final sin pendientes. Se comprobó el bloqueo de reversión con datos.
-- Vitest completo pasó 76 pruebas en 9 archivos. Incluye autorización, duplicados, años, tipos, árbol, medios, decimales, visibilidad, filtros, WhatsApp, versiones simultáneas y rollback por fallo de auditoría.
-- OpenAPI tiene 93 operaciones y referencias internas resueltas. GitHub Actions de push en b8d3d63 terminó correctamente. Docker local sin ejecutar. No se usaron bases de desarrollo o producción.
+- PostgreSQL 18 aislado, datos sintéticos. Pasaron los cuatro grupos específicos de integración de motocicletas y la validación consolidada con 80 pruebas en 10 archivos.
+- Cobertura de roles, marcas, solapamientos, unidades nuevas y usadas, copia independiente, tipos, importes, visibilidad, filtros, WhatsApp, medios, versionado concurrente y rollback de auditoría.
+- Typecheck, lint, format:check y build correctos. Umzug aplicó cinco migraciones desde cero, revirtió la última en vacío y la reaplicó sobre MP-05 sin pendientes. Se verificó el bloqueo con datos existentes.
+- OpenAPI con 110 operaciones y referencias locales resueltas. Sin pruebas en desarrollo o producción. CI remota consultable en GitHub Actions.

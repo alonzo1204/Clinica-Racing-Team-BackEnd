@@ -303,3 +303,9 @@ AuditService conserva listas de campos por recurso. Registra created, updated, p
 El módulo catalog separa contratos Zod, rutas, consultas y edición transaccional. Las rutas estáticas preceden al detalle por slug. Listados y detalles públicos comparten el predicado de visibilidad y agregan imágenes, referencias y compatibilidades en SQL. La paginación admite entre 1 y 100 resultados con UUID como desempate. Los filtros de precio y los órdenes monetarios usan la moneda solicitada o APP_CURRENCY. La búsqueda textual es literal.
 
 Owner lee y gestiona mediante catalog.read y catalog.manage. Auditor solo lee mediante catalog.read. Operator conserva catalog.manage de MP-02, que habilita lectura y escritura de catálogo, incluida publicación. Los permisos de medios y ajustes siguen separados. Cada escritura revalida al actor, exige versión en registros existentes y registra la operación en AuditService. Las colecciones se auditan por producto, versión y cantidad, sin incluir textos libres.
+
+## MP-06 · Modelos y unidades comerciales
+
+El módulo motorcycles separa contratos Zod, rutas, consultas y edición. Reutiliza la marca de MP-05, los validadores de dinero, el enlace compartido de WhatsApp, Store y MediaService. El modelo contiene una ficha opcional. Una oferta copia sus especificaciones y versión al crearse. Los datos de identidad del modelo permanecen estables. Las compatibilidades de repuestos siguen independientes.
+
+La vista visible_motorcycles alimenta tanto las opciones como los listados y detalles. Las imágenes se agregan en SQL. Los filtros monetarios y el orden por precio usan la moneda explícita o APP_CURRENCY. Los resultados se ordenan con UUID de desempate. Owner lee y escribe, auditor recibe motorcycle.read y operator conserva sus permisos sin acceso administrativo a motos. Auditoría transaccional de motorcycle_model y motorcycle_listing con versión, estados, precios y referencias autorizadas.

@@ -1,5 +1,5 @@
-# MP-05 · Catálogo de productos
+# MP-06 · Catálogo de motocicletas
 
-VERIFIED en main con b8d3d63 y CI satisfactoria. Catálogo, marcas, categorías, atributos, identificadores y compatibilidades con publicación, medios y contacto por WhatsApp. Sin datos comerciales cargados. Aplicar la migración en el entorno autorizado antes del uso.
+VERIFIED localmente en la rama mp-06/motorcycle-catalog sobre d5fdefa. Los resultados de CI y fusión se consultan en el PR de esta rama. Aplicar la migración antes de usar el módulo en un entorno autorizado. Sin carga comercial ni despliegue.
 
-Consultar [implementación](LATEST_IMPLEMENTATION.md), [pruebas](TEST_RESULTS.md) y [pendientes](PENDING_REVIEW.md). Revisión del propietario pendiente. MP-06 sin iniciar.
+Consultar [implementación](LATEST_IMPLEMENTATION.md), [pruebas](TEST_RESULTS.md) y [pendientes](PENDING_REVIEW.md). MP-07 sin iniciar.

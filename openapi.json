@@ -1322,7 +1322,9 @@
                 "product",
                 "product_identifier",
                 "product_attribute",
-                "product_compatibility"
+                "product_compatibility",
+                "motorcycle_model",
+                "motorcycle_listing"
               ]
             },
             "required": false
@@ -5049,6 +5051,1396 @@
           "429": { "$ref": "#/components/responses/Business429" }
         }
       }
+    },
+    "/admin/motorcycles/models": {
+      "get": {
+        "summary": "motorcycle.read - MotorcycleModel",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "brandId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "segment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SPORT",
+                "SUPERSPORT",
+                "NAKED",
+                "ADVENTURE",
+                "TOURING",
+                "SPORT_TOURING",
+                "CRUISER",
+                "SCOOTER",
+                "OFF_ROAD",
+                "DUAL_SPORT",
+                "CLASSIC",
+                "COMMUTER",
+                "OTHER"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/MotorcycleModelAdmin"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "post": {
+        "summary": "motorcycle.manage - create MotorcycleModel",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "$ref": "#/components/schemas/MotorcycleModelAdmin"
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MotorcycleModelCreate" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/motorcycles/models/{id}": {
+      "get": {
+        "summary": "motorcycle.read - MotorcycleModel",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "$ref": "#/components/schemas/MotorcycleModelAdmin"
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "patch": {
+        "summary": "motorcycle.manage - edit MotorcycleModel",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "$ref": "#/components/schemas/MotorcycleModelAdmin"
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MotorcycleModelPatch" }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "motorcycle.manage - archive MotorcycleModel",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "$ref": "#/components/schemas/MotorcycleModelAdmin"
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/motorcycles": {
+      "get": {
+        "summary": "motorcycle.read - MotorcycleListing",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "brandId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "segment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SPORT",
+                "SUPERSPORT",
+                "NAKED",
+                "ADVENTURE",
+                "TOURING",
+                "SPORT_TOURING",
+                "CRUISER",
+                "SCOOTER",
+                "OFF_ROAD",
+                "DUAL_SPORT",
+                "CLASSIC",
+                "COMMUTER",
+                "OTHER"
+              ]
+            }
+          },
+          {
+            "name": "modelId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "condition",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["NEW", "USED"] }
+          },
+          {
+            "name": "availability",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["AVAILABLE", "SOLD", "UNAVAILABLE"]
+            }
+          },
+          {
+            "name": "featured",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["true", "false"] }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          {
+            "name": "minYear",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^\\d{1,8}$" }
+          },
+          {
+            "name": "maxYear",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^\\d{1,8}$" }
+          },
+          {
+            "name": "minCc",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^\\d{1,8}$" }
+          },
+          {
+            "name": "maxCc",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^\\d{1,8}$" }
+          },
+          {
+            "name": "minMileage",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^\\d{1,8}$" }
+          },
+          {
+            "name": "maxMileage",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^\\d{1,8}$" }
+          },
+          {
+            "name": "minPrice",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9]\\d{0,11})\\.\\d{2}$"
+            }
+          },
+          {
+            "name": "maxPrice",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9]\\d{0,11})\\.\\d{2}$"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^[A-Z]{3}$" }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "recent",
+              "type": "string",
+              "enum": [
+                "recent",
+                "priceAsc",
+                "priceDesc",
+                "yearAsc",
+                "yearDesc",
+                "mileageAsc",
+                "mileageDesc"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/MotorcycleListingAdmin"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "post": {
+        "summary": "motorcycle.manage - create MotorcycleListing",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "$ref": "#/components/schemas/MotorcycleListingAdmin"
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MotorcycleListingCreate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/motorcycles/{id}": {
+      "get": {
+        "summary": "motorcycle.read - MotorcycleListing",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "$ref": "#/components/schemas/MotorcycleListingAdmin"
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "patch": {
+        "summary": "motorcycle.manage - edit MotorcycleListing",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "$ref": "#/components/schemas/MotorcycleListingAdmin"
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MotorcycleListingPatch"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "motorcycle.manage - archive MotorcycleListing",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "$ref": "#/components/schemas/MotorcycleListingAdmin"
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/motorcycles/{id}/publish": {
+      "post": {
+        "summary": "motorcycle.manage - publish",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "$ref": "#/components/schemas/MotorcycleListingAdmin"
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/motorcycles/{id}/unpublish": {
+      "post": {
+        "summary": "motorcycle.manage - unpublish",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "$ref": "#/components/schemas/MotorcycleListingAdmin"
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/public/motorcycles": {
+      "get": {
+        "summary": "Visible motorcycles",
+        "security": [],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "brandId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "segment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SPORT",
+                "SUPERSPORT",
+                "NAKED",
+                "ADVENTURE",
+                "TOURING",
+                "SPORT_TOURING",
+                "CRUISER",
+                "SCOOTER",
+                "OFF_ROAD",
+                "DUAL_SPORT",
+                "CLASSIC",
+                "COMMUTER",
+                "OTHER"
+              ]
+            }
+          },
+          {
+            "name": "modelId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "condition",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["NEW", "USED"] }
+          },
+          {
+            "name": "availability",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["AVAILABLE", "SOLD", "UNAVAILABLE"]
+            }
+          },
+          {
+            "name": "featured",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["true", "false"] }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          {
+            "name": "minYear",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^\\d{1,8}$" }
+          },
+          {
+            "name": "maxYear",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^\\d{1,8}$" }
+          },
+          {
+            "name": "minCc",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^\\d{1,8}$" }
+          },
+          {
+            "name": "maxCc",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^\\d{1,8}$" }
+          },
+          {
+            "name": "minMileage",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^\\d{1,8}$" }
+          },
+          {
+            "name": "maxMileage",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^\\d{1,8}$" }
+          },
+          {
+            "name": "minPrice",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9]\\d{0,11})\\.\\d{2}$"
+            }
+          },
+          {
+            "name": "maxPrice",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9]\\d{0,11})\\.\\d{2}$"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^[A-Z]{3}$" }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": "recent",
+              "type": "string",
+              "enum": [
+                "recent",
+                "priceAsc",
+                "priceDesc",
+                "yearAsc",
+                "yearDesc",
+                "mileageAsc",
+                "mileageDesc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/MotorcycleListingPublic"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
+    },
+    "/public/motorcycles/brands": {
+      "get": {
+        "summary": "Manufacturers with visible offers",
+        "security": [],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100000 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": { "type": "string", "format": "uuid" },
+                              "name": { "type": "string" },
+                              "slug": { "type": "string" }
+                            },
+                            "required": ["id", "name", "slug"],
+                            "additionalProperties": false
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
+    },
+    "/public/motorcycles/segments": {
+      "get": {
+        "summary": "Segments with visible offers",
+        "security": [],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100000 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "segment": {
+                                "type": "string",
+                                "enum": [
+                                  "SPORT",
+                                  "SUPERSPORT",
+                                  "NAKED",
+                                  "ADVENTURE",
+                                  "TOURING",
+                                  "SPORT_TOURING",
+                                  "CRUISER",
+                                  "SCOOTER",
+                                  "OFF_ROAD",
+                                  "DUAL_SPORT",
+                                  "CLASSIC",
+                                  "COMMUTER",
+                                  "OTHER"
+                                ]
+                              }
+                            },
+                            "required": ["segment"],
+                            "additionalProperties": false
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
+    },
+    "/public/motorcycles/models": {
+      "get": {
+        "summary": "Models with visible offers",
+        "security": [],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "brandId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
+            "name": "segment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SPORT",
+                "SUPERSPORT",
+                "NAKED",
+                "ADVENTURE",
+                "TOURING",
+                "SPORT_TOURING",
+                "CRUISER",
+                "SCOOTER",
+                "OFF_ROAD",
+                "DUAL_SPORT",
+                "CLASSIC",
+                "COMMUTER",
+                "OTHER"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "brandId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 120,
+                                "pattern": "^[^<>]*$"
+                              },
+                              "slug": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 240,
+                                "pattern": "^[^<>]*$"
+                              },
+                              "generation": {
+                                "default": null,
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 120,
+                                    "pattern": "^[^<>]*$"
+                                  },
+                                  { "type": "null" }
+                                ]
+                              },
+                              "variant": {
+                                "default": null,
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 120,
+                                    "pattern": "^[^<>]*$"
+                                  },
+                                  { "type": "null" }
+                                ]
+                              },
+                              "segment": {
+                                "type": "string",
+                                "enum": [
+                                  "SPORT",
+                                  "SUPERSPORT",
+                                  "NAKED",
+                                  "ADVENTURE",
+                                  "TOURING",
+                                  "SPORT_TOURING",
+                                  "CRUISER",
+                                  "SCOOTER",
+                                  "OFF_ROAD",
+                                  "DUAL_SPORT",
+                                  "CLASSIC",
+                                  "COMMUTER",
+                                  "OTHER"
+                                ]
+                              },
+                              "yearFrom": {
+                                "type": "integer",
+                                "minimum": 1885,
+                                "maximum": 2100
+                              },
+                              "yearTo": {
+                                "type": "integer",
+                                "minimum": 1885,
+                                "maximum": 2100
+                              },
+                              "id": { "type": "string", "format": "uuid" }
+                            },
+                            "required": [
+                              "brandId",
+                              "name",
+                              "slug",
+                              "generation",
+                              "variant",
+                              "segment",
+                              "yearFrom",
+                              "yearTo",
+                              "id"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
+    },
+    "/public/motorcycles/{slug}": {
+      "get": {
+        "summary": "Visible motorcycle",
+        "security": [],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "$ref": "#/components/schemas/MotorcycleListingPublic"
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
     }
   },
   "components": {
@@ -5646,7 +7038,9 @@
               "product",
               "product_identifier",
               "product_attribute",
-              "product_compatibility"
+              "product_compatibility",
+              "motorcycle_model",
+              "motorcycle_listing"
             ]
           },
           "resource_id": { "type": "string", "format": "uuid" },
@@ -8425,6 +9819,1120 @@
           "id",
           "brand",
           "category",
+          "url",
+          "whatsappUrl"
+        ],
+        "additionalProperties": false
+      },
+      "MotorcycleModelCreate": {
+        "type": "object",
+        "properties": {
+          "brandId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "^[^<>]*$"
+          },
+          "generation": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "variant": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "segment": {
+            "type": "string",
+            "enum": [
+              "SPORT",
+              "SUPERSPORT",
+              "NAKED",
+              "ADVENTURE",
+              "TOURING",
+              "SPORT_TOURING",
+              "CRUISER",
+              "SCOOTER",
+              "OFF_ROAD",
+              "DUAL_SPORT",
+              "CLASSIC",
+              "COMMUTER",
+              "OTHER"
+            ]
+          },
+          "yearFrom": { "type": "integer", "minimum": 1885, "maximum": 2100 },
+          "yearTo": { "type": "integer", "minimum": 1885, "maximum": 2100 },
+          "active": { "default": true, "type": "boolean" },
+          "specifications": {
+            "$ref": "#/components/schemas/MotorcycleSpecifications"
+          }
+        },
+        "required": ["brandId", "name", "segment", "yearFrom", "yearTo"],
+        "additionalProperties": false,
+        "description": "Immutable identity and inclusive years. Overlapping ranges conflict for the same normalized identity. Specifications are copied on listing creation."
+      },
+      "MotorcycleListingCreate": {
+        "type": "object",
+        "properties": {
+          "modelId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "modelVersion": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483646
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "^[^<>]*$"
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "allOf": [
+              { "pattern": "^[^<>]*$" },
+              { "pattern": "^[A-Z0-9][A-Z0-9._-]{0,63}$" }
+            ]
+          },
+          "modelYear": { "type": "integer", "minimum": 1885, "maximum": 2100 },
+          "manufactureYear": {
+            "default": null,
+            "anyOf": [
+              { "type": "integer", "minimum": 1885, "maximum": 2100 },
+              { "type": "null" }
+            ]
+          },
+          "condition": { "type": "string", "enum": ["NEW", "USED"] },
+          "mileage": {
+            "default": null,
+            "anyOf": [
+              { "type": "integer", "minimum": 0, "maximum": 10000000 },
+              { "type": "null" }
+            ]
+          },
+          "details": { "$ref": "#/components/schemas/MotorcycleDetails" },
+          "priceMode": { "type": "string", "enum": ["FIXED", "CONSULT"] },
+          "price": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:0|[1-9]\\d{0,11})\\.\\d{2}$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "availability": {
+            "type": "string",
+            "enum": ["AVAILABLE", "SOLD", "UNAVAILABLE"]
+          },
+          "featured": { "default": false, "type": "boolean" },
+          "images": {
+            "default": [],
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slot": {
+                  "type": "string",
+                  "enum": ["primary", "additional", "og"]
+                },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["mediaId", "slot", "alt"],
+              "additionalProperties": false
+            }
+          },
+          "publishAt": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "unpublishAt": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": [
+          "modelId",
+          "title",
+          "code",
+          "modelYear",
+          "condition",
+          "details",
+          "priceMode",
+          "currency",
+          "availability"
+        ],
+        "additionalProperties": false,
+        "description": "Optional modelVersion guards against stale specifications. FIXED requires a positive decimal string, CONSULT uses null. Use commercial content only, without personal data or vehicle identifiers."
+      },
+      "MotorcycleSpecifications": {
+        "type": "object",
+        "properties": {
+          "displacementCc": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50000
+          },
+          "cylinders": { "type": "integer", "minimum": 1, "maximum": 48 },
+          "engineConfiguration": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "cooling": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "powerKw": { "type": "number", "minimum": 0, "maximum": 5000 },
+          "powerRpm": { "type": "integer", "minimum": 0, "maximum": 100000 },
+          "torqueNm": { "type": "number", "minimum": 0, "maximum": 50000 },
+          "torqueRpm": { "type": "integer", "minimum": 0, "maximum": 100000 },
+          "fuelSystem": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "fuelType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "transmission": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "gears": { "type": "integer", "minimum": 0, "maximum": 32 },
+          "finalDrive": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "clutch": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "weightKg": { "type": "number", "minimum": 0, "maximum": 5000 },
+          "weightType": {
+            "type": "string",
+            "enum": ["DRY", "WET", "CURB", "OTHER"]
+          },
+          "seatHeightMm": { "type": "number", "minimum": 0, "maximum": 2500 },
+          "tankLitres": { "type": "number", "minimum": 0, "maximum": 500 },
+          "wheelbaseMm": { "type": "number", "minimum": 0, "maximum": 10000 },
+          "frontSuspension": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "rearSuspension": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "frontBrakes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "rearBrakes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "abs": { "type": "boolean" },
+          "frontTyre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "rearTyre": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "tractionControl": { "type": "boolean" },
+          "ridingModes": {
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          "quickshifter": { "type": "boolean" },
+          "rideByWire": { "type": "boolean" },
+          "technology": {
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          "electricPowerKw": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 5000
+          },
+          "batteryKwh": { "type": "number", "minimum": 0, "maximum": 2000 },
+          "rangeKm": { "type": "number", "minimum": 0, "maximum": 10000 },
+          "extra": {
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120,
+                  "pattern": "^[^<>]*$"
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120,
+                      "pattern": "^[^<>]*$"
+                    },
+                    {
+                      "type": "number",
+                      "minimum": -1000000000,
+                      "maximum": 1000000000
+                    },
+                    { "type": "boolean" }
+                  ]
+                },
+                "unit": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 24,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["name", "value"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "MotorcycleDetails": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "^[^<>]*$"
+          },
+          "color": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "location": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "features": {
+            "default": [],
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          "accessories": {
+            "default": [],
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          "observations": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "warranty": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "generalCondition": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "modifications": {
+            "default": [],
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          "maintenanceHistory": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 600,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "documentationStatus": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["CURRENT", "PENDING", "UNDER_REVIEW"]
+              },
+              { "type": "null" }
+            ]
+          },
+          "seo": {
+            "default": {},
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100,
+                "pattern": "^[^<>]*$"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 320,
+                "pattern": "^[^<>]*$"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": ["summary", "description"],
+        "additionalProperties": false
+      },
+      "MotorcycleModelPatch": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483646
+          },
+          "active": { "type": "boolean" },
+          "specifications": {
+            "$ref": "#/components/schemas/MotorcycleSpecifications"
+          }
+        },
+        "required": ["version"],
+        "additionalProperties": false,
+        "minProperties": 2
+      },
+      "MotorcycleListingPatch": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "modelYear": { "type": "integer", "minimum": 1885, "maximum": 2100 },
+          "manufactureYear": {
+            "default": null,
+            "anyOf": [
+              { "type": "integer", "minimum": 1885, "maximum": 2100 },
+              { "type": "null" }
+            ]
+          },
+          "condition": { "type": "string", "enum": ["NEW", "USED"] },
+          "mileage": {
+            "default": null,
+            "anyOf": [
+              { "type": "integer", "minimum": 0, "maximum": 10000000 },
+              { "type": "null" }
+            ]
+          },
+          "details": { "$ref": "#/components/schemas/MotorcycleDetails" },
+          "priceMode": { "type": "string", "enum": ["FIXED", "CONSULT"] },
+          "price": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:0|[1-9]\\d{0,11})\\.\\d{2}$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "availability": {
+            "type": "string",
+            "enum": ["AVAILABLE", "SOLD", "UNAVAILABLE"]
+          },
+          "featured": { "default": false, "type": "boolean" },
+          "images": {
+            "default": [],
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slot": {
+                  "type": "string",
+                  "enum": ["primary", "additional", "og"]
+                },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["mediaId", "slot", "alt"],
+              "additionalProperties": false
+            }
+          },
+          "publishAt": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "unpublishAt": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "version": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["version"],
+        "additionalProperties": false,
+        "minProperties": 2,
+        "description": "Replace details or images as complete values if provided."
+      },
+      "MotorcycleModelAdmin": {
+        "type": "object",
+        "properties": {
+          "brandId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "^[^<>]*$"
+          },
+          "generation": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "variant": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "segment": {
+            "type": "string",
+            "enum": [
+              "SPORT",
+              "SUPERSPORT",
+              "NAKED",
+              "ADVENTURE",
+              "TOURING",
+              "SPORT_TOURING",
+              "CRUISER",
+              "SCOOTER",
+              "OFF_ROAD",
+              "DUAL_SPORT",
+              "CLASSIC",
+              "COMMUTER",
+              "OTHER"
+            ]
+          },
+          "yearFrom": { "type": "integer", "minimum": 1885, "maximum": 2100 },
+          "yearTo": { "type": "integer", "minimum": 1885, "maximum": 2100 },
+          "active": { "default": true, "type": "boolean" },
+          "specifications": {
+            "$ref": "#/components/schemas/MotorcycleSpecifications"
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "archivedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "version": { "type": "integer", "minimum": 1 }
+        },
+        "required": [
+          "brandId",
+          "name",
+          "slug",
+          "generation",
+          "variant",
+          "segment",
+          "yearFrom",
+          "yearTo",
+          "active",
+          "specifications",
+          "id",
+          "createdAt",
+          "updatedAt",
+          "archivedAt",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "MotorcycleListingAdmin": {
+        "type": "object",
+        "properties": {
+          "modelId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "modelVersion": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 2147483646
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "^[^<>]*$"
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "allOf": [
+              { "pattern": "^[^<>]*$" },
+              { "pattern": "^[A-Z0-9][A-Z0-9._-]{0,63}$" }
+            ]
+          },
+          "modelYear": { "type": "integer", "minimum": 1885, "maximum": 2100 },
+          "manufactureYear": {
+            "default": null,
+            "anyOf": [
+              { "type": "integer", "minimum": 1885, "maximum": 2100 },
+              { "type": "null" }
+            ]
+          },
+          "condition": { "type": "string", "enum": ["NEW", "USED"] },
+          "mileage": {
+            "default": null,
+            "anyOf": [
+              { "type": "integer", "minimum": 0, "maximum": 10000000 },
+              { "type": "null" }
+            ]
+          },
+          "details": { "$ref": "#/components/schemas/MotorcycleDetails" },
+          "priceMode": { "type": "string", "enum": ["FIXED", "CONSULT"] },
+          "price": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:0|[1-9]\\d{0,11})\\.\\d{2}$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "availability": {
+            "type": "string",
+            "enum": ["AVAILABLE", "SOLD", "UNAVAILABLE"]
+          },
+          "featured": { "default": false, "type": "boolean" },
+          "images": {
+            "default": [],
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slot": {
+                  "type": "string",
+                  "enum": ["primary", "additional", "og"]
+                },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["mediaId", "slot", "alt"],
+              "additionalProperties": false
+            }
+          },
+          "publishAt": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "unpublishAt": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "archivedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "version": { "type": "integer", "minimum": 1 },
+          "brand": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "format": "uuid" },
+              "name": { "type": "string" }
+            },
+            "required": ["id", "name"],
+            "additionalProperties": false
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "format": "uuid" },
+              "name": { "type": "string" },
+              "segment": {
+                "type": "string",
+                "enum": [
+                  "SPORT",
+                  "SUPERSPORT",
+                  "NAKED",
+                  "ADVENTURE",
+                  "TOURING",
+                  "SPORT_TOURING",
+                  "CRUISER",
+                  "SCOOTER",
+                  "OFF_ROAD",
+                  "DUAL_SPORT",
+                  "CLASSIC",
+                  "COMMUTER",
+                  "OTHER"
+                ]
+              },
+              "variant": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }]
+              },
+              "generation": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }]
+              }
+            },
+            "required": ["id", "name", "segment", "variant", "generation"],
+            "additionalProperties": false
+          },
+          "specifications": {
+            "$ref": "#/components/schemas/MotorcycleSpecifications"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+          }
+        },
+        "required": [
+          "modelId",
+          "modelVersion",
+          "title",
+          "slug",
+          "code",
+          "modelYear",
+          "manufactureYear",
+          "condition",
+          "mileage",
+          "details",
+          "priceMode",
+          "price",
+          "currency",
+          "availability",
+          "featured",
+          "images",
+          "publishAt",
+          "unpublishAt",
+          "id",
+          "createdAt",
+          "updatedAt",
+          "archivedAt",
+          "version",
+          "brand",
+          "model",
+          "specifications",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "MotorcycleListingPublic": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "^[^<>]*$"
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "allOf": [
+              { "pattern": "^[^<>]*$" },
+              { "pattern": "^[A-Z0-9][A-Z0-9._-]{0,63}$" }
+            ]
+          },
+          "modelYear": { "type": "integer", "minimum": 1885, "maximum": 2100 },
+          "manufactureYear": {
+            "default": null,
+            "anyOf": [
+              { "type": "integer", "minimum": 1885, "maximum": 2100 },
+              { "type": "null" }
+            ]
+          },
+          "condition": { "type": "string", "enum": ["NEW", "USED"] },
+          "mileage": {
+            "default": null,
+            "anyOf": [
+              { "type": "integer", "minimum": 0, "maximum": 10000000 },
+              { "type": "null" }
+            ]
+          },
+          "details": { "$ref": "#/components/schemas/MotorcycleDetails" },
+          "priceMode": { "type": "string", "enum": ["FIXED", "CONSULT"] },
+          "price": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:0|[1-9]\\d{0,11})\\.\\d{2}$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "availability": {
+            "type": "string",
+            "enum": ["AVAILABLE", "SOLD", "UNAVAILABLE"]
+          },
+          "featured": { "default": false, "type": "boolean" },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "slot": {
+                  "type": "string",
+                  "enum": ["primary", "additional", "og"]
+                },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                },
+                "url": { "type": "string" }
+              },
+              "required": ["mediaId", "slot", "alt", "url"],
+              "additionalProperties": false
+            },
+            "maxItems": 24
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "brand": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "format": "uuid" },
+              "name": { "type": "string" }
+            },
+            "required": ["id", "name"],
+            "additionalProperties": false
+          },
+          "model": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "format": "uuid" },
+              "name": { "type": "string" },
+              "segment": {
+                "type": "string",
+                "enum": [
+                  "SPORT",
+                  "SUPERSPORT",
+                  "NAKED",
+                  "ADVENTURE",
+                  "TOURING",
+                  "SPORT_TOURING",
+                  "CRUISER",
+                  "SCOOTER",
+                  "OFF_ROAD",
+                  "DUAL_SPORT",
+                  "CLASSIC",
+                  "COMMUTER",
+                  "OTHER"
+                ]
+              },
+              "variant": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }]
+              },
+              "generation": {
+                "anyOf": [{ "type": "string" }, { "type": "null" }]
+              }
+            },
+            "required": ["id", "name", "segment", "variant", "generation"],
+            "additionalProperties": false
+          },
+          "specifications": {
+            "$ref": "#/components/schemas/MotorcycleSpecifications"
+          },
+          "url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "whatsappUrl": {
+            "anyOf": [{ "type": "string" }, { "type": "null" }],
+            "description": "Null for SOLD, UNAVAILABLE or missing business phone."
+          }
+        },
+        "required": [
+          "title",
+          "slug",
+          "code",
+          "modelYear",
+          "manufactureYear",
+          "condition",
+          "mileage",
+          "details",
+          "priceMode",
+          "price",
+          "currency",
+          "availability",
+          "featured",
+          "images",
+          "id",
+          "brand",
+          "model",
+          "specifications",
           "url",
           "whatsappUrl"
         ],

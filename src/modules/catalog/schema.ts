@@ -113,7 +113,7 @@ export const canonical = (v: z.infer<typeof identifier>) =>
   ["EAN", "UPC"].includes(v.type)
     ? v.code.replace(/[ -]/g, "").padStart(14, "0")
     : normalize(v.code).replace(/[ -]/g, "");
-const year = z.int().min(1885).max(2100);
+export const year = z.int().min(1885).max(2100);
 const fit = z
   .strictObject({
     manufacturerId: id,
@@ -130,8 +130,8 @@ const photo = z.strictObject({
   mediaId: id,
   alt: text(240),
 });
-const amount = z.string().regex(/^(?:0|[1-9]\d{0,11})\.\d{2}$/);
-const currency = z.string().regex(/^[A-Z]{3}$/);
+export const amount = z.string().regex(/^(?:0|[1-9]\d{0,11})\.\d{2}$/);
+export const currency = z.string().regex(/^[A-Z]{3}$/);
 export const availability = z.enum(["AVAILABLE", "OUT_OF_STOCK"]);
 const date = z.iso.datetime({ offset: true }).nullable();
 export const product = z

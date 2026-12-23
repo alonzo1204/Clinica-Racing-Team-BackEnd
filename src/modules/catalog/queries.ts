@@ -1,3 +1,4 @@
+import { whatsappLink } from "../settings/whatsapp.js";
 import { ValidationError, NotFoundError } from "../../shared/errors/http.js";
 import type { Config } from "../../config/env.js";
 import type { Store } from "../identity/store.js";
@@ -179,15 +180,7 @@ export async function publicProducts(
     const url = c.PUBLIC_SITE_ORIGIN
       ? c.PUBLIC_SITE_ORIGIN + "/productos/" + r.slug
       : null;
-    const message = [settings.whatsappMessage, r.name, "SKU " + r.sku, url]
-      .filter(Boolean)
-      .join("\n");
-    const whatsappUrl = settings.whatsapp
-      ? "https://wa.me/" +
-        settings.whatsapp.slice(1) +
-        "?text=" +
-        encodeURIComponent(message)
-      : null;
+    const whatsappUrl = whatsappLink(settings, [r.name, "SKU " + r.sku, url]);
     return {
       id: r.id,
       name: r.name,

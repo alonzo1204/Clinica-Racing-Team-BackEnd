@@ -1,0 +1,132 @@
+{
+  "openapi": "3.1.0",
+  "info": { "title": "Clínica Racing Team", "version": "0.1.0" },
+  "servers": [{ "url": "/api/v1" }],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Estado básico",
+        "responses": {
+          "200": {
+            "description": "Healthy",
+            "headers": {
+              "X-Request-ID": {
+                "schema": { "type": "string", "format": "uuid" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Success" }
+              }
+            }
+          },
+          "default": {
+            "description": "Request error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/live": {
+      "get": {
+        "summary": "Proceso HTTP",
+        "responses": {
+          "200": {
+            "description": "Healthy",
+            "headers": {
+              "X-Request-ID": {
+                "schema": { "type": "string", "format": "uuid" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Success" }
+              }
+            }
+          },
+          "default": {
+            "description": "Request error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "summary": "Disponibilidad de PostgreSQL",
+        "responses": {
+          "200": {
+            "description": "Healthy",
+            "headers": {
+              "X-Request-ID": {
+                "schema": { "type": "string", "format": "uuid" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Success" }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "default": {
+            "description": "Request error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Success": {
+        "type": "object",
+        "required": ["success", "data", "meta"],
+        "properties": {
+          "success": { "const": true },
+          "data": {
+            "type": "object",
+            "required": ["status"],
+            "properties": { "status": { "enum": ["ok", "live", "ready"] } }
+          },
+          "meta": { "type": "object" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["success", "error", "requestId"],
+        "properties": {
+          "success": { "const": false },
+          "error": {
+            "type": "object",
+            "required": ["code", "message"],
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" }
+            }
+          },
+          "requestId": { "type": "string", "format": "uuid" }
+        }
+      }
+    }
+  }
+}

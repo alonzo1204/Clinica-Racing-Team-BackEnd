@@ -1,0 +1,47 @@
+import express from "express";
+import helmet from "helmet";
+import cors from "cors";
+import { rateLimit } from "express-rate-limit";
+import { createLogger } from "./config/logger.js";
+import type { Config } from "./config/env.js";
+import {
+  ForbiddenError,
+  TooManyRequestsError,
+  NotFoundError,
+} from "./shared/errors/http.js";
+import { observe, handleError } from "./shared/middleware/http.js";
+import type { Probe } from "./modules/health/health.service.js";
+import { routes } from "./routes/index.js";
+export function createApp(c: Config, probe: Probe, log = createLogger(c)) {
+  const app = express();
+  app.disable("x-powered-by");
+  app.set("trust proxy", false);
+  app.use(observe(log), helmet());
+  app.use(
+    rateLimit({
+      windowMs: c.RATE_LIMIT_WINDOW_MS,
+      limit: c.RATE_LIMIT_MAX_REQUESTS,
+      standardHeaders: "draft-7",
+      legacyHeaders: false,
+      handler: () => {
+        throw new TooManyRequestsError();
+      },
+    }),
+  );
+  app.use(
+    cors({
+      exposedHeaders: ["X-Request-ID"],
+      origin(origin, cb) {
+        if (!origin || c.CORS_ORIGINS.includes(origin)) cb(null, true);
+        else cb(new ForbiddenError());
+      },
+    }),
+  );
+  app.use(express.json({ limit: c.HTTP_BODY_LIMIT }));
+  app.use(c.API_PREFIX, routes(probe));
+  app.use(() => {
+    throw new NotFoundError();
+  });
+  app.use(handleError(log));
+  return app;
+}

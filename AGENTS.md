@@ -16,3 +16,7 @@
 14. Nunca declarar exitosa una prueba sin haberla ejecutado. Separar comprobaciones documentales, pruebas omitidas, bloqueos y resultados observados.
 
 Conservar identificadores funcionales. Registrar cambios de alcance con fecha, fuente e impacto. Priorizar la instrucción vigente del usuario sobre hipótesis anteriores. Mantener HTTP, negocio y persistencia separados. Revisar [arquitectura](docs/architecture/ARCHITECTURE.md) antes de cambiar contratos o límites de módulos.
+
+## Continuidad desde MP-01
+
+Priorizar el alcance V2.2 de docs/planning sobre las propuestas históricas. Mantener el monolito modular, reutilizar la lógica existente y evitar duplicación. No usar secretos reales en desarrollo asistido. No crear migraciones destructivas sin autorización. No introducir dependencias innecesarias. Actualizar siempre CURRENT_STATUS, LATEST_IMPLEMENTATION, TEST_RESULTS y PENDING_REVIEW al cerrar la etapa.

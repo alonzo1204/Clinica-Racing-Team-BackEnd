@@ -1,0 +1,32 @@
+name: Backend checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: crt_test
+          POSTGRES_DB: clinica_racing_team_test
+          POSTGRES_PASSWORD: ephemeral-ci-only
+        ports: ["55432:5432"]
+        options: --health-cmd "pg_isready -U crt_test -d clinica_racing_team_test" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run test:unit
+      - run: cp .env.test.example .env.test
+      - run: npm run test:integration
+        env:
+          DB_PASSWORD: ephemeral-ci-only
+      - run: npm run build

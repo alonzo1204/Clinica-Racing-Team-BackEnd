@@ -1,16 +1,16 @@
 # Modelo relacional preliminar
 
-Diseño conceptual para PostgreSQL, sin tablas ni migraciones. Los nombres orientan responsabilidades. No crear todos los modelos en MP-01.
+Diseño conceptual para PostgreSQL, sin tablas ni migraciones de dominio. Los nombres orientan responsabilidades. No crear todos los modelos en MP-01.
 
 | Grupo | Entidades y relaciones candidatas |
 |---|---|
-| Administración | Admin N:M Role N:M Permission mediante asociaciones únicas si se adopta RBAC. AuditLog conserva actor interno o proceso, acción, recurso, motivo codificado, fecha y correlación. |
-| Negocio | BusinessSettings agrupa datos comerciales públicos y parámetros permitidos. Banner, Service y Gallery dependen del CMS. Service solo describe publicidad. |
+| Administración | Admin N:M Role N:M Permission mediante asociaciones únicas para RBAC. AuditLog conserva actor interno o proceso, acción, recurso, motivo codificado, fecha y correlación. |
+| Negocio | BusinessSettings agrupa datos comerciales públicos y parámetros permitidos. Banner, Service y Gallery pertenecen al CMS. Service solo describe publicidad. |
 | Medios | Media clasifica visibilidad y referencia de almacenamiento. ProductImage y MotorcycleImage vinculan medios y orden con FK real. Evidencias solo mediante vínculo privado al intento de pago. |
 | Catálogos | Brand 1:N Product y Motorcycle. Category 1:N Product si se aprueba categoría simple. Modelo y versión reutilizables opcionales. Compatibilidad N:M solo con datos verificados. |
 | Evento | Event 1:N Prize y Purchase. Bases, precio vigente y capacidad diferenciados. No borrar en cascada historial comercial. |
-| Participación | Participant 1:N Purchase. Purchase N:1 Event. Guardar cantidad, precio pactado, moneda y versión de condiciones. Cuenta de cliente opcional independiente. |
-| Cobro | Purchase 1:N Payment como intentos completos. PaymentMethod 1:N Payment. Movimiento confirmado vinculable una sola vez. PaymentNotification opcional para conciliación. |
+| Participación | Participant 1:N Purchase. Purchase N:1 Event. Guardar cantidad, precio pactado, moneda y versión de condiciones. CustomerAccount independiente, con compra registrada o invitada. |
+| Cobro | Purchase 1:N Payment como intentos completos. PaymentMethod 1:N Payment. Movimiento confirmado vinculable una sola vez. PaymentNotification prevista para conciliación. |
 | Emisión | Event 1:N RaffleTicket. Un número libre carece de compra. Al asignar, Purchase 1:N RaffleTicket dentro del mismo evento. |
 | Resultados | Cierre versionado con conjunto elegible. Winner referencia premio y ticket elegible de ese cierre y evento. Definir cardinalidad de suplentes antes de fijar unicidad. |
 | Operación | IdempotencyRecord guarda clave, ámbito, huella y resultado mínimo. Outbox registra trabajo durable. DeliveryAttempt registra resultado por intento sin guardar el mensaje sensible. |
@@ -30,3 +30,11 @@ Diseño conceptual para PostgreSQL, sin tablas ni migraciones. Los nombres orien
 Un consumidor reclama lotes en transacción corta, por ejemplo con SKIP LOCKED para tareas, fija propietario, versión y vencimiento y confirma antes de trabajar. Solo el intento vigente puede finalizar. Recuperar concesiones caducadas, aplicar espera creciente y derivar fallos agotados a revisión. Entrega al menos una vez. Usar clave de efecto con el proveedor si la admite y conciliar respuestas ambiguas antes de reenviar.
 
 Migraciones versionadas y revisadas, sin sincronización destructiva al arrancar. Separar permisos de migración y aplicación. Planificar cambios compatibles, relleno controlado y reversión o corrección hacia delante. Probar desde base vacía y versión anterior en PostgreSQL aislado. Definir retención, objetivo de pérdida admisible y plazo de recuperación antes de producción. Ensayar restauración de datos y medios privados.
+
+## Convenciones V2.2
+
+MP-01 implementa conexión y comandos con Sequelize y Umzug. Solo los comandos explícitos pueden inicializar tablas técnicas SequelizeMeta y SeedMeta. Ningún modelo de dominio creado. Tablas plurales y columnas snake_case, claves foráneas con sufijo _id, instantes timestamptz en UTC, estados con transiciones del dominio y restricciones, índices sobre FK consultadas. Usar archived_at para retirar publicaciones conservando historial. Evitar borrado en cascada de evidencia y auditoría.
+
+Propuesta de bigint interno por índices y uniones compactos, serializado sin pérdida como cadena si excede la precisión de JS. UUID público aleatorio para evitar exponer secuencias, con autorización en cada acceso. Valorar una única PK UUID si simplifica integraciones a cambio de índices más grandes. Importes pendientes de decisión entre unidades mínimas enteras con escala por moneda y numeric exacto con política de redondeo explícita. No usar float.
+
+Nombres conceptuales adicionales. CustomerAccount y AuthSession separados de Admin y Participant. VerificationChallenge tiene VerificationAttempt y SecurityEvent según el [diseño de identidad](ARCHITECTURE.md). MediaAsset concreta Media. ProductCompatibility relaciona repuesto y versión de moto, MotorcycleSpecification agrupa especificaciones. Job procesa trabajo durable, OutboxMessage representa salida comprometida, Notification registra entregas, IntegrationEvent deduplica entradas y ReconciliationRecord vincula evidencia con decisión de pago. Sin migraciones de estas entidades.

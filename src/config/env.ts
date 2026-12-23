@@ -1,0 +1,101 @@
+import { existsSync, readFileSync } from "node:fs";
+import { parseEnv } from "node:util";
+import { z } from "zod";
+const nonempty = z.string().trim().min(1);
+const positive = z
+  .string()
+  .regex(/^[1-9]\d*$/)
+  .transform(Number)
+  .pipe(z.int().positive().max(2147483647));
+const port = positive.pipe(z.number().max(65535));
+const origin = z
+  .string()
+  .trim()
+  .refine((value) => {
+    try {
+      const url = new URL(value);
+      return (
+        ["http:", "https:"].includes(url.protocol) &&
+        url.origin === value &&
+        !value.includes("*")
+      );
+    } catch {
+      return false;
+    }
+  });
+const schema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]),
+  APP_NAME: nonempty,
+  APP_VERSION: nonempty,
+  APP_TIMEZONE: nonempty.refine((zone) => {
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: zone });
+      return true;
+    } catch {
+      return false;
+    }
+  }),
+  APP_CURRENCY: z.string().regex(/^[A-Z]{3}$/),
+  HOST: nonempty,
+  PORT: port,
+  API_PREFIX: z.string().regex(/^\/api\/v[1-9]\d*$/),
+  LOG_LEVEL: z.enum([
+    "fatal",
+    "error",
+    "warn",
+    "info",
+    "debug",
+    "trace",
+    "silent",
+  ]),
+  DB_HOST: nonempty,
+  DB_PORT: port,
+  DB_NAME: nonempty,
+  DB_USER: nonempty,
+  DB_PASSWORD: z.string().refine((s) => s.trim().length > 0),
+  DB_SSL: z.enum(["true", "false"]).transform((s) => s === "true"),
+  CORS_ORIGINS: z
+    .string()
+    .transform((s) => s.split(","))
+    .pipe(z.array(origin).min(1)),
+  HTTP_BODY_LIMIT: z.string().regex(/^[1-9]\d{0,4}(kb|mb)$/),
+  RATE_LIMIT_WINDOW_MS: positive,
+  RATE_LIMIT_MAX_REQUESTS: positive,
+});
+export type Config = z.infer<typeof schema>;
+export function assertTestTarget(c: Config) {
+  if (
+    c.NODE_ENV !== "test" ||
+    c.DB_HOST !== "127.0.0.1" ||
+    c.DB_PORT !== 55432 ||
+    c.DB_NAME !== "clinica_racing_team_test" ||
+    c.DB_USER !== "crt_test"
+  )
+    throw new Error("Unauthorized test database");
+}
+export function parseConfig(
+  values: Record<string, string | undefined>,
+): Config {
+  const result = schema.safeParse(values);
+  if (!result.success)
+    throw new Error(
+      "Invalid configuration: " +
+        result.error.issues.map((i) => i.path.join(".")).join(", "),
+    );
+  const c = result.data;
+  if (c.NODE_ENV === "test") assertTestTarget(c);
+  else if (
+    c.DB_NAME.endsWith("_test") ||
+    c.DB_USER === "crt_test" ||
+    (c.NODE_ENV === "production" && c.DB_NAME.endsWith("_dev"))
+  )
+    throw new Error("Database environment mismatch");
+  return c;
+}
+export function readConfig() {
+  const file = process.env.NODE_ENV === "test" ? ".env.test" : ".env";
+  return parseConfig({
+    ...(existsSync(file) ? parseEnv(readFileSync(file, "utf8")) : {}),
+    ...process.env,
+  });
+}

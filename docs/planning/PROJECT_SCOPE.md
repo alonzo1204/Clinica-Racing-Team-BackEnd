@@ -1,97 +1,321 @@
-# Alcance MP-00
+# Alcance oficial V2.2 · MP-01
 
-Fuente de detalle e historia — [documento maestro](../../PROYECTO-CLINICA-RACING-TEAM.md), secciones 2 a 5, y encargo MP-00. La planificación vigente sustituye la secuencia preliminar del maestro. El catálogo conserva su numeración V2. La clasificación de alcance se distingue del estado de entrega.
+Esta versión sustituye las opciones incompatibles del [maestro histórico](../../PROYECTO-CLINICA-RACING-TEAM.md). APPROVED significa alcance autorizado en su fase, PROPOSED recomendación, PENDING decisión abierta y EXCLUDED fuera de V1. IMPLEMENTED exige cambios reales, VERIFIED evidencia registrada y BLOCKED un impedimento concreto. El [handoff](../handoff/CURRENT_STATUS.md) distingue el estado de ejecución. Ningún módulo comercial implementado en MP-01.
 
-| Estado | Significado |
-|---|---|
-| Confirmado | Requisito del producto o principio exigido. Su desarrollo requiere autorización de la fase. |
-| Propuesto | Recomendación aún sin aprobación. |
-| Pendiente de decisión | Alternativas abiertas o regla que necesita definición. |
-| Excluido | Fuera de alcance aunque exista en JL. |
-| Implementado | Cambio material realizado en el repositorio con evidencia de entrega. |
-| Verificado | Resultado comprobado para un alcance explícito y registrado en TEST_RESULTS. |
 
-**Ejecución actual.** Ninguna función A–I o INT está implementada ni verificada. Solo se entrega planificación documental. La aprobación de un módulo no habilita automáticamente todas sus opciones.
+Decisiones APPROVED del propietario.
 
-**Confirmado por MP-00.** Taller exclusivamente publicitario, catálogos de productos y motos, eventos, participantes, compras completas, tickets, gestión de premios y resultados, reportes, seguridad y auditoría. Automatización progresiva. La arquitectura debe admitir permisos granulares. El contenido exacto de los roles y el CMS comercial requieren decisión. E14 identifica la gestión de premios ahora confirmada, aunque el mecanismo de publicación y selección sigue abierto.
+### 3.1. Plataforma pública del taller
 
-**Excluido.** Órdenes de reparación, mecánicos, historial de mantenimiento, citas operativas y demás registros del taller, pagos parciales o abonos, membresías, suscripciones, inscripción automática por plan y duplicación de tickets. Tampoco desarrollar funciones no aprobadas. La deduplicación de pagos sí es una protección obligatoria.
+- Información institucional.
+- Servicios especializados.
+- Galería de trabajos y proyectos.
+- Banners y promociones.
+- Información de contacto.
+- Redes sociales.
+- Ubicación y horarios.
+- Contenido administrable desde el panel.
+- Contacto comercial mediante WhatsApp.
+
+El taller será presentado comercialmente.
+
+No se desarrollará un ERP para la operación interna del taller.
+
+### 3.2. Catálogo de productos
+
+- Productos y repuestos.
+- Marcas.
+- Categorías.
+- Imágenes.
+- Descripciones.
+- Precios.
+- Promociones.
+- Productos destacados.
+- Compatibilidades cuando corresponda.
+- Buscador.
+- Filtros.
+- Disponibilidad.
+- Contacto y venta mediante WhatsApp.
+
+El inventario comercial utilizará estados disponible y agotado.
+
+No implementar inventario numérico, carrito ni checkout comercial.
+
+### 3.3. Catálogo de motocicletas
+
+- Motocicletas nuevas.
+- Motocicletas usadas.
+- Marcas y modelos.
+- Especificaciones técnicas.
+- Imágenes.
+- Precios.
+- Disponibilidad.
+- Promociones.
+- Publicaciones destacadas.
+- Contacto y venta mediante WhatsApp.
+
+No implementar reservas pagadas ni financiamiento automatizado en esta primera versión.
+
+### 3.4. Sistema de sorteos
+
+Contemplar:
+
+- Eventos.
+- Premios.
+- Bases y condiciones.
+- Participantes.
+- Compras.
+- Métodos de pago.
+- Comprobantes.
+- Validación de pagos.
+- Generación de tickets.
+- Consulta privada de participaciones.
+- Entrega de tickets.
+- Selección de ganadores.
+- Reportes.
+- Auditoría.
+- Automatización.
+
+Cada evento podrá configurar una modalidad de generación de tickets.
+
+Modalidades aprobadas:
+
+- INCREMENTAL_POOL.
+- LEGACY.
+
+INCREMENTAL_POOL permitirá generación progresiva de tickets por bloques.
+
+LEGACY permitirá generación diferida o masiva según las reglas que se definan posteriormente.
+
+Las modalidades compartirán los servicios de compras, pagos, auditoría y entrega.
+
+Diseñar posteriormente mediante Strategy Pattern o una solución equivalente justificada.
+
+No implementar todavía el motor de tickets.
+
+### 3.5. Clientes
+
+Soportar dos modalidades:
+
+- Clientes registrados.
+- Clientes invitados.
+
+Separar conceptualmente:
+
+- Identidad comercial.
+- Cuenta de autenticación.
+- Participante.
+- Compra.
+- Pago.
+- Ticket.
+
+Permitir que un invitado pueda convertirse posteriormente en cliente registrado.
+
+La vinculación de compras anteriores deberá requerir verificación segura de titularidad.
+
+No vincular compras automáticamente por coincidencia de DNI, correo o teléfono sin las verificaciones correspondientes.
+
+### 3.6. Verificación de cuentas multicanal
+
+Métodos obligatorios para V1:
+
+- EMAIL_LINK: enlace temporal enviado por correo electrónico.
+- EMAIL_OTP: código temporal enviado por correo electrónico.
+- SMS_OTP: código temporal enviado mediante SMS.
+
+Extensiones futuras:
+
+- WHATSAPP_OTP.
+- TOTP mediante aplicaciones Authenticator para administradores, sujeto a aprobación.
+
+El OTP por SMS no debe considerarse una funcionalidad opcional de V1.
+
+La verificación de correo y teléfono deberá manejarse independientemente.
+
+La verificación de un canal demuestra control de ese canal, no necesariamente la identidad legal del usuario.
+
+No asumir que verificar un correo implica verificar el teléfono o viceversa.
+
+### 3.7. Validación de pagos
+
+Modalidades aprobadas:
+
+- Validación manual.
+- Validación automática.
+
+Contemplar posteriormente:
+
+- Motor de conciliación.
+- Integración con PayCap.
+- Lectura de comprobantes mediante OCR cuando corresponda.
+- Identificación de operaciones duplicadas.
+- Prevención de reutilización de comprobantes.
+- Cola de revisión manual.
+- Auditoría de decisiones.
+- Procesamiento idempotente.
+- Reintentos controlados.
+
+PayCap será una fuente de información para conciliación, no una autorización directa e incondicional para aprobar compras.
+
+La aprobación automática requerirá evidencia confiable, autenticación de la fuente y cumplimiento de las reglas de negocio.
+
+### 3.8. Selección de ganadores
+
+Modalidades aprobadas:
+
+- INTERNAL_DRAW.
+- EXTERNAL_RESULT.
+
+INTERNAL_DRAW:
+
+- Selección interna mediante aleatoriedad criptográficamente segura.
+- Conjunto de participaciones elegibles congelado.
+- Registro auditable del procedimiento.
+
+EXTERNAL_RESULT:
+
+- Registro de resultados externos.
+- Evidencia del procedimiento.
+- Validación de elegibilidad.
+- Auditoría administrativa.
+
+Las reglas definitivas se establecerán en MP-13.
+
+### 3.9. Automatización
+
+Integraciones aprobadas:
+
+- PayCap.
+- Telegram.
+
+Contemplar posteriormente:
+
+- Apertura y cierre programado de eventos.
+- Generación automática de bloques de tickets.
+- Conciliación de pagos.
+- Procesamiento de tareas persistentes.
+- Reintentos.
+- Alertas administrativas.
+- Resúmenes mediante Telegram.
+- Reportes.
+- Promociones programadas.
+- Monitoreo de errores.
+- Detección de inconsistencias.
+- Recuperación de operaciones fallidas.
+- Monitoreo de consumo de proveedores OTP.
+- Backups y recuperación.
+
+La automatización deberá diseñarse como una capacidad transversal del sistema.
+
+### 3.10. Exclusiones oficiales
+
+No implementar dentro del alcance inicial:
+
+- Suscripciones.
+- Membresías.
+- Duplicación de tickets.
+- Pagos parciales.
+- Abonos.
+- Pases QR para ingreso presencial.
+- Campañas masivas de correo.
+- Órdenes de reparación.
+- Gestión de mecánicos.
+- Historial de mantenimiento.
+- Gestión de citas del taller.
+- Inventario numérico.
+- Movimientos de almacén.
+- Carrito comercial.
+- Checkout comercial de productos y motocicletas.
+- Logística de entregas.
+- Financiamiento automatizado.
+
+Los correos transaccionales y de verificación sí forman parte del alcance.
+
+## Correspondencia con identificadores históricos
+
+La referencia por ID describe capacidades, no aprueba detalles adicionales como formatos de exportación o plazos. G15 se contempla cuando proceda. INT05 amplía la compatibilidad de C17 con búsqueda personalizada. INT17 depende del modo del evento. Los actos de eliminación deben preservar el historial. Para D19 solo queda abierta la información comercial de terceros, sin financiamiento automatizado.
+
+- APPROVED — A01, A03, A04, A07, A08, A09, B01, B02, B03, B04, B05, B06, B08, B09, B10, B11, B14, C01, C02, C03, C04, C05, C06, C08, C09, C10, C11, C12, C13, C14, C15, C17, C18, C20, D01, D02, D03, D04, D05, D06, D07, D08, D09, D10, D11, D12, D13, D14, D17, E01, E02, E03, E04, E06, E07, E08, E11, E12, E14, E19, E20, F01, F08, F09, F11, F12, F17, G01, G03, G04, G08, G13, G14, G15, G16, H01, H02, H03, H06, H07, I01, I03, I05, I06, I07, I08, INT10, INT12, INT13, INT14, INT15, INT16, INT18, INT19, INT20, INT21, INT25, INT26, INT30.
+- EXCLUDED — C19, C21, C22, F14, F20, G02, I02.
+- PENDING — A02, B07, B12, B13, C07, C16, C23, D16, D18, D19, D20, E21, F02, F03, F04, F05, F06, F13, F19, G09, G10, G11, G12, H04, H05, I04, INT05, INT17.
+- PROPOSED — A05, A06, C24, D15, D21, E09, E05, E10, E13, E15, E16, E17, E18, F07, F10, F15, F16, F18, G05, G06, G07, G17, I09, I10, I11, I12, INT01, INT02, INT03, INT04, INT06, INT07, INT08, INT09, INT11, INT22, INT23, INT24, INT27, INT28, INT29.
 
 ## Inventario funcional
 
 ### A. Administración
 
-- Confirmado — A07 auditoría de operaciones sensibles.
+- A07 auditoría de operaciones sensibles.
 
-- Propuesto — A01 login administrativo, A02 JWT, A03 gestión y desactivación de administradores, A05 cambio de contraseña, A06 recuperación segura, A08 dashboard, A09 configuración del negocio.
+- A01 login administrativo, A02 JWT, A03 gestión y desactivación de administradores, A05 cambio de contraseña, A06 recuperación segura, A08 dashboard, A09 configuración del negocio.
 
-- Pendiente de decisión — A04 matriz concreta de roles y permisos. Para un solo operador puede bastar propietario. Si hay equipo, separar administrador, editor de catálogo, validador de pagos y, solo con entradas, operador de acceso. No se requiere rol de mecánico.
+- A04 matriz concreta de roles y permisos. Para un solo operador puede bastar propietario. Si hay equipo, separar administrador, editor de catálogo, validador de pagos y, solo con entradas, operador de acceso. No se requiere rol de mecánico.
 
 ### B. Inicio y taller
 
-- Confirmado — B01 inicio, B03 información del taller, B04 presentación de servicios.
+- B01 inicio, B03 información del taller, B04 presentación de servicios.
 
-- Propuesto — B02 banners programables, B05 imágenes, B06 galería de trabajos con permiso de publicación, B08 horarios, B09 mapa, B10 WhatsApp, B11 redes, B14 promociones.
+- B02 banners programables, B05 imágenes, B06 galería de trabajos con permiso de publicación, B08 horarios, B09 mapa, B10 WhatsApp, B11 redes, B14 promociones.
 
-- Pendiente de decisión — B07 videos, B12 testimonios, B13 preguntas frecuentes. Definir si el contenido será fijo o administrable.
+- B07 videos, B12 testimonios, B13 preguntas frecuentes. Definir si el contenido será fijo o administrable.
 
 ### C. Productos
 
-- Confirmado — C01 alta, C02 edición, C03 baja o archivo, C04 visibilidad, C05 catálogo público.
+- C01 alta, C02 edición, C03 baja o archivo, C04 visibilidad, C05 catálogo público.
 
-- Propuesto — C06 categorías, C08 marcas, C09 galería ordenada con portada, C10 precio, C11 oferta, C12 destacados, C13 descripción y especificaciones, C14 búsqueda, C15 filtros de categoría, marca y precio, C18 disponible o agotado, C20 WhatsApp, C24 relacionados.
+- C06 categorías, C08 marcas, C09 galería ordenada con portada, C10 precio, C11 oferta, C12 destacados, C13 descripción y especificaciones, C14 búsqueda, C15 filtros de categoría, marca y precio, C18 disponible o agotado, C20 WhatsApp, C24 relacionados.
 
-- Pendiente de decisión — C07 subcategorías, C16 SKU, C17 compatibilidad por moto, C19 stock numérico, C21 carrito, C22 venta en línea, C23 variantes por talla, color o medida.
+- C07 subcategorías, C16 SKU, C17 compatibilidad por moto, C19 stock numérico, C21 carrito, C22 venta en línea, C23 variantes por talla, color o medida.
 
 ### D. Motocicletas en venta
 
-- Confirmado — D01 alta, D02 edición, D03 baja o archivo, D04 visibilidad, D05 catálogo público.
+- D01 alta, D02 edición, D03 baja o archivo, D04 visibilidad, D05 catálogo público.
 
-- Propuesto — D08 marcas, D09 modelos, D10 fotografías, D11 ficha técnica, D12 precio, D13 oferta, D14 destacados, D15 búsqueda y filtros, D16 disponible, reservada o vendida, D17 WhatsApp, D21 relacionadas.
+- D08 marcas, D09 modelos, D10 fotografías, D11 ficha técnica, D12 precio, D13 oferta, D14 destacados, D15 búsqueda y filtros, D16 disponible, reservada o vendida, D17 WhatsApp, D21 relacionadas.
 
-- Pendiente de decisión — D06 nuevas, D07 usadas o ambas, D18 video, D19 financiamiento informativo externo, D20 comparador. Definir si habrá solicitudes de cotización o reservas en línea.
+- D06 nuevas, D07 usadas o ambas, D18 video, D19 financiamiento informativo externo, D20 comparador. Definir si habrá solicitudes de cotización o reservas en línea.
 
 ### E. Eventos y sorteos
 
-- Confirmado — E01 alta, E02 edición, E03 baja o archivo, E04 activación, E06 fechas, E07 precio unitario, E08 cantidad, E09 portada, E11 descripción, E14 gestión de premios.
+- E01 alta, E02 edición, E03 baja o archivo, E04 activación, E06 fechas, E07 precio unitario, E08 cantidad, E09 portada, E11 descripción, E14 gestión de premios.
 
-- Propuesto — E05 código único, E10 galería, E12 bases versionadas, E13 eventos simultáneos, E15 cuenta regresiva, E16 porcentaje vendido, E17 histórico, E18 enlace de transmisión, E19 publicación de ganadores. La gestión de resultados está confirmada.
+- E05 código único, E10 galería, E12 bases versionadas, E13 eventos simultáneos, E15 cuenta regresiva, E16 porcentaje vendido, E17 histórico, E18 enlace de transmisión, E19 publicación de ganadores. La gestión de resultados está confirmada.
 
-- Pendiente de decisión — E20 selección interna o carga manual de resultados externos, E21 descuentos por volumen sin duplicación. Confirmar venta directa de tickets o si interesan sorteos promocionales por consumo, gratuitos o mixtos. No incorporar esas modalidades por defecto.
+- E20 selección interna o carga manual de resultados externos, E21 descuentos por volumen sin duplicación. Confirmar venta directa de tickets o si interesan sorteos promocionales por consumo, gratuitos o mixtos. No incorporar esas modalidades por defecto.
 
 ### F. Participantes y tickets
 
-- Confirmado — inscripción de participantes, compra de tickets y consulta. Pendiente de decisión sobre obligatoriedad y minimización de F02 nombres y apellidos, F03 DNI, F04 teléfono y F05 correo. Justificar cada dato antes de exigirlo. Confirmado — F07 varias unidades por compra, F11 consulta privada.
+- inscripción de participantes, compra de tickets y consulta. Pendiente de decisión sobre obligatoriedad y minimización de F02 nombres y apellidos, F03 DNI, F04 teléfono y F05 correo. Justificar cada dato antes de exigirlo. F07 varias unidades por compra, F11 consulta privada.
 
-- Propuesto — F01 invitado, F08 generación incremental, F10 asignación aleatoria automática, F12 entrega por correo, F15 reenvío, F16 Excel, F17 reporte, F18 anulación trazable.
+- F01 invitado, F08 generación incremental, F10 asignación aleatoria automática, F12 entrega por correo, F15 reenvío, F16 Excel, F17 reporte, F18 anulación trazable.
 
-- Pendiente de decisión — F06 ubicación, F09 lote tradicional LEGACY, F13 PDF, F14 ingreso QR, F19 selección manual de números por el comprador.
+- F06 ubicación, F09 lote tradicional LEGACY, F13 PDF, F14 ingreso QR, F19 selección manual de números por el comprador.
 
-- Excluido — F20 duplicación. Un número de sorteo representa una oportunidad de ganar. Un pase QR de ingreso físico es otra entidad y solo tendría sentido si se controla asistencia.
+- F20 duplicación. Un número de sorteo representa una oportunidad de ganar. Un pase QR de ingreso físico es otra entidad y solo tendría sentido si se controla asistencia.
 
 ### G. Pagos
 
-- Confirmado — G01 pago completo. Excluido — G02 pagos parciales.
+- G01 pago completo. G02 pagos parciales.
 
-- Propuesto — G03 comprobante, G04 aprobación manual, G05 rechazo, G06 motivo, G07 corrección sin perder historial, G08 prevención de reutilización, G09 Yape, G17 métodos configurables por evento.
+- G03 comprobante, G04 aprobación manual, G05 rechazo, G06 motivo, G07 corrección sin perder historial, G08 prevención de reutilización, G09 Yape, G17 métodos configurables por evento.
 
-- Pendiente de decisión — G10 Plin, G11 transferencia, G12 efectivo, G13 PayCap, G14 Telegram, G15 lectura OCR, G16 validación automática. La tarjeta o pasarela de pago también se planteó como ampliación. Ninguna integración externa está contratada ni probada en este repositorio.
+- G10 Plin, G11 transferencia, G12 efectivo, G13 PayCap, G14 Telegram, G15 lectura OCR, G16 validación automática. La tarjeta o pasarela de pago también se planteó como ampliación. Ninguna integración externa está contratada ni probada en este repositorio.
 
 ### H. Clientes y cuentas
 
-- Confirmado — H07 participantes de sorteos. Separar persona, compra y credenciales.
+- H07 participantes de sorteos. Separar persona, compra y credenciales.
 
-- Pendiente de decisión — H01 registro, H02 inicio de sesión, H03 verificación de correo, H04 perfil, H05 historial, H06 recuperación. Recomendación inicial de invitado y acceso privado por enlace temporal o código verificado si las ventas del catálogo se cierran por WhatsApp. Una cuenta no implica membresía.
+- H01 registro, H02 inicio de sesión, H03 verificación de correo, H04 perfil, H05 historial, H06 recuperación. Recomendación inicial de invitado y acceso privado por enlace temporal o código verificado si las ventas del catálogo se cierran por WhatsApp. Una cuenta no implica membresía.
 
 ### I. Comunicaciones, reportes y estadísticas
 
-- Propuesto — I01 correo transaccional, I03 WhatsApp con texto por publicación, I05 dashboard de sorteos, I06 ingresos confirmados por evento, I07 tickets vendidos, I08 pendientes, I09 Excel, I10 visitas a productos, I11 visitas a motos, I12 clics a WhatsApp.
+- I01 correo transaccional, I03 WhatsApp con texto por publicación, I05 dashboard de sorteos, I06 ingresos confirmados por evento, I07 tickets vendidos, I08 pendientes, I09 Excel, I10 visitas a productos, I11 visitas a motos, I12 clics a WhatsApp.
 
-- Pendiente de decisión — I02 campañas masivas, I04 WhatsApp automatizado mediante API. Diferenciar mensajes de servicio y publicidad, con permisos y bajas según corresponda.
+- I02 campañas masivas, I04 WhatsApp automatizado mediante API. Diferenciar mensajes de servicio y publicidad, con permisos y bajas según corresponda.
 
-## Automatización
 
-Todas las filas siguientes tienen estado **Propuesto**. Las columnas de prioridad y complejidad reproducen estimaciones del maestro. No autorizan despliegue, integraciones o compra de servicios. OCR, IA y proveedores externos requieren decisión explícita. Las protecciones de integridad se exigen incluso sin activar automatizaciones opcionales.
+## Automatizaciones del maestro
+
+La prioridad y complejidad son estimaciones. El estado se indica arriba. No instalar servicios adicionales sin aprobar su integración.
 
 | ID | Capacidad y comportamiento esperado | Prioridad | Complejidad |
 |---|---|---|---|

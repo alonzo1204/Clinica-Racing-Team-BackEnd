@@ -54,6 +54,9 @@ const schema = z.object({
       return false;
     }
   }),
+  PUBLIC_SITE_ORIGIN: z
+    .union([z.literal(""), origin.refine((x) => x.startsWith("https://"))])
+    .default(""),
   APP_CURRENCY: z.string().regex(/^[A-Z]{3}$/),
   HOST: nonempty,
   PORT: port,

@@ -1316,7 +1316,13 @@
                 "service",
                 "banner",
                 "gallery",
-                "cms"
+                "cms",
+                "brand",
+                "category",
+                "product",
+                "product_identifier",
+                "product_attribute",
+                "product_compatibility"
               ]
             },
             "required": false
@@ -3596,6 +3602,1453 @@
           "429": { "$ref": "#/components/responses/Business429" }
         }
       }
+    },
+    "/admin/products/brands": {
+      "get": {
+        "summary": "catalog.read or catalog.manage - Brand",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100000 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/BrandAdmin"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "post": {
+        "summary": "catalog.manage - create Brand",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/BrandAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BrandCreate" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/products/brands/{id}": {
+      "get": {
+        "summary": "catalog.read or catalog.manage - Brand",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/BrandAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "patch": {
+        "summary": "catalog.manage - update Brand",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/BrandAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BrandPatch" }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "catalog.manage - archive Brand",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/BrandAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/public/products/brands": {
+      "get": {
+        "summary": "Public Brand",
+        "security": [],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100000 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/BrandPublic"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
+    },
+    "/admin/products/categories": {
+      "get": {
+        "summary": "catalog.read or catalog.manage - Category",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100000 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/CategoryAdmin"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "post": {
+        "summary": "catalog.manage - create Category",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/CategoryAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CategoryCreate" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/products/categories/{id}": {
+      "get": {
+        "summary": "catalog.read or catalog.manage - Category",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/CategoryAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "patch": {
+        "summary": "catalog.manage - update Category",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/CategoryAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CategoryPatch" }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "catalog.manage - archive Category",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/CategoryAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/public/products/categories": {
+      "get": {
+        "summary": "Public Category",
+        "security": [],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100000 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/CategoryPublic"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
+    },
+    "/admin/products/attributes": {
+      "get": {
+        "summary": "catalog.read or catalog.manage - Attribute",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100000 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/AttributeAdmin"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "post": {
+        "summary": "catalog.manage - create Attribute",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/AttributeAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AttributeCreate" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/products/attributes/{id}": {
+      "get": {
+        "summary": "catalog.read or catalog.manage - Attribute",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/AttributeAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "patch": {
+        "summary": "catalog.manage - update Attribute",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/AttributeAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/AttributePatch" }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "catalog.manage - archive Attribute",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/AttributeAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/products": {
+      "get": {
+        "summary": "catalog.read or catalog.manage - Product",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100000 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "brandId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          {
+            "name": "availability",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["AVAILABLE", "OUT_OF_STOCK"]
+            }
+          },
+          {
+            "name": "featured",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["true", "false"] }
+          },
+          {
+            "name": "minPrice",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,11})[.][0-9]{2}$"
+            }
+          },
+          {
+            "name": "maxPrice",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,11})[.][0-9]{2}$"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^[A-Z]{3}$" }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["recent", "name", "priceAsc", "priceDesc"]
+            }
+          },
+          {
+            "name": "attribute",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 48,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          {
+            "name": "value",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ProductAdmin"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "post": {
+        "summary": "catalog.manage - create Product",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/ProductAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ProductCreate" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/products/{id}": {
+      "get": {
+        "summary": "catalog.read or catalog.manage - Product",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/ProductAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "patch": {
+        "summary": "catalog.manage - update Product",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/ProductAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ProductPatch" }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "catalog.manage - archive Product",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/ProductAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/products/{id}/publish": {
+      "post": {
+        "summary": "catalog.manage - publish",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/ProductAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/products/{id}/unpublish": {
+      "post": {
+        "summary": "catalog.manage - unpublish",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/ProductAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/public/products/{slug}": {
+      "get": {
+        "summary": "Visible product",
+        "security": [],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "pattern": "^[^<>]*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/ProductPublic" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
+    },
+    "/public/products": {
+      "get": {
+        "summary": "Public Product",
+        "security": [],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100000 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "brandId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          {
+            "name": "availability",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["AVAILABLE", "OUT_OF_STOCK"]
+            }
+          },
+          {
+            "name": "featured",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["true", "false"] }
+          },
+          {
+            "name": "minPrice",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,11})[.][0-9]{2}$"
+            }
+          },
+          {
+            "name": "maxPrice",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,11})[.][0-9]{2}$"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "pattern": "^[A-Z]{3}$" }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["recent", "name", "priceAsc", "priceDesc"]
+            }
+          },
+          {
+            "name": "attribute",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 48,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          {
+            "name": "value",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240,
+              "pattern": "^[^<>]*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ProductPublic"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
     }
   },
   "components": {
@@ -4181,7 +5634,20 @@
           "action": { "type": "string" },
           "resource_type": {
             "type": "string",
-            "enum": ["media", "settings", "service", "banner", "gallery", "cms"]
+            "enum": [
+              "media",
+              "settings",
+              "service",
+              "banner",
+              "gallery",
+              "cms",
+              "brand",
+              "category",
+              "product",
+              "product_identifier",
+              "product_attribute",
+              "product_compatibility"
+            ]
           },
           "resource_id": { "type": "string", "format": "uuid" },
           "before_state": {
@@ -5483,6 +6949,1485 @@
           }
         },
         "required": ["settings", "banners", "services", "gallery", "sections"],
+        "additionalProperties": false
+      },
+      "ProductIdentifier": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["OEM_PART_NUMBER", "MPN", "UPC", "EAN", "OTHER"]
+          },
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^<>]*$"
+          },
+          "manufacturerId": { "type": "string", "format": "uuid" },
+          "context": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^<>]*$"
+          }
+        },
+        "required": ["type", "code"],
+        "additionalProperties": false
+      },
+      "BrandCreate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "website": {
+            "anyOf": [
+              { "type": "string", "format": "uri", "pattern": "^https://" },
+              { "type": "null" }
+            ]
+          },
+          "classification": {
+            "type": "string",
+            "enum": ["PRODUCT", "MOTORCYCLE", "BOTH"]
+          },
+          "logoId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": ["name", "classification"],
+        "additionalProperties": false
+      },
+      "BrandPatch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "website": {
+            "anyOf": [
+              { "type": "string", "format": "uri", "pattern": "^https://" },
+              { "type": "null" }
+            ]
+          },
+          "classification": {
+            "type": "string",
+            "enum": ["PRODUCT", "MOTORCYCLE", "BOTH"]
+          },
+          "logoId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "version": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["version"],
+        "additionalProperties": false,
+        "minProperties": 2,
+        "description": "Supply changed fields. Supplied arrays and attributes replace existing values."
+      },
+      "BrandAdmin": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "website": {
+            "anyOf": [
+              { "type": "string", "format": "uri", "pattern": "^https://" },
+              { "type": "null" }
+            ]
+          },
+          "classification": {
+            "type": "string",
+            "enum": ["PRODUCT", "MOTORCYCLE", "BOTH"]
+          },
+          "logoId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "version": { "type": "integer", "minimum": 1 },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "archivedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "description",
+          "website",
+          "classification",
+          "logoId",
+          "id",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "archivedAt"
+        ],
+        "additionalProperties": false
+      },
+      "BrandPublic": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "website": {
+            "anyOf": [
+              { "type": "string", "format": "uri", "pattern": "^https://" },
+              { "type": "null" }
+            ]
+          },
+          "classification": {
+            "type": "string",
+            "enum": ["PRODUCT", "MOTORCYCLE", "BOTH"]
+          },
+          "logoId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "id": { "type": "string", "format": "uuid" }
+        },
+        "required": [
+          "name",
+          "slug",
+          "description",
+          "website",
+          "classification",
+          "logoId",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "CategoryCreate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "parentId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "imageId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "seoImageId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "seo": { "$ref": "#/components/schemas/WorkshopSEO" },
+          "order": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "active": { "type": "boolean" }
+        },
+        "required": ["name"],
+        "additionalProperties": false
+      },
+      "CategoryPatch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "parentId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "imageId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "seoImageId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "seo": { "$ref": "#/components/schemas/WorkshopSEO" },
+          "order": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "active": { "type": "boolean" },
+          "version": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["version"],
+        "additionalProperties": false,
+        "minProperties": 2,
+        "description": "Supply changed fields. Supplied arrays and attributes replace existing values."
+      },
+      "CategoryAdmin": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "parentId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "imageId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "seoImageId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "seo": { "$ref": "#/components/schemas/WorkshopSEO" },
+          "order": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "active": { "type": "boolean" },
+          "id": { "type": "string", "format": "uuid" },
+          "version": { "type": "integer", "minimum": 1 },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "archivedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "description",
+          "parentId",
+          "imageId",
+          "seoImageId",
+          "seo",
+          "order",
+          "active",
+          "id",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "archivedAt"
+        ],
+        "additionalProperties": false
+      },
+      "CategoryPublic": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "parentId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "imageId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "seoImageId": {
+            "anyOf": [
+              { "type": "string", "format": "uuid" },
+              { "type": "null" }
+            ]
+          },
+          "seo": { "$ref": "#/components/schemas/WorkshopSEO" },
+          "order": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "id": { "type": "string", "format": "uuid" },
+          "attributes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 150,
+                  "pattern": "^[^<>]*$"
+                },
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 48,
+                  "pattern": "^[^<>]*$"
+                },
+                "unit": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 24,
+                      "pattern": "^[^<>]*$"
+                    },
+                    { "type": "null" }
+                  ]
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "TEXT",
+                    "NUMBER",
+                    "BOOLEAN",
+                    "SELECT",
+                    "MULTI_SELECT"
+                  ]
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "pattern": "^[^<>]*$"
+                  },
+                  "maxItems": 100
+                },
+                "filterable": { "type": "boolean" }
+              },
+              "required": [
+                "name",
+                "key",
+                "unit",
+                "type",
+                "options",
+                "filterable"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "description",
+          "parentId",
+          "imageId",
+          "seoImageId",
+          "seo",
+          "order",
+          "id",
+          "attributes"
+        ],
+        "additionalProperties": false
+      },
+      "AttributeCreate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "categoryId": { "type": "string", "format": "uuid" },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48,
+            "pattern": "^[^<>]*$"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": ["TEXT", "NUMBER", "BOOLEAN", "SELECT", "MULTI_SELECT"]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^<>]*$"
+            },
+            "maxItems": 100
+          },
+          "required": { "type": "boolean" },
+          "filterable": { "type": "boolean" },
+          "order": { "type": "integer", "minimum": 0, "maximum": 10000 }
+        },
+        "required": ["name", "categoryId", "key", "type"],
+        "additionalProperties": false
+      },
+      "AttributePatch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": ["TEXT", "NUMBER", "BOOLEAN", "SELECT", "MULTI_SELECT"]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^<>]*$"
+            },
+            "maxItems": 100
+          },
+          "required": { "type": "boolean" },
+          "filterable": { "type": "boolean" },
+          "order": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "version": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["version"],
+        "additionalProperties": false,
+        "minProperties": 2,
+        "description": "Supply changed fields. Supplied arrays and attributes replace existing values."
+      },
+      "AttributeAdmin": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "categoryId": { "type": "string", "format": "uuid" },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48,
+            "pattern": "^[^<>]*$"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24,
+                "pattern": "^[^<>]*$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": ["TEXT", "NUMBER", "BOOLEAN", "SELECT", "MULTI_SELECT"]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^<>]*$"
+            },
+            "maxItems": 100
+          },
+          "required": { "type": "boolean" },
+          "filterable": { "type": "boolean" },
+          "order": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "id": { "type": "string", "format": "uuid" },
+          "version": { "type": "integer", "minimum": 1 },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "archivedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "categoryId",
+          "key",
+          "unit",
+          "type",
+          "options",
+          "required",
+          "filterable",
+          "order",
+          "id",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "archivedAt"
+        ],
+        "additionalProperties": false
+      },
+      "ProductCreate": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "sku": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[^<>]*$"
+          },
+          "brandId": { "type": "string", "format": "uuid" },
+          "categoryId": { "type": "string", "format": "uuid" },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "^[^<>]*$"
+          },
+          "priceMode": { "type": "string", "enum": ["FIXED", "CONSULT"] },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,11})[.][0-9]{2}$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "availability": {
+            "type": "string",
+            "enum": ["AVAILABLE", "OUT_OF_STOCK"]
+          },
+          "featured": { "type": "boolean" },
+          "publishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "unpublishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "seo": { "$ref": "#/components/schemas/WorkshopSEO" },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slot": {
+                  "type": "string",
+                  "enum": ["primary", "additional", "og"]
+                },
+                "mediaId": { "type": "string", "format": "uuid" },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["slot", "mediaId", "alt"],
+              "additionalProperties": false
+            },
+            "maxItems": 24
+          },
+          "identifiers": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ProductIdentifier" },
+            "maxItems": 64
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                },
+                { "type": "boolean" },
+                { "type": "number" },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "pattern": "^[^<>]*$"
+                  },
+                  "maxItems": 100
+                }
+              ]
+            }
+          },
+          "fitment": {
+            "type": "string",
+            "enum": ["UNSPECIFIED", "UNIVERSAL", "SPECIFIC"]
+          },
+          "compatibilities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "manufacturerId": { "type": "string", "format": "uuid" },
+                "model": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[^<>]*$"
+                },
+                "generation": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[^<>]*$"
+                },
+                "variant": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[^<>]*$"
+                },
+                "yearFrom": {
+                  "type": "integer",
+                  "minimum": 1885,
+                  "maximum": 2100
+                },
+                "yearTo": {
+                  "type": "integer",
+                  "minimum": 1885,
+                  "maximum": 2100
+                },
+                "notes": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["manufacturerId", "model", "yearFrom", "yearTo"],
+              "additionalProperties": false
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "name",
+          "sku",
+          "brandId",
+          "categoryId",
+          "summary",
+          "description",
+          "priceMode",
+          "currency",
+          "availability"
+        ],
+        "additionalProperties": false,
+        "description": "FIXED requires a positive decimal string. CONSULT uses null. SPECIFIC requires explicit compatibility rows. Publication requires a primary image."
+      },
+      "ProductPatch": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "sku": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[^<>]*$"
+          },
+          "brandId": { "type": "string", "format": "uuid" },
+          "categoryId": { "type": "string", "format": "uuid" },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "^[^<>]*$"
+          },
+          "priceMode": { "type": "string", "enum": ["FIXED", "CONSULT"] },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,11})[.][0-9]{2}$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "availability": {
+            "type": "string",
+            "enum": ["AVAILABLE", "OUT_OF_STOCK"]
+          },
+          "featured": { "type": "boolean" },
+          "publishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "unpublishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "seo": { "$ref": "#/components/schemas/WorkshopSEO" },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slot": {
+                  "type": "string",
+                  "enum": ["primary", "additional", "og"]
+                },
+                "mediaId": { "type": "string", "format": "uuid" },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["slot", "mediaId", "alt"],
+              "additionalProperties": false
+            },
+            "maxItems": 24
+          },
+          "identifiers": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ProductIdentifier" },
+            "maxItems": 64
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                },
+                { "type": "boolean" },
+                { "type": "number" },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "pattern": "^[^<>]*$"
+                  },
+                  "maxItems": 100
+                }
+              ]
+            }
+          },
+          "fitment": {
+            "type": "string",
+            "enum": ["UNSPECIFIED", "UNIVERSAL", "SPECIFIC"]
+          },
+          "compatibilities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "manufacturerId": { "type": "string", "format": "uuid" },
+                "model": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[^<>]*$"
+                },
+                "generation": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[^<>]*$"
+                },
+                "variant": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[^<>]*$"
+                },
+                "yearFrom": {
+                  "type": "integer",
+                  "minimum": 1885,
+                  "maximum": 2100
+                },
+                "yearTo": {
+                  "type": "integer",
+                  "minimum": 1885,
+                  "maximum": 2100
+                },
+                "notes": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["manufacturerId", "model", "yearFrom", "yearTo"],
+              "additionalProperties": false
+            },
+            "maxItems": 100
+          },
+          "version": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["version"],
+        "additionalProperties": false,
+        "minProperties": 2,
+        "description": "Supply changed fields. Supplied arrays and attributes replace existing values."
+      },
+      "ProductAdmin": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "sku": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[^<>]*$"
+          },
+          "brandId": { "type": "string", "format": "uuid" },
+          "categoryId": { "type": "string", "format": "uuid" },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "^[^<>]*$"
+          },
+          "priceMode": { "type": "string", "enum": ["FIXED", "CONSULT"] },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,11})[.][0-9]{2}$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "availability": {
+            "type": "string",
+            "enum": ["AVAILABLE", "OUT_OF_STOCK"]
+          },
+          "featured": { "type": "boolean" },
+          "publishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "unpublishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "seo": { "$ref": "#/components/schemas/WorkshopSEO" },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slot": {
+                  "type": "string",
+                  "enum": ["primary", "additional", "og"]
+                },
+                "mediaId": { "type": "string", "format": "uuid" },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["slot", "mediaId", "alt"],
+              "additionalProperties": false
+            },
+            "maxItems": 24
+          },
+          "identifiers": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ProductIdentifier" },
+            "maxItems": 64
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                },
+                { "type": "boolean" },
+                { "type": "number" },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "pattern": "^[^<>]*$"
+                  },
+                  "maxItems": 100
+                }
+              ]
+            }
+          },
+          "fitment": {
+            "type": "string",
+            "enum": ["UNSPECIFIED", "UNIVERSAL", "SPECIFIC"]
+          },
+          "compatibilities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "manufacturerId": { "type": "string", "format": "uuid" },
+                "model": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[^<>]*$"
+                },
+                "generation": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[^<>]*$"
+                },
+                "variant": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[^<>]*$"
+                },
+                "yearFrom": {
+                  "type": "integer",
+                  "minimum": 1885,
+                  "maximum": 2100
+                },
+                "yearTo": {
+                  "type": "integer",
+                  "minimum": 1885,
+                  "maximum": 2100
+                },
+                "notes": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["manufacturerId", "model", "yearFrom", "yearTo"],
+              "additionalProperties": false
+            },
+            "maxItems": 100
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "version": { "type": "integer", "minimum": 1 },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "archivedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "brandName": { "type": "string" },
+          "categoryName": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "sku",
+          "brandId",
+          "categoryId",
+          "summary",
+          "description",
+          "priceMode",
+          "price",
+          "currency",
+          "availability",
+          "featured",
+          "publishAt",
+          "unpublishAt",
+          "seo",
+          "images",
+          "identifiers",
+          "attributes",
+          "fitment",
+          "compatibilities",
+          "id",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "archivedAt",
+          "brandName",
+          "categoryName",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "ProductPublic": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[^<>]*$"
+          },
+          "sku": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[^<>]*$"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "^[^<>]*$"
+          },
+          "priceMode": { "type": "string", "enum": ["FIXED", "CONSULT"] },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,11})[.][0-9]{2}$"
+              },
+              { "type": "null" }
+            ]
+          },
+          "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+          "availability": {
+            "type": "string",
+            "enum": ["AVAILABLE", "OUT_OF_STOCK"]
+          },
+          "featured": { "type": "boolean" },
+          "seo": { "$ref": "#/components/schemas/WorkshopSEO" },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slot": {
+                  "type": "string",
+                  "enum": ["primary", "additional", "og"]
+                },
+                "mediaId": { "type": "string", "format": "uuid" },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                },
+                "url": { "type": "string" }
+              },
+              "required": ["slot", "mediaId", "alt", "url"],
+              "additionalProperties": false
+            },
+            "maxItems": 24
+          },
+          "identifiers": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ProductIdentifier" },
+            "maxItems": 64
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                },
+                { "type": "boolean" },
+                { "type": "number" },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "pattern": "^[^<>]*$"
+                  },
+                  "maxItems": 100
+                }
+              ]
+            }
+          },
+          "fitment": {
+            "type": "string",
+            "enum": ["UNSPECIFIED", "UNIVERSAL", "SPECIFIC"]
+          },
+          "compatibilities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "manufacturerId": { "type": "string", "format": "uuid" },
+                "model": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[^<>]*$"
+                },
+                "generation": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[^<>]*$"
+                },
+                "variant": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100,
+                  "pattern": "^[^<>]*$"
+                },
+                "yearFrom": {
+                  "type": "integer",
+                  "minimum": 1885,
+                  "maximum": 2100
+                },
+                "yearTo": {
+                  "type": "integer",
+                  "minimum": 1885,
+                  "maximum": 2100
+                },
+                "notes": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "pattern": "^[^<>]*$"
+                },
+                "manufacturerName": { "type": "string" }
+              },
+              "required": [
+                "manufacturerId",
+                "model",
+                "yearFrom",
+                "yearTo",
+                "manufacturerName"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 100
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "brand": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "format": "uuid" },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 150,
+                "pattern": "^[^<>]*$"
+              }
+            },
+            "required": ["id", "name"],
+            "additionalProperties": false
+          },
+          "category": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string", "format": "uuid" },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 150,
+                "pattern": "^[^<>]*$"
+              }
+            },
+            "required": ["id", "name"],
+            "additionalProperties": false
+          },
+          "url": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+          "whatsappUrl": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+        },
+        "required": [
+          "name",
+          "slug",
+          "sku",
+          "summary",
+          "description",
+          "priceMode",
+          "price",
+          "currency",
+          "availability",
+          "featured",
+          "seo",
+          "images",
+          "identifiers",
+          "attributes",
+          "fitment",
+          "compatibilities",
+          "id",
+          "brand",
+          "category",
+          "url",
+          "whatsappUrl"
+        ],
         "additionalProperties": false
       }
     },

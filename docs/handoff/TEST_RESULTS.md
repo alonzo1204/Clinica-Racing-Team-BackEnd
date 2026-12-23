@@ -1,7 +1,8 @@
-# Evidencia MP-04
+# MP-05 · Verificación local
 
-- La ejecución de GitHub Actions 51390066824 del commit base de MP-03 concluyó satisfactoriamente. No se ejecutó CI remota del nuevo cambio.
-- Validación específica con Vitest sobre tests/integration/workshop.test.ts, ocho escenarios iniciales aprobados. Se ampliaron a diez antes del cierre.
-- Validación consolidada local en Windows y PostgreSQL 18 efímero, loopback 55432. npm run typecheck, lint, format:check y build aprobados. db:migrate desde vacío, db:migrate:undo de MP-04, db:migrate y db:migrate:status sin pendientes. También se ejercitó la actualización con propietario MP-02 y esquema MP-03 existentes y la negativa de reversión con historial.
-- npm test, 71 casos en ocho archivos, 33 unitarios y 38 de integración. Cero fallos y omisiones. Incluye autorización, validación, visibilidad, CTA y calendario, slugs, edición concurrente, enlaces con FK, privacidad, archivo concurrente, rollback de auditoría, proyecciones y límites de home.
-- Contrato OpenAPI parseado, referencias locales resueltas y 67 operaciones. El clúster temporal se detuvo. Sin pruebas sobre producción o desarrollo, proveedores o frontend. No se repitió la suite tras cambios solo documentales.
+- La CI del commit base 6374156 terminó correctamente en la ejecución 51392794492.
+- PostgreSQL 18 temporal aislado y datos sintéticos. Los cinco grupos de integración de catálogo pasaron después de corregir la disponibilidad y versión inicial en las pruebas.
+- Typecheck correcto. ESLint detectó una importación sin uso en el test. Tras retirarla pasaron lint, format:check y build.
+- Umzug aplicó cuatro migraciones desde vacío, revirtió la última y la reaplicó sobre MP-04. Estado final sin pendientes. Se comprobó el bloqueo de reversión con datos.
+- Vitest completo pasó 76 pruebas en 9 archivos. Incluye autorización, duplicados, años, tipos, árbol, medios, decimales, visibilidad, filtros, WhatsApp, versiones simultáneas y rollback por fallo de auditoría.
+- OpenAPI tiene 93 operaciones y referencias internas resueltas. Sin ejecución de Docker ni CI remota del cambio. No se usaron bases de desarrollo o producción.

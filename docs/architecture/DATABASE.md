@@ -60,3 +60,9 @@ workshop_entries reúne el ciclo editorial común en una tabla con discriminador
 workshop_images enlaza mediante FK real cada entrada con media_assets. Posición por entrada, texto alternativo, slot y etapa opcional del proyecto. Restricción de slots únicos salvo additional. La vista media_references reúne logo, favicon y todos los enlaces de workshop_images. Para el próximo propietario añadir su FK, índice y rama UNION ALL en una nueva migración y reutilizar el bloqueo de medios. No usar IDs polimórficos sin FK.
 
 La escritura bloquea actor y entrada, contrasta versión y valida los medios por UUID en orden estable. El reemplazo de enlaces, la entrada y AuditLog se confirman juntos. Los enlaces archivados siguen protegidos. La reversión se niega si existen entradas o auditorías de estos tipos y elimina solo las asignaciones incorporadas por MP-04.
+
+## MP-05 · Persistencia comercial
+
+La migración 202612230004-product-catalog crea brands, product_categories, product_attribute_definitions, products, product_images, product_identifiers y product_compatibilities. Las colecciones dependen de la versión y el ciclo de vida del producto. Los atributos JSONB tienen índice GIN. Los precios NUMERIC(14,2) salen como texto. Las fechas usan timestamptz. La vista recursiva visible_product_categories excluye ramas ocultas.
+
+El bloqueo asesor transaccional 2026122304 es exclusivo para marcas, categorías y definiciones, compartido para productos. Tras bloquear la fila se relee su versión. El editor valida jerarquías y atributos, por lo que las escrituras directas fuera del módulo podrían omitir reglas. MediaService bloquea activos en orden estable. media_references incluye logos, imágenes de categoría, galería y SEO incluso tras archivar. La reversión restaura la vista previa y retira catalog.read únicamente si no hay datos ni historial del catálogo.

@@ -1,5 +1,5 @@
-# MP-04 · CMS del taller
+# MP-05 · Catálogo de productos
 
-VERIFIED localmente sobre 90c5d37803f9c42494bfacf4407cd66f6e8b58a6. Servicios, banners, proyectos, secciones institucionales y home. Publicación programada mediante consultas, RBAC, versión, protección de relaciones de archivos y auditoría integrados. Sin datos comerciales iniciales.
+VERIFIED localmente sobre 63741565ed4b3e04b9c50a1bcd8038390642f0bc. Catálogo, marcas, categorías, atributos, identificadores y compatibilidades con publicación, medios y contacto por WhatsApp. Sin datos comerciales cargados. Aplicar la migración en el entorno autorizado antes del uso.
 
-Antes de usar esta versión aplicar la migración en el entorno autorizado. Consultar [pruebas](TEST_RESULTS.md), [pendientes](PENDING_REVIEW.md) y [roadmap](../planning/ROADMAP.md). Pendiente de revisión del propietario. MP-05 no iniciado.
+Consultar [implementación](LATEST_IMPLEMENTATION.md), [pruebas](TEST_RESULTS.md) y [pendientes](PENDING_REVIEW.md). Revisión del propietario pendiente. MP-06 sin iniciar.

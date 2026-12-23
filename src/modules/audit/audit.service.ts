@@ -11,10 +11,23 @@ export const filters = z
     actor: z.uuid().optional(),
     action: z
       .string()
-      .regex(/^[a-z.]{1,64}$/)
+      .regex(/^[a-z_.]{1,64}$/)
       .optional(),
     resource: z
-      .enum(["settings", "media", "service", "gallery", "banner", "cms"])
+      .enum([
+        "settings",
+        "media",
+        "service",
+        "gallery",
+        "banner",
+        "cms",
+        "brand",
+        "category",
+        "product",
+        "product_identifier",
+        "product_attribute",
+        "product_compatibility",
+      ])
       .optional(),
     resourceId: z.uuid().optional(),
     from: date.optional(),
@@ -118,8 +131,91 @@ const snapshot = z.object({
 export type Trace =
   | { actor: string; requestId: string }
   | { process: "media.cleanup" | "media.integrity"; requestId: string };
+const catalogFields = {
+  brand: ["name", "classification", "slug", "description", "logoId", "website"],
+  category: [
+    "name",
+    "slug",
+    "description",
+    "parentId",
+    "order",
+    "active",
+    "imageId",
+    "seoImageId",
+    "seo",
+  ],
+  product: [
+    "name",
+    "slug",
+    "sku",
+    "brandId",
+    "categoryId",
+    "summary",
+    "description",
+    "price",
+    "currency",
+    "priceMode",
+    "availability",
+    "featured",
+    "publishAt",
+    "unpublishAt",
+    "seo",
+    "images",
+    "identifiers",
+    "attributes",
+    "fitment",
+    "compatibilities",
+  ],
+  product_attribute: [
+    "attributes",
+    "categoryId",
+    "key",
+    "name",
+    "type",
+    "unit",
+    "options",
+    "order",
+    "filterable",
+    "required",
+  ],
+  product_identifier: ["identifiers"],
+  product_compatibility: ["compatibilities", "fitment"],
+};
+type Catalog = keyof typeof catalogFields;
+function isCatalog(key: string): key is Catalog {
+  return Object.hasOwn(catalogFields, key);
+}
+const catalogSnapshot = z
+  .object({
+    version: z.int(),
+    count: z.int(),
+    archivedAt: z.date().nullable(),
+    status: workshopSnapshot.shape.status,
+    featured: z.boolean(),
+    price: z
+      .string()
+      .regex(/^\d+\.\d{2}$/)
+      .nullable(),
+    currency: z.string().length(3),
+    availability: z.enum(["AVAILABLE", "OUT_OF_STOCK"]),
+    fitment: z.enum(["UNIVERSAL", "SPECIFIC", "UNSPECIFIED"]),
+    brandId: z.uuid(),
+    categoryId: z.uuid(),
+    parentId: z.uuid().nullable(),
+    logoId: z.uuid().nullable(),
+    imageId: z.uuid().nullable(),
+    seoImageId: z.uuid().nullable(),
+    images: workshopSnapshot.shape.images,
+    active: z.boolean(),
+    classification: z.enum(["PRODUCT", "BOTH", "MOTORCYCLE"]),
+    publishAt: z.iso.datetime().nullable(),
+    unpublishAt: z.iso.datetime().nullable(),
+    required: z.boolean(),
+    filterable: z.boolean(),
+  })
+  .partial();
 type Entry = {
-  resource: "settings" | "media" | Resource;
+  resource: "settings" | "media" | Resource | Catalog;
   id: string;
   action:
     | "settings.updated"
@@ -128,7 +224,7 @@ type Entry = {
     | "media.failed"
     | "media.archived"
     | "media.cleaned"
-    | `${Resource}.${"created" | "updated" | "published" | "unpublished" | "archived"}`;
+    | `${Resource | Catalog}.${"created" | "updated" | "published" | "unpublished" | "archived"}`;
   before?: unknown;
   after?: unknown;
   reason?: "missing" | "storage" | "expired" | "archive";
@@ -137,8 +233,11 @@ type Entry = {
 export class AuditService {
   static async record(tx: Store, trace: Trace, e: Entry) {
     if (!tx.transaction) throw Error("Audit requires transaction");
+    const catalog = isCatalog(e.resource) ? catalogFields[e.resource] : null;
     const editorial =
-      e.resource !== "media" && e.resource !== "settings"
+      !isCatalog(e.resource) &&
+      e.resource !== "media" &&
+      e.resource !== "settings"
         ? editorialFields[e.resource]
         : null;
     if (!e.action.startsWith(e.resource + "."))
@@ -146,31 +245,40 @@ export class AuditService {
     const state = (v: unknown) =>
       v === undefined
         ? null
-        : JSON.stringify((editorial ? workshopSnapshot : snapshot).parse(v));
+        : JSON.stringify(
+            (catalog
+              ? catalogSnapshot
+              : editorial
+                ? workshopSnapshot
+                : snapshot
+            ).parse(v),
+          );
     const fields = e.fields?.filter((k) =>
-      (editorial
-        ? [...editorial, "images", "order", "publishAt", "unpublishAt"]
-        : e.resource === "media"
-          ? []
-          : [
-              "name",
-              "legalName",
-              "ruc",
-              "description",
-              "logoId",
-              "faviconId",
-              "phones",
-              "whatsapp",
-              "whatsappMessage",
-              "email",
-              "address",
-              "location",
-              "hours",
-              "social",
-              "seo",
-              "contact",
-              "footer",
-            ]
+      (
+        catalog ??
+        (editorial
+          ? [...editorial, "images", "order", "publishAt", "unpublishAt"]
+          : e.resource === "media"
+            ? []
+            : [
+                "name",
+                "legalName",
+                "ruc",
+                "description",
+                "logoId",
+                "faviconId",
+                "phones",
+                "whatsapp",
+                "whatsappMessage",
+                "email",
+                "address",
+                "location",
+                "hours",
+                "social",
+                "seo",
+                "contact",
+                "footer",
+              ])
       ).includes(k),
     );
     await tx.rows(

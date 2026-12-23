@@ -1,6 +1,6 @@
 # Clínica Racing Team · Backend
 
-MP-04 incorpora el CMS informativo del taller sobre configuración, auditoría y archivos. [Alcance V2.2](docs/planning/PROJECT_SCOPE.md) · [Estado](docs/handoff/CURRENT_STATUS.md) · [Arquitectura](docs/architecture/ARCHITECTURE.md).
+MP-05 incorpora el catálogo comercial de productos y repuestos al CMS del taller. [Alcance V2.2](docs/planning/PROJECT_SCOPE.md) · [Estado](docs/handoff/CURRENT_STATUS.md) · [Arquitectura](docs/architecture/ARCHITECTURE.md).
 
 ## Inicio local en Windows
 
@@ -138,3 +138,11 @@ Los recursos services, banners, gallery y cms se administran en /api/v1/admin co
 4. Verificar /api/v1/public/home, /services, /services/{slug}, /banners, /gallery, /gallery/{slug} y /cms/{key} bajo el mismo prefijo público. Listados admiten page, pageSize, q, featured y placement según corresponda. Solo administración admite status.
 
 CMS_HTTPS_ORIGINS admite orígenes HTTPS exactos sin barra final, separados por comas. Vacío impide destinos HTTPS externos. No usa la lista CORS. Un CTA INTERNAL apunta a una ruta local y WHATSAPP deriva del número y mensaje de BusinessSettings. Sin número configurado se oculta la acción. No utilizar HTML, datos de clientes, matrículas identificables ni fotos sin autorización. Un archivo público puede verse por su URL aunque el contenido esté en borrador, fuera de vigencia o archivado.
+
+## MP-05 · Catálogo de productos
+
+Aplicar `npm run db:migrate` en un entorno autorizado antes de utilizar las rutas. No se cargan marcas, productos ni teléfonos. Configurar WhatsApp en los ajustes del negocio. `PUBLIC_SITE_ORIGIN` acepta un origen HTTPS sin ruta ni barra final. Si está vacío, el mensaje omite la URL. Sin teléfono se devuelve `whatsappUrl: null`.
+
+Bajo `/api/v1/admin/products`, gestionar `/brands`, `/categories`, `/attributes` y la colección raíz. Crear marca y categoría, definir atributos y crear el borrador. Asociar una imagen principal pública de propósito product y publicar mediante POST a `/{id}/publish`. PATCH reemplaza las colecciones enviadas. PATCH, DELETE y comandos requieren la versión actual. Ante 409 volver a consultar el registro antes de editar.
+
+GET `/api/v1/public/products` admite, por ejemplo, `?availability=OUT_OF_STOCK&featured=true&sort=priceAsc&pageSize=20`. Consultar `/brands`, `/categories` y `/{slug}` bajo esa misma ruta. Parámetros, esquemas y respuestas en [OpenAPI](openapi.json).

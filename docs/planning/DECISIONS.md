@@ -61,3 +61,10 @@ PENDING proveedor de objetos, persistencia, copia y recuperación, retención de
 Para service, banner, gallery y cms se incorporan permisos .read y .manage. Owner recibe ambos. Auditor y operator reciben solo .read. No se conceden permisos de edición al operador sin autorización específica. Se mantienen los permisos de medios de MP-03.
 
 Modelo editorial compartido con validadores separados y relaciones de medios por FK para evitar duplicar estados y reglas de visibilidad. PATCH para cambios de orden e imágenes y acciones explícitas para publicar y retirar. Los slugs son estables y se normalizan al crear. Las claves institucionales pueden reutilizarse tras archivo. Los enlaces externos requieren una lista HTTPS independiente y cerrada por defecto. Contenido real, derechos de imagen, destinos externos y política de retención pendientes de aprobación. Sin dependencias nuevas.
+
+## MP-05 · Propuestas técnicas implementadas para revisión
+
+- Categorías de hasta cuatro niveles contando la raíz. Filtro por categoría exacta. Slugs estables. La ruta pública propuesta para compartir es `/productos/{slug}`.
+- Definiciones por categoría sin herencia. Valores JSONB validados incluso en borradores. Los atributos obligatorios deben existir en productos vigentes. Tipo, unidad y opciones se protegen si hay asignaciones. Para filtrar se envían categoryId, attribute y value.
+- Compatibilidad declarada por fabricante MOTORCYCLE o BOTH y modelo normalizado, con años inclusivos entre 1885 y 2100. Generación y variante opcionales. SPECIFIC requiere filas y UNIVERSAL requiere declaración explícita. UNSPECIFIED es el valor inicial. No se infiere aval del fabricante. Las filas separadas permiten sustituir texto por referencias futuras.
+- Revisar con el propietario estos límites, la unicidad por contexto de referencias de fabricante y el alcance operativo de catalog.manage antes de cargar información comercial.

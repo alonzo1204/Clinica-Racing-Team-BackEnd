@@ -297,3 +297,9 @@ find aplica una sola política SQL a listas, búsquedas, destacados, detalles y 
 MediaService.lockPublic ordena y bloquea los UUID distintos antes de enlazarlos. Se usa también para branding. Archivo y limpieza bloquean cada medio y vuelven a consultar media_references antes de actuar. El acceso directo por URL a un medio público disponible es independiente del estado editorial. Usar el canal privado para material confidencial, nunca como imagen del CMS.
 
 AuditService conserva listas de campos por recurso. Registra created, updated, published, unpublished y archived en la transacción de negocio. Las actualizaciones de imágenes, prioridad u orden se distinguen por metadata.fields y las instantáneas de posición, identificadores y estados. No se copian descripciones, títulos, teléfonos, enlaces ni mensajes.
+
+## MP-05 · Catálogo
+
+El módulo catalog separa contratos Zod, rutas, consultas y edición transaccional. Las rutas estáticas preceden al detalle por slug. Listados y detalles públicos comparten el predicado de visibilidad y agregan imágenes, referencias y compatibilidades en SQL. La paginación admite entre 1 y 100 resultados con UUID como desempate. Los filtros de precio y los órdenes monetarios usan la moneda solicitada o APP_CURRENCY. La búsqueda textual es literal.
+
+Owner lee y gestiona mediante catalog.read y catalog.manage. Auditor solo lee mediante catalog.read. Operator conserva catalog.manage de MP-02, que habilita lectura y escritura de catálogo, incluida publicación. Los permisos de medios y ajustes siguen separados. Cada escritura revalida al actor, exige versión en registros existentes y registra la operación en AuditService. Las colecciones se auditan por producto, versión y cantidad, sin incluir textos libres.

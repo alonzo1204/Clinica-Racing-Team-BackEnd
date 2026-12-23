@@ -1,6 +1,7 @@
-# Entrega MP-04
+# MP-05 · Implementación
 
-- src/modules/workshop incorpora validación, comandos editoriales, lecturas públicas y administrativas. 28 operaciones privadas y 7 públicas, 67 operaciones totales en OpenAPI.
-- 202612230003-workshop-cms.ts añade workshop_entries, workshop_images, media_references y ocho permisos. Ninguna migración previa modificada.
-- AuditService registra los cuatro tipos mediante campos permitidos. MediaService comparte validación y bloqueo de referencias con BusinessSettings y CMS. Se actualizó el montaje de rutas y el esquema de prueba de MP-03 para utilizar la vista nueva.
-- CMS_HTTPS_ORIGINS opcional con lista vacía por defecto. README y documentos técnicos actualizados. Sin instalaciones, datos comerciales, frontend, tareas programadas o cambios en JL System. Sin commit ni push.
+El módulo src/modules/catalog incorpora 22 operaciones administrativas y 4 públicas bajo products. Incluye filtros paginados, precio exacto, disponibilidad separada de publicación, compatibilidades declaradas y contacto desde BusinessSettings. PUBLIC_SITE_ORIGIN es opcional.
+
+La migración 202612230004-product-catalog crea siete tablas, una vista de categorías visibles y amplía media_references. Se reutilizan permisos de gestión, se incorpora lectura para auditor y owner y se amplía la auditoría transaccional. Sin cambios a migraciones publicadas ni dependencias nuevas.
+
+Consultar OpenAPI, README y [decisiones](../planning/DECISIONS.md). Sin cambios al frontend, pedidos, inventario, promociones ni analítica. Sin commit ni push.

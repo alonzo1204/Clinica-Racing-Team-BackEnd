@@ -1,5 +1,5 @@
-# MP-10 · Resultados locales
+# MP-11 · Verificación local
 
-Typecheck, ESLint, formato con detección de fin de línea y build correctos. La ejecución consolidada aprobó 85 pruebas y detectó un delimitador SQL incorrecto en MP-10. Tras corregirlo pasaron las 12 restantes en los dos archivos afectados. PostgreSQL 18 temporal aplicó nueve migraciones sin pendientes. Verificadas reversión vacía, reaplicación y protección del historial.
+PostgreSQL 18 temporal con datos sintéticos. Cinco grupos específicos de MP-11 aprobados. Se verificaron permisos, concurrencia entre revisores y vía automática aislada, reintentos, importes, moneda, destino, comprobantes y referencias, congelación, reservas, capacidad y límites. Un fallo provocado en la inserción de tickets revirtió la confirmación sin perder el movimiento. Probados derechos LEGACY, eventos y métricas.
 
-Concurrencia real por evento, reintentos, cupos, rango inclusivo, ceros, bloque parcial, aislamiento, rechazo sin aprobación, rollback de auditoría, RBAC y recuperación de lotes. Una reposición sintética de 2.000 números distintos en [1,2147483647] tardó 117 ms incluyendo transacción. Sin prueba sostenida ni estimación de escala productiva.
+Suite consolidada de 102 pruebas en 13 archivos aprobada. Typecheck, lint, formato con detección de fin de línea, build y referencias OpenAPI correctos. Diez migraciones desde cero sin pendientes. Reversión vacía y reaplicación de MP-11 sobre MP-10 verificadas. Reversión bloqueada con historial. Sin comunicaciones ni pagos reales.

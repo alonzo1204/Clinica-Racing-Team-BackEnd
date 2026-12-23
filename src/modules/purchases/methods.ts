@@ -1,3 +1,4 @@
+import { compatible, requireCompatible } from "../tickets/limits.js";
 import type { z } from "zod";
 import {
   ConflictError,
@@ -165,6 +166,7 @@ export async function configure(
     )
       throw new ConflictError();
     if (v.maxUnits > e.capacity) throw new ValidationError();
+    requireCompatible(e, v.maxUnits);
     const rows = await tx.rows(
       "SELECT id FROM payment_methods WHERE id=ANY($1::uuid[]) AND active AND currency=$2 ORDER BY id FOR SHARE",
       v.methodIds,
@@ -224,7 +226,7 @@ export async function publicMethods(store: Store, slug: string) {
     )[0]!;
     const p = await readPolicy(tx, e.id);
     const items =
-      p && p.maxUnits <= e.capacity && e.eligible
+      p && compatible(e, p.maxUnits) && e.eligible
         ? await enabled(tx, e.id, e.currency)
         : [];
     return {

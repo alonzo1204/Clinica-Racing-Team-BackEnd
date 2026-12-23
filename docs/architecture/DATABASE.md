@@ -100,3 +100,7 @@ El original se prepara fuera de la transacción de compra. MediaService registra
 ## MP-10 · Motor de tickets
 
 202612230009-tickets conserva eventos existentes. raffle_ticket_pools guarda el cursor, ticket_swaps la permutación dispersa, raffle_ticket_blocks el historial y raffle_tickets cada posición, número y código únicos por evento. FK compuesta a compra, participante, evento y unidades más ordinal único entre 1 y units impiden exceso. Triggers protegen rango, aprobación e inmutabilidad. ticket_entitlements y ticket_generation_batches conservan progreso LEGACY. La reversión rechaza historial o anchos configurados.
+
+## MP-11 · Validación de pagos y conciliación
+
+202612230010-finance agrega payment_movements, payment_approvals, payment_decisions, payment_reconciliation_cases y domain_events. FK compuestas vinculan importes, moneda, método, movimiento e intento de la compra. Unicidad por compra, movimiento, intento, referencia con ámbito y checksum aprobado. payment_decisions conserva también reintentos negativos. Reversión protegida con movimientos o permisos delegados. Solo owner recibe finance.read, payment.verify, payment.reconcile y payment.approve. payment.review y payment.evidence.read siguen separados.

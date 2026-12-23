@@ -1,4 +1,11 @@
 import {
+  up as financeUp,
+  down as financeDown,
+} from "../../src/database/migrations/202612230010-finance.js";
+import { decide } from "../../src/modules/finance/service.js";
+import { recordMovement } from "../../src/modules/finance/movements.js";
+import { compatible } from "../../src/modules/tickets/limits.js";
+import {
   up as ticketUp,
   down as ticketDown,
 } from "../../src/database/migrations/202612230009-tickets.js";
@@ -124,6 +131,9 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     await ticketUp({ context });
     await ticketDown({ context });
     await ticketUp({ context });
+    await financeUp({ context });
+    await financeDown({ context });
+    await financeUp({ context });
     root = await mkdtemp(join(tmpdir(), "crt-cms-"));
     disk = new LocalStorage(root, "test");
     bytes = await sharp({
@@ -777,4 +787,318 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     process.stdout.write("MP10 PostgreSQL 2000: " + elapsed + " ms\n");
     vi.restoreAllMocks();
   }, 15000);
+  let tint = 30;
+  async function financial(
+    code: string,
+    options: { legacy?: boolean; shared?: boolean; auto?: boolean } = {},
+  ) {
+    const e = await setup(
+      code,
+      true,
+      options.legacy
+        ? { ticketMode: "LEGACY", blockSize: null, refillThreshold: null }
+        : {},
+    );
+    const reference = randomUUID(),
+      token = await e.guest();
+    const p: string = (
+      await e
+        .buy(token, e.payload(randomUUID() + "@example.test", 2))
+        .expect(201)
+    ).body.data.id;
+    const form = {
+      externalId: randomUUID(),
+      methodId: e.method,
+      channel: "OTHER_MANUAL" as const,
+      destination: "DESTINO-PRUEBA",
+      amount: "20.50",
+      currency: "PEN",
+      operationAt: opensAt,
+      evidenceRef: randomUUID(),
+      reference: reference.toUpperCase(),
+    };
+    const m = options.auto
+      ? await recordMovement(store, null, randomUUID(), form)
+      : (await post("payment-movements", form).expect(200)).body.data;
+    const file = options.shared
+      ? bytes
+      : await sharp({
+          create: {
+            width: 24,
+            height: 16,
+            channels: 3,
+            background: { r: tint++, g: 5, b: 20 },
+          },
+        })
+          .png()
+          .toBuffer();
+    await api()
+      .post(customer + "/purchases/" + p + "/attempts")
+      .set(headers(token))
+      .set({
+        "X-Purchase-Version": "1",
+        "X-Method-Id": e.method,
+        "X-Amount": "20.50",
+        "X-Reference": reference,
+        "X-Operation-At": opensAt,
+      })
+      .type("image/png")
+      .send(file)
+      .expect(201);
+    const attempt = (await store.one<{ id: string }>(
+      "SELECT id FROM payment_attempts WHERE purchase_id=$1",
+      p,
+    ))!;
+    const v = {
+      purchaseId: p,
+      attemptId: attempt.id,
+      movementId: m.id as string,
+      purchaseVersion: 2,
+      version: 1,
+      movementVersion: 1,
+      idempotencyKey: randomUUID() as string,
+      reason: "STATEMENT_CHECKED" as const,
+    };
+    return { e, form, v };
+  }
+  const approve = (body: object, token = owner) =>
+    post("payments/approve", body, token);
+  const summary11 = async (path: string) =>
+    (await get(path + "/financial-summary").expect(200)).body.data;
+  it("MP11 verifies RBAC, exact approvals, durable idempotency and cross-order reuse", async () => {
+    const { e, v, form } = await financial("finmanual");
+    await approve(v, operator).expect(403);
+    await post("payment-movements", form, operator).expect(403);
+    await get("payment-movements", auditor).expect(403);
+    await approve({ ...v, validated: true }).expect(400);
+    await approve({ ...v, version: 7 }).expect(409);
+    expect(
+      (await post("payment-movements", form).expect(200)).body.data.id,
+    ).toBe(v.movementId);
+    await post("payment-movements", { ...form, amount: "2.00" }).expect(409);
+    expect(
+      (
+        await post("payments/reconcile", {
+          ...v,
+          idempotencyKey: randomUUID(),
+        }).expect(200)
+      ).body.data.classification,
+    ).toBe("MATCHED");
+    const [a, b] = await Promise.all([
+      approve(v).expect(200),
+      approve(v).expect(200),
+    ]);
+    expect(a.body.data).toEqual(b.body.data);
+    expect(a.body.data.approvalId).toBeTruthy();
+    await approve({ ...v, reason: "PROVIDER_PORTAL_CHECKED" }).expect(409);
+    expect(
+      (await approve({ ...v, idempotencyKey: randomUUID() }).expect(200)).body
+        .data.classification,
+    ).toBe("DUPLICATE");
+    const other = await financial("finother");
+    expect(
+      (await approve({ ...other.v, movementId: v.movementId }).expect(200)).body
+        .data.classification,
+    ).toBe("DUPLICATE");
+    expect(await summary11(e.path)).toMatchObject({
+      confirmedPurchases: 1,
+      acceptedPayments: 1,
+      confirmedAmounts: { PEN: "20.50" },
+      assignedTickets: 2,
+    });
+    expect(
+      await store.rows(
+        "SELECT id FROM domain_events WHERE purchase_id=$1",
+        v.purchaseId,
+      ),
+    ).toHaveLength(1);
+    await expect(
+      financeDown({ context: store.db.getQueryInterface() }),
+    ).rejects.toThrow(/history/);
+    vi.restoreAllMocks();
+  }, 25000);
+  it("MP11 isolates feed policy, races both paths and registers exact LEGACY rights", async () => {
+    const { e, v } = await financial("finauto", { legacy: true, auto: true });
+    const feed = {
+      source: "TEST_FEED" as const,
+      authenticated: true,
+      enabled: true,
+    };
+    await expect(
+      decide(store, { ...feed, enabled: false }, randomUUID(), v),
+    ).rejects.toThrow();
+    await expect(
+      decide(store, { ...feed, authenticated: false }, randomUUID(), v),
+    ).rejects.toThrow();
+    const [automatic, manual] = await Promise.all([
+      decide(store, feed, randomUUID(), v),
+      approve({ ...v, idempotencyKey: randomUUID() }).expect(200),
+    ]);
+    expect(
+      [automatic, manual.body.data].filter((x) => x.approvalId),
+    ).toHaveLength(1);
+    expect(await summary11(e.path)).toMatchObject({
+      acceptedPayments: 1,
+      pendingLegacyRights: 1,
+      pendingLegacyUnits: 2,
+      assignedTickets: 0,
+    });
+    const second = await financial("finfeed", { auto: true });
+    expect(await decide(store, feed, randomUUID(), second.v)).toMatchObject({
+      classification: "MATCHED",
+    });
+    vi.restoreAllMocks();
+  }, 25000);
+  it("MP11 preserves mismatches, ambiguous references and review history", async () => {
+    const { v, form } = await financial("finwrong");
+    for (const [patch, reason] of [
+      [{ amount: "1.00" }, "AMOUNT_MISMATCH"],
+      [{ currency: "USD" }, "AMOUNT_MISMATCH"],
+      [{ destination: "OTHER" }, "DESTINATION_MISMATCH"],
+      [{}, "AMBIGUOUS"],
+    ] as const) {
+      const movementId = (
+        await post("payment-movements", {
+          ...form,
+          ...patch,
+          externalId: randomUUID(),
+        }).expect(200)
+      ).body.data.id;
+      const body = { ...v, movementId, idempotencyKey: randomUUID() };
+      expect((await approve(body).expect(200)).body.data.classification).toBe(
+        reason,
+      );
+      await approve(body).expect(200);
+    }
+    const items = (
+      await get("payment-cases?purchaseId=" + v.purchaseId).expect(200)
+    ).body.data.items;
+    expect(items).toHaveLength(4);
+    const path = "payment-cases/" + items[0].id + "/resolve";
+    await post(path, { version: 1, action: "CLAIM" }).expect(200);
+    await post(path, { version: 2, action: "ESCALATED_FOR_REFUND" }).expect(
+      200,
+    );
+    const shared = await financial("finshared", { shared: true });
+    await financial("finshareb", { shared: true });
+    expect((await approve(shared.v).expect(200)).body.data.classification).toBe(
+      "AMBIGUOUS",
+    );
+    vi.restoreAllMocks();
+  }, 25000);
+  it("MP11 rolls back ticket failure, protects closed review and rejects frozen or released purchases", async () => {
+    const { e, v } = await financial("finrollback");
+    await store.db.query(
+      "CREATE FUNCTION stop_ticket() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'simulated failure'; END $$",
+    );
+    await store.rows(
+      "CREATE TRIGGER stop_ticket BEFORE INSERT ON raffle_tickets FOR EACH ROW EXECUTE FUNCTION stop_ticket()",
+    );
+    try {
+      await approve(v).expect(500);
+    } finally {
+      await store.rows("DROP TRIGGER stop_ticket ON raffle_tickets");
+    }
+    expect(
+      (await get("payment-movements/" + v.movementId).expect(200)).body.data
+        .status,
+    ).toBe("UNMATCHED");
+    expect(await summary11(e.path)).toMatchObject({
+      acceptedPayments: 0,
+      assignedTickets: 0,
+      pendingPayments: 1,
+    });
+    expect(
+      await store.rows(
+        "SELECT id FROM domain_events WHERE purchase_id=$1",
+        v.purchaseId,
+      ),
+    ).toHaveLength(0);
+    time(closesAt);
+    await store.rows(
+      "UPDATE raffle_events SET state='SALES_CLOSED' WHERE id=$1 RETURNING id",
+      e.id,
+    );
+    expect((await approve(v).expect(200)).body.data.approvalId).toBeTruthy();
+    const frozen = await financial("finfrozen");
+    await store.rows(
+      "UPDATE raffle_events SET state='READY_TO_DRAW' WHERE id=$1 RETURNING id",
+      frozen.e.id,
+    );
+    expect((await approve(frozen.v).expect(200)).body.data.classification).toBe(
+      "LATE_PAYMENT",
+    );
+    const late = await financial("finlate");
+    await store.rows(
+      "UPDATE purchase_reservations SET released_at=now() WHERE purchase_id=$1 RETURNING id",
+      late.v.purchaseId,
+    );
+    await store.rows(
+      "UPDATE purchases SET status='EXPIRED' WHERE id=$1 RETURNING id",
+      late.v.purchaseId,
+    );
+    expect((await approve(late.v).expect(200)).body.data.classification).toBe(
+      "LATE_PAYMENT",
+    );
+    await late.e
+      .buy(await late.e.guest(), late.e.payload("full@example.test", 2))
+      .expect(201);
+    expect(
+      (
+        await approve({
+          ...late.v,
+          movementVersion: 2,
+          idempotencyKey: randomUUID(),
+        }).expect(200)
+      ).body.data.classification,
+    ).toBe("CAPACITY_CONFLICT");
+    expect(
+      compatible(
+        {
+          capacity: 10000,
+          ticketMode: "INCREMENTAL_POOL",
+          blockSize: 1,
+          refillThreshold: 0,
+        },
+        64,
+      ),
+    ).toBe(false);
+    expect(
+      compatible(
+        {
+          capacity: 10000,
+          ticketMode: "INCREMENTAL_POOL",
+          blockSize: 5001,
+          refillThreshold: 0,
+        },
+        2,
+      ),
+    ).toBe(false);
+    vi.restoreAllMocks();
+  }, 30000);
+  it("MP11 serializes two authorized reviewers with different keys", async () => {
+    const { v, e } = await financial("finrace");
+    await store.rows(
+      "INSERT INTO role_permissions VALUES('auditor','payment.approve') RETURNING role",
+    );
+    try {
+      const results = await Promise.all([
+        approve(v).expect(200),
+        approve({ ...v, idempotencyKey: randomUUID() }, auditor).expect(200),
+      ]);
+      expect(results.map((x) => x.body.data.classification).sort()).toEqual([
+        "DUPLICATE",
+        "MATCHED",
+      ]);
+      expect(await summary11(e.path)).toMatchObject({
+        acceptedPayments: 1,
+        assignedTickets: 2,
+      });
+    } finally {
+      await store.rows(
+        "DELETE FROM role_permissions WHERE role='auditor' AND permission='payment.approve' RETURNING role",
+      );
+      vi.restoreAllMocks();
+    }
+  }, 20000);
 });

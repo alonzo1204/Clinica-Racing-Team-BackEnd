@@ -19,3 +19,7 @@
 ## MP-10 · Motor de tickets
 
 Validar anchos y límites de bloque frente a capacidad real, conciliación LEGACY MP-11/13 y política de anulación. Sin aprobación de pagos, entrega MP-12, automatización MP-14 ni ganadores. Mantener bloqueos de lanzamiento previos.
+
+## MP-11 · Validación de pagos y conciliación
+
+Revisar las decisiones financieras y casos ambiguos antes de operar. No hay reembolso, OCR, PayCap, Telegram, correo ni SMS operativos. Sin trabajadores de entrega. La emisión comercial diferida aún exige conciliación y congelamiento MP-13. Revisar permisos y compatibilidad de eventos históricos.

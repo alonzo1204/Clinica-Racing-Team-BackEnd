@@ -1,3 +1,4 @@
+import { adminFinance } from "./finance/routes.js";
 import { adminTickets } from "./tickets/routes.js";
 import { adminPurchases } from "./purchases/admin.js";
 import { adminRaffles, publicRaffles } from "./raffles/routes.js";
@@ -195,6 +196,7 @@ export function businessRoutes(
         ),
       ),
   );
+  r.use(adminFinance(store, permit, label));
   r.use(adminTickets(store, permit, label));
   r.use(adminPurchases(store, media, permit, label));
   r.use(adminRaffles(store, permit, label));

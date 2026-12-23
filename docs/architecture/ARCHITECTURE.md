@@ -341,3 +341,11 @@ F08, F10 e INT13 usan Fisher-Yates disperso. En la posición i se elige con cryp
 TicketEngine.replenish(tx,eventId,trace) inicializa bajo bloqueo y repone si el saldo proyectado queda en el umbral absoluto o por debajo. Último bloque parcial. Se detiene en capacidad. Propuesta de límites por operación de 64 bloques, 5.000 por bloque o compra y 10.000 generados. Un exceso requiere revertir y revisar parámetros antes de reintentar. No hay cron.
 
 F09 crea un derecho por compra. En pruebas RECONCILING permite preparar un lote persistente de hasta 1.000 unidades de un derecho y ejecutarlo en otra transacción. El fallo conserva PENDING y el reintento utiliza el mismo UUID. COMPLETED no se reemite. Sin estado FAILED separado. La conciliación definitiva y el congelamiento requieren MP-11 y MP-13.
+
+## MP-11 · Validación de pagos y conciliación
+
+INT16, INT17 e INT19. Registrar el movimiento en una transacción independiente antes de conciliar. La decisión usa Store.atomic, revalida permisos y bloquea evento mediante lockOrder, compra, reserva, intento y movimiento. Bloqueos transaccionales ordenados por clave, checksum y referencia coordinan eventos distintos. La clave de decisión conserva huella de actor, acción y parámetros y la respuesta original. Cambiar parámetros exige otra clave. En conflicto de versión, releer las tres versiones. Ante fallo transitorio reintentar la misma operación.
+
+El servicio escribe aprobación y consumo, intento APPROVED, reserva comprometida, compra CONFIRMED y TicketEngine.register. El motor vuelve a comprobar los estados y emite F08 o registra el derecho F09. Auditoría y PURCHASE_CONFIRMED se confirman juntos. Un error revierte todo ese segmento. MP-12 debe deduplicar por confirmed:<UUID de compra> y reintentar entrega sin ejecutar la aprobación. El evento contiene UUID, compra, evento, modalidad, fecha y estado PENDING. LEGACY aún requiere emisión posterior.
+
+G13 y G16 quedan bloqueados comercialmente. MP-15 deberá autenticar el origen fuera de la transacción, autorizar fuente y política y conservar por separado el movimiento verificado. La vía automática actual exige TEST_FEED y PostgreSQL de prueba local. Ningún campo HTTP activa esa vía. No hay SDK, webhook ni llamadas externas.

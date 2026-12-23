@@ -103,3 +103,7 @@ MP-10 deberá preservar el bloqueo por evento y distinguir cupo comercial de num
 ## MP-10 · Motor de tickets
 
 V2.2, solicitud MP-10. F08/F09 e INT13 implementados internamente. F10 aplica al reparto automático. Validar ancho, límites operativos, tratamiento de devoluciones y condiciones finales de conciliación antes del lanzamiento. MP-12 conserva la entrega privada.
+
+## MP-11 · Validación de pagos y conciliación
+
+V2.2. INT16/17/19. Para pool incremental, con b tamaño de bloque, el peor caso desde vacío necesita ceil(min(capacidad, máximo+umbral+1)/b) bloques. Se exige máximo y bloque de hasta 5.000, hasta 64 bloques y 10.000 números con último bloque parcial. LEGACY mantiene segmentos de 1.000. Ante incompatibilidad se bloquean nuevas compras. Revisar configuración antes de vender, reducir la política si aún se permite o crear un evento compatible. Si hay historial, conservarlo y escalar para decisión comercial sin editar el evento publicado. Pendientes tolerancias horarias, referencias por entidad, separación de revisores, pagos tardíos, reembolsos, elegibilidad y proveedores.

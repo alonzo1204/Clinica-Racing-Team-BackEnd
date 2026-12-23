@@ -86,3 +86,13 @@ Se permite cancelar DRAFT, SCHEDULED, OPEN o PAUSED sin actividad comercial. En 
 ## MP-10 · Motor de tickets
 
 F07–F10, F17 e INT13. El modo y ticketWidth se congelan al publicar o salir de borrador. Ancho propuesto entre los dígitos de numberTo y 20, por defecto el mínimo. El código no autentica ni decide ganadores. Sin elección manual F19, duplicación, anulación ni reciclado. Capacidad restante descuenta reservas vigentes y compromisos. Materializados incluye disponibles y asignados. Emitidos coincide con asignados. Ninguna métrica representa ingresos.
+
+## MP-11 · Validación de pagos y conciliación
+
+G01, G03–G08, G17. El importe completo decimal y la moneda deben coincidir. El administrador verifica el extracto o portal financiero e indica identificadores externos de evidencia, nunca claves ni datos personales. Una imagen o un nombre no bastan. La referencia se compara en mayúsculas conservando puntuación, por canal y destino histórico recortado en mayúsculas. Se exige también el mismo método y el instante exacto declarado, desde aceptación hasta envío, anterior a expiración y cierre. Es una política conservadora pendiente de validación comercial.
+
+INT16. Identificador externo único dentro de fuente. Igual registro devuelve su UUID y diferencias generan conflicto. Consumo previo o checksum ya aprobado implica DUPLICATE. Otros movimientos de la misma referencia y destino o recibos repetidos y referencias activas en competencia producen AMBIGUOUS. Cambiar el archivo no prueba otro pago. No hay anulación, suma de abonos ni recuperación de reservas. Rechazo motivado y corrección conservan MP-09.
+
+INT19. Se abre un caso por movimiento aún sin compra. Los desajustes quedan por movimiento, compra, intento y motivo. Prioridad alta primero y luego antigüedad. Asumir la revisión con CLAIM y resolver como responsable. Escalar para devolución solo registra la derivación. La resolución no libera un pago ni emite tickets. Una reserva UNDER_REVIEW protegida admite revisión tras cerrar ventas, incluso en conciliación, si la operación fue oportuna. Desde READY_TO_DRAW se bloquea. Tardíos, liberaciones y falta de cupo conservan evidencia.
+
+El resumen separa importes aceptados por moneda de intentos pendientes. Los contadores globales incluyen movimientos aún sin compra. Los contadores del evento usan vínculos de casos y las ventas usan aprobaciones únicas.

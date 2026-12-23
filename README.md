@@ -180,3 +180,7 @@ En /api/v1/customer/purchases/{id}/attempts se envía la imagen original como cu
 ## MP-10 · Motor de tickets
 
 F08, F09 e INT13. Aplicar 202612230009-tickets antes de usar el backend actualizado. GET bajo /api/v1/admin/raffles/{id}/ para tickets, tickets/summary, ticket-blocks y ticket-batches con ticket.manage. Listas paginadas sin códigos visibles ni participantes. TicketEngine.replenish es interno y no se programa al arrancar. Sin ventas, entregas ni sorteos operativos.
+
+## MP-11 · Validación de pagos y conciliación
+
+Aplicar 202612230010-finance antes de usar el módulo. Las ocho operaciones de /api/v1/admin se documentan en OpenAPI. POST payment-movements registra una verificación humana con referencia a la fuente. GET payment-movements y payment-movements/{id} permiten localizarla. POST payments/reconcile clasifica y POST payments/approve toma la decisión. Solo approvalId no nulo confirma aprobación. GET payment-cases, POST payment-cases/{id}/resolve y GET raffles/{id}/financial-summary completan la revisión. Sin conexión bancaria ni envíos.

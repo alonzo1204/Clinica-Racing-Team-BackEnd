@@ -1,3 +1,3 @@
-# MP-10 · F07–F10, F17 e INT13
+# MP-11 · G01, G03–G08, G16, G17, F08 y F09
 
-202612230009-tickets añade seis tablas y ancho opcional. TicketEngine comparte validación transaccional y auditoría. INCREMENTAL_POOL repone y asigna. LEGACY registra derechos y permite ensayar segmentos recuperables solo en pruebas. Cuatro GET con ticket.manage. Sin dependencias ni cambios al frontend. Ver [arquitectura](../architecture/ARCHITECTURE.md).
+INT16 evita reutilización de movimientos. INT17 confirma en una transacción y deja un evento durable. INT19 conserva excepciones por prioridad. Cinco tablas, cuatro permisos y ocho operaciones administrativas. Sin cambios de frontend, dependencias ni migraciones publicadas. Ver [arquitectura](../architecture/ARCHITECTURE.md) y [reglas](../architecture/BUSINESS_RULES.md).

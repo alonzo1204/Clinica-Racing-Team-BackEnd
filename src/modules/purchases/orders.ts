@@ -1,3 +1,4 @@
+import { compatible } from "../tickets/limits.js";
 import { UniqueConstraintError } from "sequelize";
 import type { z } from "zod";
 import {
@@ -177,7 +178,7 @@ export async function buy(
       if (
         !e.eligible ||
         !policy ||
-        policy.maxUnits > e.capacity ||
+        !compatible(e, policy.maxUnits) ||
         v.termsId !== e.currentTermsId ||
         !(await enabled(tx, eventId, e.currency, true)).length
       )

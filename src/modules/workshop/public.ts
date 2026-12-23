@@ -1,3 +1,4 @@
+import { featured } from "../commerce/discovery.js";
 import type { Config } from "../../config/env.js";
 import type { Store } from "../identity/store.js";
 import { readPublic } from "../settings/settings.service.js";
@@ -126,6 +127,7 @@ export function home(store: Store, c: Config) {
     }
     return {
       settings,
+      featured: await featured(tx),
       banners: await items("banner", 8),
       services: await items("service", 6, "true"),
       gallery: await items("gallery", 6, "true"),

@@ -72,3 +72,11 @@ El bloqueo asesor transaccional 2026122304 es exclusivo para marcas, categorías
 motorcycle_models referencia brands. El bloqueo asesor 2026122304 de MP-05 serializa modelos y marcas. El editor compara rangos inclusivos y una clave normalizada. Un trigger bloquea archivado o clasificación incompatible de fabricantes referenciados. motorcycle_listings referencia un modelo y conserva model_version y specifications JSONB como copia inmutable. details agrupa datos comerciales validados. Precios NUMERIC(14,2) serializados como cadenas, tiempos timestamptz e índices de modelo, fecha y precio.
 
 motorcycle_images vincula por FK la unidad y media_assets. Los archivos permanecen protegidos tras archivar. media_references añade estas asociaciones sobre la vista previa renombrada. El rollback restaura la vista y retira los permisos incorporados solo sin modelos ni historial del módulo. La aplicación valida la ficha, la clasificación y los años dentro de la transacción. Evitar escrituras SQL directas.
+
+## MP-07 · Migración 202612230006-commerce
+
+promotions valida un único destino con cinco FK alternativas y una referencia opcional única a workshop_entries de tipo banner validada al escribir. Descuentos NUMERIC(14,2). search_synonyms admite un reemplazo publicado por término. featured_policies permite una sola política publicada. Estados, versiones y ventanas con timestamptz. El rollback se bloquea con datos o historial. No se alteran migraciones publicadas.
+
+INT24 agrega por día UTC, tipo, origen y FK en commercial_daily. commercial_dedup separa UUID y vencimiento de la interacción. commercial_quota acota admisiones diarias. La operación es atómica. INT08 almacena solo conteo, día, término permitido y última aparición en search_demand. Los índices GIN cubren títulos y resúmenes de ofertas, además de trigramas de título. El checksum indexado permite comparar imágenes públicas de producto sin procesarlas otra vez.
+
+La deduplicación lógica dura 24 horas. Los registros vencidos permanecen físicamente hasta una limpieza autorizada. Propuesta pendiente de aprobación para eliminar UUID vencidos, conservar cuotas 90 días y agregados 180 días. No se activa eliminación automática. Vigilar crecimiento antes de abrir tráfico público.

@@ -1,6 +1,6 @@
-# MP-06 · Validación local
+# MP-07 · Verificación local
 
-- PostgreSQL 18 aislado, datos sintéticos. Pasaron los cuatro grupos específicos de integración de motocicletas y la validación consolidada con 80 pruebas en 10 archivos.
-- Cobertura de roles, marcas, solapamientos, unidades nuevas y usadas, copia independiente, tipos, importes, visibilidad, filtros, WhatsApp, medios, versionado concurrente y rollback de auditoría.
-- Typecheck, lint, format:check y build correctos. Umzug aplicó cinco migraciones desde cero, revirtió la última en vacío y la reaplicó sobre MP-05 sin pendientes. Se verificó el bloqueo con datos existentes.
-- OpenAPI con 110 operaciones y referencias locales resueltas. Sin pruebas en desarrollo o producción. CI remota consultable en GitHub Actions.
+- PostgreSQL 18 aislado con datos sintéticos. Tras corregir el alias SQL de similitud pasaron los cinco grupos específicos. La ejecución consolidada pasó 85 pruebas en 11 archivos.
+- Se comprobaron identificadores y aproximaciones, duplicados, visibilidad, sinónimos, precios y desempates, banners, destacados, recomendaciones, eventos, privacidad, concurrencia, permisos y rollback de auditoría.
+- Typecheck, lint y build correctos. El chequeo de formato estándar detectó CRLF en cinco archivos intactos de MP-06. Sus contenidos de Git pasan Prettier. La comprobación local completa pasó con detección automática de fin de línea.
+- Umzug aplicó seis migraciones desde cero. Reversión y reaplicación de MP-07 correctas sin pendientes. Reversión con historial bloqueada. OpenAPI contiene 140 operaciones con referencias internas resueltas. Evidencia de CI en GitHub Actions.

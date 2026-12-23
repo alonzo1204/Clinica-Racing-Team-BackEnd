@@ -27,6 +27,9 @@ export const filters = z
         "product_identifier",
         "product_attribute",
         "product_compatibility",
+        "promotion",
+        "synonym",
+        "featured_policy",
         "motorcycle_model",
         "motorcycle_listing",
       ])
@@ -134,6 +137,31 @@ export type Trace =
   | { actor: string; requestId: string }
   | { process: "media.cleanup" | "media.integrity"; requestId: string };
 const catalogFields = {
+  promotion: [
+    "name",
+    "description",
+    "discountType",
+    "value",
+    "currency",
+    "startsAt",
+    "endsAt",
+    "priority",
+    "productId",
+    "motorcycleId",
+    "categoryId",
+    "productBrandId",
+    "motorcycleBrandId",
+    "bannerId",
+  ],
+  synonym: ["term", "replacement"],
+  featured_policy: [
+    "mode",
+    "manual",
+    "novelty",
+    "interest",
+    "promotion",
+    "limit",
+  ],
   motorcycle_model: [
     "brandId",
     "name",
@@ -222,6 +250,22 @@ function isCatalog(key: string): key is Catalog {
 }
 const catalogSnapshot = z
   .object({
+    discountType: z.enum(["PERCENTAGE", "FIXED_AMOUNT"]),
+    value: z.string().regex(/^\d+\.\d{2}$/),
+    startsAt: z.iso.datetime(),
+    endsAt: z.iso.datetime(),
+    priority: z.int(),
+    productId: z.uuid().nullable(),
+    motorcycleId: z.uuid().nullable(),
+    productBrandId: z.uuid().nullable(),
+    motorcycleBrandId: z.uuid().nullable(),
+    bannerId: z.uuid().nullable(),
+    mode: z.enum(["MANUAL", "AUTOMATIC", "HYBRID"]),
+    manual: z.int(),
+    interest: z.int(),
+    novelty: z.int(),
+    promotion: z.int(),
+    limit: z.int(),
     version: z.int(),
     count: z.int(),
     archivedAt: z.date().nullable(),
@@ -231,7 +275,7 @@ const catalogSnapshot = z
       .string()
       .regex(/^\d+\.\d{2}$/)
       .nullable(),
-    currency: z.string().length(3),
+    currency: z.string().length(3).nullable(),
     availability: z.enum(["AVAILABLE", "OUT_OF_STOCK", "SOLD", "UNAVAILABLE"]),
     modelId: z.uuid(),
     modelVersion: z.int(),
@@ -239,7 +283,7 @@ const catalogSnapshot = z
     condition: z.enum(["NEW", "USED"]),
     fitment: z.enum(["UNIVERSAL", "SPECIFIC", "UNSPECIFIED"]),
     brandId: z.uuid(),
-    categoryId: z.uuid(),
+    categoryId: z.uuid().nullable(),
     parentId: z.uuid().nullable(),
     logoId: z.uuid().nullable(),
     imageId: z.uuid().nullable(),

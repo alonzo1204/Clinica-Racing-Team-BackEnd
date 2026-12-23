@@ -1,3 +1,4 @@
+import { adminCommerce, publicCommerce } from "./commerce/routes.js";
 import { adminMotorcycles, publicMotorcycles } from "./motorcycles/routes.js";
 import { adminCatalog, publicCatalog } from "./catalog/routes.js";
 import { adminCMS, publicCMS } from "./workshop/routes.js";
@@ -56,6 +57,7 @@ export function publicRoutes(store: Store, media: MediaService, c: Config) {
       send(res, await media.content(id, variant, res.locals.requestId));
     },
   );
+  r.use(publicCommerce(store, label));
   r.use(publicMotorcycles(c, store, label));
   r.use(publicCatalog(c, store, label));
   r.use(publicCMS(c, store));
@@ -189,6 +191,7 @@ export function businessRoutes(
         ),
       ),
   );
+  r.use(adminCommerce(store, permit, label));
   r.use(adminMotorcycles(c, store, permit, label));
   r.use(adminCatalog(c, store, permit, label));
   r.use(adminCMS(c, store, permit));

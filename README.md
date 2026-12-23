@@ -152,3 +152,11 @@ GET `/api/v1/public/products` admite, por ejemplo, `?availability=OUT_OF_STOCK&f
 Aplicar la migración mediante `npm run db:migrate` en el entorno autorizado. Como owner, crear o elegir una marca MOTORCYCLE o BOTH en `/api/v1/admin/products/brands`. Registrar el modelo en `/api/v1/admin/motorcycles/models` y crear una unidad en `/api/v1/admin/motorcycles` con modelId. Enviar modelVersion para exigir la revisión vista. Usar slugs distintos cuando coincidan nombres. Cargar imágenes públicas de propósito motorcycle y asignar una primary antes de POST a `/{id}/publish`. Cada edición o comando requiere version. Las colecciones, details y specifications enviadas sustituyen el valor completo.
 
 Consultar `GET /api/v1/public/motorcycles?condition=USED&maxMileage=30000&sort=yearDesc`. Las opciones se sirven en /brands, /models y /segments bajo la misma ruta. Detalle por slug. El mensaje de WhatsApp incluye la ruta propuesta `/motocicletas/{slug}` si existe PUBLIC_SITE_ORIGIN. Ver [OpenAPI](openapi.json).
+
+## MP-07 · Búsqueda y comercio
+
+Aplicar las migraciones antes de arrancar el backend actualizado. Bajo /api/v1/public se incorporan GET search, search/suggestions, promotions, products/{slug}/related, motorcycles/{slug}/related y POST analytics/events. Probar `GET /api/v1/public/search?q=casco&pageSize=10`. Home añade featured. Los importes son cadenas decimales. price conserva el precio habitual y effectivePrice refleja el importe vigente.
+
+Bajo /api/v1/admin se administran promotions, search/synonyms y featured. Crear el borrador, editar con version, publicar mediante POST a /{id}/publish o retirar con /{id}/unpublish. DELETE archiva. POST products/duplicate-candidates solo devuelve advertencias. GET analytics y analytics/search-demand admiten days, page y pageSize. Consultar [OpenAPI](openapi.json).
+
+Los clientes deben generar un UUID v4 nuevo por interacción y reutilizarlo únicamente al reintentar ese evento. Enviar solo referencias de recursos y origen permitido. Las lecturas no generan vistas automáticamente. Las métricas incluyen tráfico potencialmente automatizado y no acreditan ventas.

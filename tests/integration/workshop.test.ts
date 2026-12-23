@@ -1,3 +1,6 @@
+import { up as productsUp } from "../../src/database/migrations/202612230004-product-catalog.js";
+import { up as motosUp } from "../../src/database/migrations/202612230005-motorcycles.js";
+import { up as commerceUp } from "../../src/database/migrations/202612230006-commerce.js";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -123,6 +126,9 @@ describe.skipIf(!existsSync(".env.test"))("MP04 workshop", () => {
     await up({ context });
     await down({ context });
     await up({ context });
+    await productsUp({ context });
+    await motosUp({ context });
+    await commerceUp({ context });
     root = await mkdtemp(join(tmpdir(), "crt-cms-"));
     disk = new LocalStorage(root, "test");
     bytes = await sharp({
@@ -353,6 +359,7 @@ describe.skipIf(!existsSync(".env.test"))("MP04 workshop", () => {
     const home = (await read("home").expect(200)).body.data;
     expect(Object.keys(home).sort()).toEqual([
       "banners",
+      "featured",
       "gallery",
       "sections",
       "services",

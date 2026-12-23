@@ -71,17 +71,18 @@ export async function publicReferences(
     ...limit,
   );
 }
-export type Row = Product &
+export type Row = {
+  effectivePrice: string | null;
+  saving: string;
+  promotion: unknown;
+} & Product &
   Metadata & {
     slug: string;
     status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
     brandName: string;
     categoryName: string;
   };
-const visible = `x.status='PUBLISHED' AND x.archived_at IS NULL AND x.publish_at<=now()
- AND (x.unpublish_at IS NULL OR now()<x.unpublish_at) AND b.archived_at IS NULL AND b.classification IN ('PRODUCT','BOTH')
- AND EXISTS(SELECT FROM visible_product_categories v WHERE v.id=x.category_id)
- AND EXISTS(SELECT FROM product_images i JOIN media_assets m ON i.media_id=m.id WHERE i.product_id=x.id AND i.slot='primary' AND m.visibility='public' AND m.status='available' AND m.purpose='product')`;
+
 const orderBy = {
   recent: "x.created_at DESC",
   name: "x.name ASC",
@@ -127,7 +128,7 @@ export async function products(
   const amount = q.minPrice || q.maxPrice || q.sort.startsWith("price");
   const rows = await store.rows<Row>(
     `SELECT ${common},x.name,x.slug,x.sku,x.brand_id AS "brandId",x.category_id AS "categoryId",b.name AS "brandName",c.name AS "categoryName",
- x.summary,x.description,x.price::text AS price,x.price_mode AS "priceMode",x.currency,x.availability,x.status,x.featured,x.seo,x.attributes,x.fitment,
+ x.summary,x.description,x.price::text AS price,${opts.admin ? "" : `x.effective_price::text AS "effectivePrice",x.saving::text AS saving,x.promotion,`}x.price_mode AS "priceMode",x.currency,x.availability,x.status,x.featured,x.seo,x.attributes,x.fitment,
  x.publish_at AS "publishAt",x.unpublish_at AS "unpublishAt",
  COALESCE((SELECT jsonb_agg(jsonb_build_object('mediaId',i.media_id,'slot',i.slot,'alt',i.alt) ORDER BY i.position)
  FROM product_images i JOIN media_assets m ON i.media_id=m.id WHERE i.product_id=x.id ${opts.admin ? "" : "AND m.visibility='public' AND m.status='available' AND m.purpose='product'"}),'[]') images,
@@ -135,16 +136,16 @@ export async function products(
  FROM product_identifiers j WHERE j.product_id=x.id),'[]') identifiers,
  COALESCE((SELECT jsonb_agg(jsonb_strip_nulls(jsonb_build_object('manufacturerId',f.manufacturer_id,'model',f.model,'generation',nullif(f.generation,''),'variant',nullif(f.variant,''),'yearFrom',f.year_from,'yearTo',f.year_to,'notes',f.notes${opts.admin ? "" : ",'manufacturerName',maker.name"})) ORDER BY maker.name,f.model,f.year_from,f.id)
  FROM product_compatibilities f JOIN brands maker ON maker.id=f.manufacturer_id WHERE f.product_id=x.id),'[]') compatibilities
- FROM products x JOIN brands b ON x.brand_id=b.id JOIN product_categories c ON x.category_id=c.id
- WHERE ${opts.admin ? "TRUE" : visible}
+ FROM ${opts.admin ? "products" : "priced_products"} x JOIN brands b ON x.brand_id=b.id JOIN product_categories c ON x.category_id=c.id
+ WHERE TRUE
  AND ($1::uuid IS NULL OR x.id=$1) AND ($2::text IS NULL OR x.slug=$2)
  AND ($3::uuid IS NULL OR x.brand_id=$3) AND ($4::uuid IS NULL OR x.category_id=$4)
  AND ($5::text IS NULL OR x.availability=$5) AND ($6::boolean IS NULL OR x.featured=$6)
- AND ($7::numeric IS NULL OR x.price>=$7) AND ($8::numeric IS NULL OR x.price<=$8)
+ AND ($7::numeric IS NULL OR ${opts.admin ? "x.price" : "x.effective_price"}>=$7) AND ($8::numeric IS NULL OR ${opts.admin ? "x.price" : "x.effective_price"}<=$8)
  AND ($9::text IS NULL OR x.currency=$9) AND ($10::text IS NULL OR x.status=$10)
  AND ($11::text IS NULL OR strpos(lower(concat_ws(' ',x.name,x.summary,x.description,x.sku,b.name,c.name)),lower($11))>0 OR EXISTS(SELECT FROM product_identifiers j WHERE j.product_id=x.id AND strpos(lower(j.code),lower($11))>0))
  AND ($12::jsonb IS NULL OR x.attributes @> $12)
- ORDER BY ${orderBy[q.sort]},x.id LIMIT $13 OFFSET $14 ${opts.lock ? "FOR UPDATE OF x" : ""}`,
+ ORDER BY ${opts.admin ? orderBy[q.sort] : orderBy[q.sort].replace(".price", ".effective_price")},x.id LIMIT $13 OFFSET $14 ${opts.lock ? "FOR UPDATE OF x" : ""}`,
     opts.id ?? null,
     opts.slug ?? null,
     q.brandId ?? null,
@@ -192,6 +193,9 @@ export async function publicProducts(
       description: r.description,
       priceMode: r.priceMode,
       price: r.price,
+      effectivePrice: r.effectivePrice,
+      saving: r.saving,
+      promotion: r.promotion,
       currency: r.currency,
       availability: r.availability,
       featured: r.featured,

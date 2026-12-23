@@ -19,12 +19,7 @@ export type Entry = {
   created_at: Date;
   updated_at: Date;
 };
-const visible = `e.status='PUBLISHED' AND e.archived_at IS NULL AND e.publish_at<=now()
- AND (e.unpublish_at IS NULL OR now()<e.unpublish_at)
- AND (e.kind='cms' OR EXISTS(
- SELECT FROM workshop_images r JOIN media_assets m ON m.id=r.media_id
- WHERE r.entry_id=e.id AND r.slot=CASE e.kind WHEN 'service' THEN 'primary' WHEN 'banner' THEN 'desktop' WHEN 'gallery' THEN 'cover' END
- AND m.status='available' AND m.visibility='public' AND m.purpose=e.kind))`;
+
 type Select = {
   admin?: boolean;
   id?: string;
@@ -41,7 +36,7 @@ export function find(store: Store, kind: Kind, q: Query, options: Select = {}) {
     `SELECT e.*,
  COALESCE((SELECT jsonb_agg(jsonb_strip_nulls(jsonb_build_object('slot',i.slot,'alt',i.alt,'stage',i.stage,'mediaId',i.media_id)) ORDER BY i.position)
  FROM workshop_images i JOIN media_assets m ON m.id=i.media_id WHERE i.entry_id=e.id AND (${available})), '[]'::jsonb) AS images
- FROM workshop_entries e WHERE e.kind=$1 AND (${admin ? "TRUE" : visible})
+ FROM ${admin ? "workshop_entries" : "visible_workshop"} e WHERE e.kind=$1
  AND ($2::uuid IS NULL OR e.id=$2) AND ($3::text IS NULL OR coalesce(e.slug,e.section_key)=$3)
  AND ($4::text IS NULL OR e.status=$4) AND ($5::boolean IS NULL OR e.featured=$5)
  AND ($6::text IS NULL OR e.placement=$6)

@@ -1,5 +1,5 @@
-# MP-06 · Catálogo de motocicletas
+# MP-07 · Búsqueda, promociones, destacados y analítica
 
-VERIFIED localmente en la rama mp-06/motorcycle-catalog sobre d5fdefa. Los resultados de CI y fusión se consultan en el PR de esta rama. Aplicar la migración antes de usar el módulo en un entorno autorizado. Sin carga comercial ni despliegue.
+VERIFIED localmente sobre ebefc07 en mp-07/search-promotions-analytics. Consultar el PR para verificar CI y fusión. Aplicar 202612230006-commerce antes de utilizar el backend actualizado. Sin despliegue ni inicio de MP-08.
 
-Consultar [implementación](LATEST_IMPLEMENTATION.md), [pruebas](TEST_RESULTS.md) y [pendientes](PENDING_REVIEW.md). MP-07 sin iniciar.
+[Implementación](LATEST_IMPLEMENTATION.md) · [Resultados](TEST_RESULTS.md) · [Pendientes](PENDING_REVIEW.md)

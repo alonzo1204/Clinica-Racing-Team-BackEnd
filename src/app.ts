@@ -51,6 +51,18 @@ export function createApp(
       },
     }),
   );
+  app.post(
+    c.API_PREFIX + "/public/analytics/events",
+    rateLimit({
+      windowMs: 60000,
+      limit: 60,
+      legacyHeaders: false,
+      handler: () => {
+        throw new TooManyRequestsError();
+      },
+    }),
+    express.json({ limit: 1024, inflate: false }),
+  );
   app.use(express.json({ limit: c.HTTP_BODY_LIMIT }));
   app.use(c.API_PREFIX, routes(probe));
   if (identity) {

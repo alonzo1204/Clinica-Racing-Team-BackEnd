@@ -23,7 +23,14 @@ const origin = z
       return false;
     }
   });
+const secret = z.string().regex(/^[a-f0-9]{64}$/);
 const schema = z.object({
+  JWT_SECRET: secret,
+  OTP_SECRET: secret,
+  SMS_DAILY_LIMIT: z
+    .string()
+    .regex(/^(0|[1-9]\d{0,5})$/)
+    .transform(Number),
   NODE_ENV: z.enum(["development", "test", "production"]),
   APP_NAME: nonempty,
   APP_VERSION: nonempty,
@@ -83,6 +90,12 @@ export function parseConfig(
         result.error.issues.map((i) => i.path.join(".")).join(", "),
     );
   const c = result.data;
+  if (c.JWT_SECRET === c.OTP_SECRET) throw Error("Separate secrets required");
+  if (
+    c.NODE_ENV === "production" &&
+    c.CORS_ORIGINS.some((s) => !s.startsWith("https://"))
+  )
+    throw Error("HTTPS required");
   if (c.NODE_ENV === "test") assertTestTarget(c);
   else if (
     c.DB_NAME.endsWith("_test") ||

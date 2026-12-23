@@ -9,7 +9,7 @@ async function start() {
   const log = createLogger(config);
   const db = connect(config);
   const probe = () => db.authenticate();
-  const server = createServer(createApp(config, probe, log));
+  const server = createServer(createApp(config, probe, log, { db }));
   let stopping = false;
   async function stop() {
     if (stopping) return;

@@ -1,3 +1,7 @@
+import {
+  adminRoutes,
+  type IdentityOptions,
+} from "./modules/identity/admin.routes.js";
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
@@ -12,7 +16,12 @@ import {
 import { observe, handleError } from "./shared/middleware/http.js";
 import type { Probe } from "./modules/health/health.service.js";
 import { routes } from "./routes/index.js";
-export function createApp(c: Config, probe: Probe, log = createLogger(c)) {
+export function createApp(
+  c: Config,
+  probe: Probe,
+  log = createLogger(c),
+  identity?: IdentityOptions,
+) {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", false);
@@ -30,6 +39,7 @@ export function createApp(c: Config, probe: Probe, log = createLogger(c)) {
   );
   app.use(
     cors({
+      credentials: true,
       exposedHeaders: ["X-Request-ID"],
       origin(origin, cb) {
         if (!origin || c.CORS_ORIGINS.includes(origin)) cb(null, true);
@@ -39,6 +49,7 @@ export function createApp(c: Config, probe: Probe, log = createLogger(c)) {
   );
   app.use(express.json({ limit: c.HTTP_BODY_LIMIT }));
   app.use(c.API_PREFIX, routes(probe));
+  if (identity) app.use(c.API_PREFIX + "/admin", adminRoutes(c, identity));
   app.use(() => {
     throw new NotFoundError();
   });

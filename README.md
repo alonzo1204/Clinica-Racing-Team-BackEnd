@@ -1,6 +1,6 @@
 # Clínica Racing Team · Backend
 
-MP-01 entrega infraestructura y health checks. [Alcance V2.2](docs/planning/PROJECT_SCOPE.md) · [Estado](docs/handoff/CURRENT_STATUS.md) · [Arquitectura](docs/architecture/ARCHITECTURE.md).
+MP-02 incorpora identidad administrativa y verificación. [Alcance V2.2](docs/planning/PROJECT_SCOPE.md) · [Estado](docs/handoff/CURRENT_STATUS.md) · [Arquitectura](docs/architecture/ARCHITECTURE.md).
 
 ## Inicio local en Windows
 
@@ -11,13 +11,15 @@ npm ci
 Copy-Item .env.example .env
 ```
 
-Completar DB_USER y DB_PASSWORD en el archivo privado antes del arranque. No publicar .env ni utilizar credenciales productivas. El entorno del proceso prevalece sobre el archivo. No se necesitan secretos de autenticación, mensajería ni pagos. Los campos de base vacíos en las plantillas son deliberados.
+Completar DB_USER y DB_PASSWORD en el archivo privado antes del arranque. No publicar .env ni utilizar credenciales productivas. El entorno del proceso prevalece sobre el archivo. Definir JWT_SECRET y OTP_SECRET distintos, ambos de 32 bytes aleatorios en hexadecimal minúsculo. Generar dos veces con `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` en terminal privada sin grabación. Guardar únicamente en almacenamiento seguro. SMS_DAILY_LIMIT=0 mantiene cuota cerrada. No hay proveedores externos conectados. Los campos de base vacíos en las plantillas son deliberados.
 
 - **PostgreSQL instalado.** Usar una base de desarrollo autorizada y un rol dedicado. Ajustar host, puerto y nombre en .env. Solicitar aprovisionamiento si no existe. El servidor no crea la base ni migra al iniciar.
 - **Compose opcional.** Elegir un puerto libre en .env, por ejemplo DB_PORT=5433 si 5432 ya está ocupado. Usar DB_HOST=127.0.0.1. Ejecutar `docker compose up -d postgres` y comprobar `docker compose ps`. Volumen persistente crt_pg. Las variables de inicialización se aplican al volumen nuevo. No borrar volúmenes para solucionar credenciales.
 - **Imagen de aplicación opcional.** `docker build -t crt-backend .` produce una imagen de ejecución sin CLI de desarrollo. Inyectar entorno en tiempo de ejecución. Dentro del contenedor usar HOST=0.0.0.0 y DB_HOST accesible desde su red, puerto interno de PostgreSQL 5432 si comparten red. No incluir archivos de secretos en el build.
 
 ```powershell
+npm run db:migrate:status
+npm run db:migrate
 npm run dev
 # Alternativa compilada tras detener el proceso de desarrollo
 npm run build
@@ -75,7 +77,7 @@ npm run test:integration
 npm test
 ```
 
-`npm run format` reescribe fuentes y configuración. Vitest y Supertest no necesitan un servidor ya abierto. Sin .env.test se omite la prueba de integración real. Para habilitarla copiar .env.test.example a .env.test y configurar una clave sintética de un clúster aislado autorizado. Vitest usa NODE_ENV=test. Único destino admitido 127.0.0.1, puerto 55432, base clinica_racing_team_test, rol crt_test. No reutilizar la instancia de desarrollo. La prueba consulta identidad de base y rol y verifica readiness sin escritura. Si el archivo existe y el destino falla, la prueba falla explícitamente. CI utiliza un servicio PostgreSQL efímero.
+`npm run format` reescribe fuentes y configuración. Vitest y Supertest no necesitan un servidor ya abierto. Sin .env.test se omiten los casos PostgreSQL. Usar secretos JWT y OTP sintéticos independientes también para pruebas. Para habilitarla copiar .env.test.example a .env.test y configurar una clave sintética de un clúster aislado autorizado. Vitest usa NODE_ENV=test. Único destino admitido 127.0.0.1, puerto 55432, base clinica_racing_team_test, rol crt_test. No reutilizar la instancia de desarrollo. La suite comprueba destino y rol, requiere CREATE SCHEMA y usa un esquema aleatorio nuevo por ejecución de identidad. Usar clúster efímero. Se prueban migraciones y escrituras sintéticas dentro de ese esquema. Si el archivo existe y el destino falla, la prueba falla explícitamente. CI utiliza un servicio PostgreSQL efímero.
 
 ## Diagnóstico
 
@@ -84,4 +86,22 @@ npm test
 - 413 o 429. Revisar tamaño del JSON o esperar el fin de la ventana de cuota.
 - 503. Revisar latencia y pool de PostgreSQL. Liveness no acredita disponibilidad de datos.
 - Base de pruebas rechazada. Revisar variables heredadas de la terminal y usar solo el destino aislado. No relajar la protección.
-- CLI sin pendientes. Es el resultado esperado en MP-01. La primera migración real llegará con un módulo aprobado.
+- CLI sin pendientes. Comprobar la versión aplicada mediante db:migrate:status antes del primer arranque.
+
+## Bootstrap e identidad administrativa
+
+Después de migrar, un operador autorizado con acceso local y permisos de base puede ejecutar una sola vez `npm run admin:bootstrap`. Recibe por stdin redirigido un objeto JSON UTF-8 con email, password de 12 a 128 caracteres y phone internacional opcional. No admite credenciales por argumento ni consola directa. Usar un gestor de secretos que entregue el JSON por tubería o, en PowerShell, entrada oculta para la contraseña en terminal privada.
+
+```powershell
+$credential = Get-Credential -Message 'Correo y clave nueva del propietario'
+try {
+  @{email=$credential.UserName; password=$credential.GetNetworkCredential().Password} |
+    ConvertTo-Json -Compress | npm.cmd run admin:bootstrap
+} finally { Remove-Variable credential }
+```
+
+La clave solo viaja por la tubería en memoria. No redirigir a archivo ni registrar stdin. En Windows PowerShell asegurar codificación UTF-8 para caracteres no ASCII. Se rechaza una segunda inicialización. No hay seed ni cuenta predeterminada.
+
+Usar HTTPS, un frontend del mismo sitio y origen incluido en CORS_ORIGINS. Angular mantiene accessToken solo en memoria. En cada escritura enviar Origin del navegador y X-CRT-CSRF con valor 1, y usar withCredentials en login, renovación y cierre. En rutas privadas añadir Authorization Bearer. Sincronizar renovaciones entre pestañas. Ver [contrato](openapi.json) y [políticas](docs/architecture/BUSINESS_RULES.md).
+
+No hay proveedor operativo. El envío solicitado no implica entrega. No existe recuperación pública efectiva hasta disponer de correo verificado y proveedor real. Si se pierde el acceso, suspender operaciones sensibles, verificar al responsable por canal independiente con doble aprobación y registrar incidencia. Un operador autorizado puede bloquear la cuenta afectada y revocar sesiones mediante el procedimiento administrativo disponible. Si se pierde el propietario, escalar al custodio de infraestructura, preservar evidencia, restaurar desde copia autorizada en entorno controlado o aprobar un procedimiento excepcional revisado para rotar credenciales, invalidar desafíos y sesiones y auditar el cambio. Nunca vaciar tablas, repetir bootstrap ni marcar canales como verificados manualmente.

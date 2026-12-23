@@ -1,6 +1,6 @@
 # Modelo relacional preliminar
 
-Diseño conceptual para PostgreSQL, sin tablas ni migraciones de dominio. Los nombres orientan responsabilidades. No crear todos los modelos en MP-01.
+Diseño conceptual para PostgreSQL, con migración administrativa desde MP-02. Los nombres orientan responsabilidades. No crear todos los modelos en MP-01.
 
 | Grupo | Entidades y relaciones candidatas |
 |---|---|
@@ -37,4 +37,10 @@ MP-01 implementa conexión y comandos con Sequelize y Umzug. Solo los comandos e
 
 Propuesta de bigint interno por índices y uniones compactos, serializado sin pérdida como cadena si excede la precisión de JS. UUID público aleatorio para evitar exponer secuencias, con autorización en cada acceso. Valorar una única PK UUID si simplifica integraciones a cambio de índices más grandes. Importes pendientes de decisión entre unidades mínimas enteras con escala por moneda y numeric exacto con política de redondeo explícita. No usar float.
 
-Nombres conceptuales adicionales. CustomerAccount y AuthSession separados de Admin y Participant. VerificationChallenge tiene VerificationAttempt y SecurityEvent según el [diseño de identidad](ARCHITECTURE.md). MediaAsset concreta Media. ProductCompatibility relaciona repuesto y versión de moto, MotorcycleSpecification agrupa especificaciones. Job procesa trabajo durable, OutboxMessage representa salida comprometida, Notification registra entregas, IntegrationEvent deduplica entradas y ReconciliationRecord vincula evidencia con decisión de pago. Sin migraciones de estas entidades.
+Nombres conceptuales adicionales. CustomerAccount y AuthSession separados de Admin y Participant. VerificationChallenge tiene VerificationAttempt y SecurityEvent según el [diseño de identidad](ARCHITECTURE.md). MediaAsset concreta Media. ProductCompatibility relaciona repuesto y versión de moto, MotorcycleSpecification agrupa especificaciones. Job procesa trabajo durable, OutboxMessage representa salida comprometida, Notification registra entregas, IntegrationEvent deduplica entradas y ReconciliationRecord vincula evidencia con decisión de pago. MP-02 implementa solo las entidades administrativas descritas abajo.
+
+## Migración 202612230001-admin-identity
+
+admins usa UUID, correo normalizado único, teléfono único y fechas de verificación independientes. roles y permissions se unen mediante role_permissions y admin_roles con PK compuestas y FK. auth_sessions guarda generaciones con digest único e índice parcial de una generación actual por familia. Bloquear primero administrador y luego sesión al renovar. Un replay se registra y confirma antes del rechazo.
+
+verification_challenges asocia sujeto lógico con espacio de nombres, propósito, canal, huellas HMAC de destino e IP, entrega y vencimiento. Índice único parcial de pendiente por sujeto y propósito e índices temporales por sujeto, destino, fuente y canal. Bloqueos transaccionales consultivos ordenados para cuotas y FOR UPDATE para consumo. security_events guarda referencias, actor opcional y metadatos mínimos. Índices por actor, tiempo e IP seudonimizada. Restringir borrado al nivel de permisos operativos. Down solo para esquema recién inicializado, se detiene ante cuentas, eventos o desafíos. Sin borrado automático de evidencias.

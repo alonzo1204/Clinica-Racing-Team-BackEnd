@@ -1,5 +1,5 @@
-# MP-01 · Estado actual
+# MP-02 · Identidad administrativa
 
-IMPLEMENTED y verificado localmente para la base, HTTP, TypeScript y conexión PostgreSQL. V2.2 APPROVED en [alcance](../planning/PROJECT_SCOPE.md). Monolito modular, Express 5, Sequelize, CLI de migraciones, validación, seguridad inicial, logging y health checks. Sin módulos comerciales, identidad ni envíos. SMS_OTP obligatorio antes de V1 junto con EMAIL_LINK y EMAIL_OTP.
+VERIFIED localmente para el alcance MP-02 sobre fc148db. JWT, familias de sesión, RBAC, CLI de inicialización, eventos de seguridad, verificación y recuperación con pruebas aisladas. Los proveedores reales de EMAIL_LINK, EMAIL_OTP y SMS_OTP están deshabilitados. SMS_OTP sigue siendo obligatorio para V1. No se han creado administradores en desarrollo ni producción.
 
-BLOCKED localmente Docker por falta de ejecutable. CI configurada sin ejecución remota. Reversión sin migración real para comprobar. Ver [resultados](TEST_RESULTS.md) y [pendientes](PENDING_REVIEW.md). Siguiente fase MP-02 solo tras revisión y autorización del propietario.
+Revisar [resultados](TEST_RESULTS.md), [pendientes](PENDING_REVIEW.md) y [roadmap](../planning/ROADMAP.md). Detenido hasta aprobación. MP-03 no iniciado.

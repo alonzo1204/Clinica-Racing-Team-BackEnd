@@ -26,6 +26,9 @@ jobs:
       - run: npm run format:check
       - run: npm run test:unit
       - run: cp .env.test.example .env.test
+      - run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "OTP_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - run: npm run test:integration
         env:
           DB_PASSWORD: ephemeral-ci-only

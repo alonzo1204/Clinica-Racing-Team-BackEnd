@@ -20,3 +20,7 @@ Conservar identificadores funcionales. Registrar cambios de alcance con fecha, f
 ## Continuidad desde MP-01
 
 Priorizar el alcance V2.2 de docs/planning sobre las propuestas históricas. Mantener el monolito modular, reutilizar la lógica existente y evitar duplicación. No usar secretos reales en desarrollo asistido. No crear migraciones destructivas sin autorización. No introducir dependencias innecesarias. Actualizar siempre CURRENT_STATUS, LATEST_IMPLEMENTATION, TEST_RESULTS y PENDING_REVIEW al cerrar la etapa.
+
+## Identidad desde MP-02
+
+No admitir adaptadores simulados fuera de pruebas. No incluir secretos de sesión ni pruebas de verificación en logs, auditoría o parámetros de URL. Mantener verificación de origen y protección CSRF al añadir escrituras. Validar cambios de identidad contra un clúster aislado con soporte de concurrencia.

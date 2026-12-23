@@ -1,6 +1,6 @@
 # Arquitectura V2.2
 
-MP-01 implementa HTTP y conectividad. El resto describe el destino de diseño. Se aprueba un monolito modular con un despliegue inicial sencillo, una base relacional y un ejecutor de tareas del mismo proyecto. Evita coordinación distribuida en pagos y emisión. Concentrar todo en una base exige acotar consultas, trabajos y conexiones.
+MP-01 implementa HTTP y conectividad. MP-02 añade identidad administrativa y contratos de verificación. Se aprueba un monolito modular con un despliegue inicial sencillo, una base relacional y un ejecutor de tareas del mismo proyecto. Evita coordinación distribuida en pagos y emisión. Concentrar todo en una base exige acotar consultas, trabajos y conexiones.
 
 ## Límites
 
@@ -32,7 +32,7 @@ Errores homogéneos con code, message, requestId y detalles de campo seguros. Di
 ### Operación y seguridad
 
 - Validar entorno al arrancar, sin secretos de respaldo. Separar pruebas, desarrollo y producción. Verificar conexión y compatibilidad de esquema antes de aceptar tráfico. Migrar explícitamente. Cierre ordenado de HTTP y trabajos.
-- Elegir cookies de sesión con defensa CSRF o tokens con expiración y revocación según topología. Orígenes permitidos explícitos, límites por operación, protección de recuperación y permisos mínimos. El cliente Angular no decide permisos.
+- JWT de acceso y cookie de renovación con defensa CSRF según MP-02. Orígenes permitidos explícitos, límites por operación, protección de recuperación y permisos mínimos. El cliente Angular no decide permisos.
 - Verificar tamaño, tipo real y autorización de archivos. Identificadores opacos, almacenamiento separado, derivados públicos para catálogo y comprobantes privados sin URL pública permanente. Autorizar cada lectura privada y definir borrado y retención.
 - PostgreSQL para trabajos iniciales. Reclamación corta con bloqueo de filas, vencimiento, versión del intento y reintentos limitados. Separar ejecutor de HTTP lógicamente. Monitorizar retraso, errores y bloqueos. Sin microservicios, Redis ni IA. PayCap y Telegram aprobados para fases posteriores.
 - Angular Standalone es la elección del repositorio hermano. Validar contrato, accesibilidad móvil y SEO antes de elegir renderizado estático, servidor o cliente. No se cambia el frontend en MP-00.
@@ -43,11 +43,11 @@ src/server.ts valida entorno, verifica PostgreSQL y abre HTTP. src/app.ts constr
 
 El contrato estático [OpenAPI](../../openapi.json) cubre los tres GET. Propuesta de listados con page y pageSize acotados, sort por campos permitidos, filtros tipados por módulo y desempate por ID. Logger técnico por plantilla de ruta, nunca URL cruda. La auditoría de negocio llegará en MP-03. El limitador en memoria es por proceso. Antes de usar cookies de autenticación implementar defensa CSRF. El timeout de readiness es 2,5 s y el de apagado 10 s.
 
-## 6. ARQUITECTURA FUTURA DE IDENTIDAD Y OTP
+## 6. ARQUITECTURA DE IDENTIDAD Y OTP
 
 Documentar esta arquitectura durante MP-01.
 
-Su implementación comenzará en MP-02.
+MP-02 implementa el núcleo administrativo. Clientes y participantes permanecen fuera de esta fase.
 
 ### 6.1. Separación de identidades
 
@@ -79,7 +79,7 @@ verification/
   WhatsAppVerificationProvider
 ```
 
-No crear estos archivos todavía.
+Representación conceptual. El código reside en src/modules/identity y src/modules/verification.
 
 El motor deberá ser reutilizable y desacoplado de los proveedores externos.
 
@@ -207,7 +207,7 @@ EMAIL_ACTIVATION_EXPIRATION_SECONDS=86400
 PASSWORD_RESET_EXPIRATION_SECONDS=900
 ```
 
-Estos valores serán evaluados e implementados en MP-02.
+Propuesta histórica. En MP-02 también el enlace de recuperación dura cinco minutos. Las variables de esta lista no se leen en ejecución.
 
 Los límites deberán aplicarse también de manera acumulada entre reenvíos para evitar reiniciar indefinidamente los intentos.
 
@@ -255,7 +255,7 @@ SMS_OTP deberá estar disponible antes del lanzamiento de V1.
 
 No implementar verificaciones ficticias ni mecanismos de bypass.
 
-### Criterios de aceptación futuros de MP-02
+### Criterios de aceptación de MP-02
 
 - Expiración de OTP.
 - Consumo único.
@@ -269,3 +269,11 @@ No implementar verificaciones ficticias ni mecanismos de bypass.
 - Protección contra SMS pumping.
 - Límites acumulados.
 - Protección de datos sensibles.
+
+### Implementación administrativa MP-02
+
+JWT HS256 con issuer crt-identity, audiencia crt-admin, tipo at+jwt, duración 5 minutos y versión de sesión sid comprobada en base. JWT_SECRET y OTP_SECRET distintos de 256 bits. Argon2id con 64 MiB, tres pasadas y paralelismo 1. Token de renovación aleatorio de 32 bytes en cookie __Host-crt-refresh con Path=/, Secure, HttpOnly y SameSite=Strict. En base solo SHA-256. Cada rotación invalida también el JWT de la generación previa. Reutilización revoca toda la familia. Duración absoluta de siete días e inactividad de doce horas desde la última renovación.
+
+La cookie se envía automáticamente. Cada escritura exige Origin exacto y X-CRT-CSRF=1, encabezado no simple que obliga a preflight entre orígenes. La política requiere frontend y API del mismo sitio. Mantener lista de orígenes confiables mínima. No protege de XSS en un origen permitido. No almacenar tokens en localStorage. El límite HTTP por IP es local al proceso y presupone proxy no confiable.
+
+Verification admite modo local y gestionado con referencia de proveedor y señal de cancelación. EMAIL_LINK requiere modo local. El adaptador futuro formará la URL desde origen configurado de confianza, nunca Host de la solicitud. Entregar secreto al cliente mediante fragmento, eliminarlo de la navegación y enviarlo por POST. Ningún proveedor se instancia en el arranque real. Pruebas inyectan adaptadores test en memoria. SMS_OTP obligatorio para V1, todavía no operativo. Antes de habilitarlo aprobar países, coste, cuota y callbacks autenticados. Interfaz peruana futura con +51 y números E.164.

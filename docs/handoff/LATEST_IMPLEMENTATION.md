@@ -1,7 +1,6 @@
-# MP-01 · Última implementación
+# Entrega MP-02
 
-- package.json y lockfile fijan dependencias reproducibles. Node 24 ESM y TypeScript NodeNext strict. tsconfig.build.json deja pruebas fuera de dist.
-- src/config y src/database centralizan entorno, conexiones y CLI. Umzug y tsx permiten migraciones TS explícitas fuera de npm start. Sin sincronización de dominio.
-- src/app.ts separado de server.ts permite probar HTTP sin abrir un servidor persistente. Observación segura, Helmet, cors, límites por IP, Zod, errores normalizados y sonda inyectable en modules/health.
-- openapi.json, README.md, Dockerfile, compose.yaml, workflow CI y tests. Docker opcional. PostgreSQL aislado para integración.
-- AGENTS y docs actualizados según MP-01 V2.2. Maestro histórico conservado. SMS_OTP obligatorio y arquitectura de identidad documentada, sin código OTP. Sin frontend ni cambios en JL System. Sin commit o push.
+- src/database/migrations/202612230001-admin-identity.ts incorpora ocho tablas y matriz RBAC inicial. Migración explícita, rollback protegido y primer propietario mediante npm run admin:bootstrap con stdin.
+- src/modules/identity centraliza permisos, sesiones, credenciales, recuperación y rutas. src/modules/verification separa desafío y transporte. Store usa consultas parametrizadas con la conexión Sequelize y transacciones existentes.
+- Express, entorno, redacción, plantillas, lockfile, contrato OpenAPI y CI adaptados. Nuevas dependencias jose 6.3.1, argon2 0.44.0, cookie 1.1.1 y libphonenumber-js 1.13.19.
+- README y docs describen operación y límites. Sin integración comercial, frontend, proveedores, commit ni push.

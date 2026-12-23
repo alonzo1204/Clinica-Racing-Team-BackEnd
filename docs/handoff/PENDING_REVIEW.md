@@ -1,6 +1,7 @@
-# Revisión tras MP-01
+# Pendientes tras MP-02
 
-- Validar Dockerfile y Compose en equipo con Docker, y workflow en GitHub cuando se autorice publicar. Probar up/down con la primera migración real en entorno aislado. Revisar dependencias transitivas obsoletas antes de liberar.
-- Revisar límite por proceso, proxies de confianza, certificados y presupuesto de conexiones antes de escalar. No configurar proxy abierto. El contrato OpenAPI estático debe mantenerse junto al código.
-- MP-02 requiere autorización y delimitación de sesiones, credenciales, permisos, recuperación, canales y políticas de consumo. Ver [arquitectura de verificación](../architecture/ARCHITECTURE.md) y [decisiones](../planning/DECISIONS.md). Selección de proveedores, presupuesto y credenciales de prueba antes de integrar envíos. Sin proveedor operativo, canal deshabilitado. SMS real obligatorio antes de V1.
-- Pendientes posteriores de negocio en DECISIONS. No implementar fases comerciales como parte de identidad.
+- BLOQUEADO POR PROVEEDOR para entrega real, verificación y recuperación pública efectiva. Elegir correo y SMS, aprobar credenciales externas, origen de enlaces, callback autenticado, presupuesto y regiones. Verificar SMS en Perú antes del lanzamiento. Sin bypass operativo. Procedimiento de contingencia en README.
+- Un operador autorizado debe configurar JWT_SECRET y OTP_SECRET independientes, aplicar migración e inicializar propietario para cada instalación nueva. Restringir acceso al rol de base y a la CLI.
+- Validar topología HTTPS same-site, CORS, CSRF y renovación de una sola petición a la vez en Angular. Limitador HTTP por proceso. Revisar proxy, límites distribuidos y retención de eventos antes del despliegue.
+- La solicitud pública de recuperación despacha en proceso tras responder. Puede perderse ante reinicios. Evaluar outbox durable antes de habilitar proveedor real. Evaluar latencia del verificador gestionado bajo bloqueo, política de recuperación del propietario y privilegios iniciales.
+- Docker y CI aún sin evidencia de ejecución. Requiere revisión del propietario antes de MP-03.

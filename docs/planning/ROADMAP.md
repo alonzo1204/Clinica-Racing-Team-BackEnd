@@ -1,6 +1,6 @@
 # Roadmap oficial V2.2
 
-Las dependencias son técnicas. No implican autorización de inicio. Los números de fase se expresan sin prefijo en la columna de dependencias. Los códigos T y D remiten a [DECISIONS](DECISIONS.md). Cada fase requiere alcance aceptado y evidencia de los criterios aplicables. Omitir opciones descartadas y documentar su impacto. MP-09 es el último alcance autorizado. Identidad probada localmente. Proveedores pendientes.
+Las dependencias son técnicas. No implican autorización de inicio. Los números de fase se expresan sin prefijo en la columna de dependencias. Los códigos T y D remiten a [DECISIONS](DECISIONS.md). Cada fase requiere alcance aceptado y evidencia de los criterios aplicables. Omitir opciones descartadas y documentar su impacto. MP-10 es el último alcance autorizado. Identidad probada localmente. Proveedores pendientes.
 
 | MP | Fase | Depende de | Criterio de aceptación futuro o documental | Decisión bloqueante |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@ Las dependencias son técnicas. No implican autorización de inicio. Los número
 | MP-07 | Search, Promotions, Featured & Analytics | 05,06 y 04 si usa banners | Opciones autorizadas filtran ocultos, respetan vigencias y separan clics de ventas. | Implementado INT03, INT04, INT06, INT07, INT08, INT10, INT11 e INT24. Revisar D17, condiciones y retención. |
 | MP-08 | Raffle Events, Prizes & Lifecycle | 03 | Evento con bases y premios, fechas y cupos validados en servidor, cierre impide nuevas compras. | Base implementada con INT12. D14, cupos reales, numeración y adjudicación pendientes. |
 | MP-09 | Customers, Participants, Purchases & Payment Methods | 08,02,03 | Total recalculado, intentos completos y compra idempotente, sin abonos. | Implementado localmente. D14–D17 y proveedores pendientes de lanzamiento. |
-| MP-10 | Ticket Generation Engine | 08,09 | Último cupo y solicitudes simultáneas probados en PostgreSQL real aislado sin duplicar ni exceder límites. | D14, numeración, bloques y LEGACY. |
+| MP-10 | Ticket Generation Engine | 08,09 | Último cupo y solicitudes simultáneas probados en PostgreSQL real aislado sin duplicar ni exceder límites. | Motor probado localmente. LEGACY comercial pendiente de MP-11/13. |
 | MP-11 | Payment Validation & Reconciliation | 09,10 | Aprobación atómica, movimiento irrepetible, rechazo trazable y salida durable sin envío dentro de la transacción. | Reglas de confirmación y pagos tardíos. |
 | MP-12 | Private Ticket Access & Notifications | 11 | Aislamiento de compradores, acceso temporal o autenticado y reenvío sin nueva emisión. | D15, acceso de invitados y canal operativo. |
 | MP-13 | Event Closing, Winners & Reports | 08,10,11 | Cierre reproducible, elegibles congelados, ganador asociado al evento e informe sin doble contabilización. | D14, reglas de adjudicación y publicación. |

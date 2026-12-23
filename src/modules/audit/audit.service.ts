@@ -37,6 +37,11 @@ export const filters = z
         "payment_attempt",
         "raffle_prize",
         "raffle_terms_version",
+        "ticket_pool",
+        "ticket_block",
+        "ticket_assignment",
+        "ticket_entitlement",
+        "ticket_batch",
         "raffle_lifecycle",
         "synonym",
         "featured_policy",
@@ -149,6 +154,7 @@ export type Trace =
   | { actor: string; requestId: string }
   | {
       process:
+        | "ticket.engine"
         | "checkout.customer"
         | "checkout.guest"
         | "checkout.expiry"
@@ -158,6 +164,11 @@ export type Trace =
       requestId: string;
     };
 const catalogFields = {
+  ticket_pool: [],
+  ticket_block: [],
+  ticket_assignment: [],
+  ticket_entitlement: [],
+  ticket_batch: [],
   customer: [],
   participant: [],
   purchase: [],

@@ -92,6 +92,7 @@ function config(e: EventData) {
     ticket_mode: e.ticketMode,
     number_from: e.numberFrom,
     number_to: e.numberTo,
+    ticket_width: e.ticketWidth ?? null,
     block_size: e.blockSize,
     refill_threshold: e.refillThreshold,
     winner_mode: e.winnerMode,

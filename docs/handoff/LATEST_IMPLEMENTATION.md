@@ -1,7 +1,5 @@
-# MP-05 · Implementación
+# MP-06 · Implementación
 
-El módulo src/modules/catalog incorpora 22 operaciones administrativas y 4 públicas bajo products. Incluye filtros paginados, precio exacto, disponibilidad separada de publicación, compatibilidades declaradas y contacto desde BusinessSettings. PUBLIC_SITE_ORIGIN es opcional.
+Se incorporan 12 operaciones administrativas y 5 públicas bajo motorcycles, detalladas en OpenAPI. La migración 202612230005-motorcycles agrega modelos, anuncios, imágenes, vista de visibilidad, protección de fabricantes y extensión de referencias multimedia.
 
-La migración 202612230004-product-catalog crea siete tablas, una vista de categorías visibles y amplía media_references. Se reutilizan permisos de gestión, se incorpora lectura para auditor y owner y se amplía la auditoría transaccional. Sin cambios a migraciones publicadas ni dependencias nuevas.
-
-Consultar OpenAPI, README y [decisiones](../planning/DECISIONS.md). Sin cambios al frontend, pedidos, inventario, promociones ni analítica. Publicado en main como b8d3d63. El cierre automático de macroprompts queda documentado en AGENTS.md.
+Las unidades copian la ficha y su versión. Pueden publicarse vendidas sin WhatsApp. El contacto comercial comparte la lógica de productos. Se mantiene la separación de permisos y se auditan cambios por versión. Revisar [propuestas](../planning/DECISIONS.md). Sin dependencias nuevas, cambios al frontend, vínculos automáticos a repuestos ni operaciones de venta.

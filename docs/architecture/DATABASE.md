@@ -47,8 +47,16 @@ verification_challenges asocia sujeto lógico con espacio de nombres, propósito
 
 ## Migración 202612230002-business-media
 
-business_settings tiene UUID y fila única con versión para control optimista, columnas tipadas de negocio, horarios, ubicación, redes, teléfonos y SEO JSONB validados con Zod. logo_id y favicon_id referencian media_assets. PATCH bloquea la fila y verifica versión y recursos de branding en orden determinista. Archivo y limpieza bloquean cada activo y comprueban referencias vigentes. Extender esta comprobación al añadir entidades propietarias.
+business_settings tiene UUID y fila única con versión para control optimista, columnas tipadas de negocio, horarios, ubicación, redes, teléfonos y SEO JSONB validados con Zod. logo_id y favicon_id referencian media_assets. PATCH bloquea la fila y verifica versión y recursos de branding en orden determinista. Archivo y limpieza bloquean cada activo y comprueban referencias vigentes. MP-04 centraliza las comprobaciones de propietarios en media_references.
 
 media_assets utiliza UUID externo y clave física UUID distinta y única. Clasificación y propósito vinculados por restricciones. Derivados en variants JSONB con dimensiones, bytes y checksum. Fechas UTC de creación, disponibilidad, edición, archivo y limpieza. Índices por orden de publicación, autor y limpieza pendiente. La baja lógica es archived.
 
 audit_logs tiene FK de administrador o proceso excluyentes, correlación UUID, estados filtrados, motivo codificado e índices por fecha, actor, recurso y acción. No hay retención automática. La reversión explícita retira únicamente permisos de MP-03 y se bloquea con medios, auditoría o configuración modificada. La migración de MP-02 permanece intacta.
+
+## Migración 202612230003-workshop-cms
+
+workshop_entries reúne el ciclo editorial común en una tabla con discriminador restringido service, banner, gallery o cms. Cada tipo exige un contrato JSONB de contenido distinto en Zod. UUID, creador y editor con FK a admins, estado y archivado coherentes, orden, prioridad, destacado, fechas timestamptz y versión positiva. Slug único por tipo incluso después de archivar. Clave institucional única entre filas no archivadas. Índices de orden y publicación. No se crean tablas de motos, marcas, productos ni operaciones del taller.
+
+workshop_images enlaza mediante FK real cada entrada con media_assets. Posición por entrada, texto alternativo, slot y etapa opcional del proyecto. Restricción de slots únicos salvo additional. La vista media_references reúne logo, favicon y todos los enlaces de workshop_images. Para el próximo propietario añadir su FK, índice y rama UNION ALL en una nueva migración y reutilizar el bloqueo de medios. No usar IDs polimórficos sin FK.
+
+La escritura bloquea actor y entrada, contrasta versión y valida los medios por UUID en orden estable. El reemplazo de enlaces, la entrada y AuditLog se confirman juntos. Los enlaces archivados siguen protegidos. La reversión se niega si existen entradas o auditorías de estos tipos y elimina solo las asignaciones incorporadas por MP-04.

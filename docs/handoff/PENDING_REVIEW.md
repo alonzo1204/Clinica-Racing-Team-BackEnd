@@ -1,7 +1,7 @@
-# Revisión tras MP-03
+# Revisión tras MP-04
 
-- Aprobar proveedor de objetos persistente, política de retención y respaldo, controles de acceso y evaluación de antimalware. El proveedor local queda deshabilitado en producción. No existe purga de auditoría o archivados.
-- Revisar límites de carga y memoria bajo tráfico concurrente. Los fallos físicos externos se detectan al leer. No existe reconciliación periódica. El comando manual solo actúa sobre claves registradas elegibles.
-- Ampliar el control de referencias antes de añadir propietarios de archivos. No abrir cargas públicas de comprobantes ni acceso general a privados.
-- Pendientes MP-02. Proveedores reales de correo y SMS, origen de enlaces, presupuesto, áreas permitidas, callbacks, recuperación operativa y prueba en Perú. SMS_OTP obligatorio antes de V1. Verificar topología HTTPS, CSRF y cuotas por proceso.
-- CI remota y Docker siguen sin verificación local. Revisión y aprobación del propietario antes de MP-04.
+- Aprobar contenido real, permisos de imagen, destinos HTTPS y cualquier ampliación de permisos del operador. Revisar que el texto libre y fotos no identifiquen clientes ni vehículos de terceros. La visibilidad del medio público es independiente de la entrada.
+- Mantener media_references y el bloqueo de recursos al incorporar futuros propietarios. Las asociaciones de contenido archivado siguen protegidas. Retención y eventual eliminación pendientes.
+- MP-03 mantiene almacenamiento local solo para desarrollo y pruebas. Producción sin proveedor de objetos aprobado. Pendientes respaldo, retención de auditoría, evaluación antimalware y revisión de capacidad.
+- MP-02 mantiene proveedores reales de correo y SMS deshabilitados. Definir proveedores, presupuesto, orígenes, regiones y entrega efectiva antes de V1, con SMS_OTP obligatorio.
+- Docker y CI remota del nuevo cambio no ejecutados. Esperar aprobación del propietario antes de otra fase.

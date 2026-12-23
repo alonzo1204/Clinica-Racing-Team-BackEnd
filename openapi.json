@@ -1308,7 +1308,17 @@
           {
             "in": "query",
             "name": "resource",
-            "schema": { "type": "string", "enum": ["settings", "media"] },
+            "schema": {
+              "type": "string",
+              "enum": [
+                "settings",
+                "media",
+                "service",
+                "banner",
+                "gallery",
+                "cms"
+              ]
+            },
             "required": false
           },
           {
@@ -1673,6 +1683,1917 @@
           "415": { "$ref": "#/components/responses/Business415" },
           "429": { "$ref": "#/components/responses/Business429" },
           "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/admin/services": {
+      "get": {
+        "summary": "service.read",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100000 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          {
+            "name": "featured",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["true", "false"] }
+          },
+          {
+            "name": "placement",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "HOME_HERO",
+                "HOME_SECONDARY",
+                "SERVICES",
+                "PRODUCTS",
+                "MOTORCYCLES",
+                "RAFFLES"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ServiceAdmin"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "post": {
+        "summary": "service.manage ? draft",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/ServiceAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ServiceCreate" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/services/{id}": {
+      "get": {
+        "summary": "service.read",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/ServiceAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "patch": {
+        "summary": "service.manage ? edit and reorder",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/ServiceAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ServicePatch" }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "service.manage ? archive",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/ServiceAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/services/{id}/publish": {
+      "post": {
+        "summary": "service.manage ? publish",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/ServiceAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/services/{id}/unpublish": {
+      "post": {
+        "summary": "service.manage ? unpublish",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/ServiceAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/public/services": {
+      "get": {
+        "summary": "Published services",
+        "security": [],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100000 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          {
+            "name": "featured",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["true", "false"] }
+          },
+          {
+            "name": "placement",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "HOME_HERO",
+                "HOME_SECONDARY",
+                "SERVICES",
+                "PRODUCTS",
+                "MOTORCYCLES",
+                "RAFFLES"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ServicePublic"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
+    },
+    "/public/services/{slug}": {
+      "get": {
+        "summary": "Published service",
+        "security": [],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/ServicePublic" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
+    },
+    "/admin/banners": {
+      "get": {
+        "summary": "banner.read",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100000 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          {
+            "name": "featured",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["true", "false"] }
+          },
+          {
+            "name": "placement",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "HOME_HERO",
+                "HOME_SECONDARY",
+                "SERVICES",
+                "PRODUCTS",
+                "MOTORCYCLES",
+                "RAFFLES"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/BannerAdmin"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "post": {
+        "summary": "banner.manage ? draft",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/BannerAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BannerCreate" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/banners/{id}": {
+      "get": {
+        "summary": "banner.read",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/BannerAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "patch": {
+        "summary": "banner.manage ? edit and reorder",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/BannerAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/BannerPatch" }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "banner.manage ? archive",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/BannerAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/banners/{id}/publish": {
+      "post": {
+        "summary": "banner.manage ? publish",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/BannerAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/banners/{id}/unpublish": {
+      "post": {
+        "summary": "banner.manage ? unpublish",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/BannerAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/public/banners": {
+      "get": {
+        "summary": "Published banners",
+        "security": [],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100000 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          {
+            "name": "featured",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["true", "false"] }
+          },
+          {
+            "name": "placement",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "HOME_HERO",
+                "HOME_SECONDARY",
+                "SERVICES",
+                "PRODUCTS",
+                "MOTORCYCLES",
+                "RAFFLES"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/BannerPublic"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
+    },
+    "/admin/gallery": {
+      "get": {
+        "summary": "gallery.read",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100000 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          {
+            "name": "featured",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["true", "false"] }
+          },
+          {
+            "name": "placement",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "HOME_HERO",
+                "HOME_SECONDARY",
+                "SERVICES",
+                "PRODUCTS",
+                "MOTORCYCLES",
+                "RAFFLES"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/GalleryAdmin"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "post": {
+        "summary": "gallery.manage ? draft",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/GalleryAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/GalleryCreate" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/gallery/{id}": {
+      "get": {
+        "summary": "gallery.read",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/GalleryAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "patch": {
+        "summary": "gallery.manage ? edit and reorder",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/GalleryAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/GalleryPatch" }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "gallery.manage ? archive",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/GalleryAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/gallery/{id}/publish": {
+      "post": {
+        "summary": "gallery.manage ? publish",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/GalleryAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/gallery/{id}/unpublish": {
+      "post": {
+        "summary": "gallery.manage ? unpublish",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/GalleryAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/public/gallery": {
+      "get": {
+        "summary": "Published gallery",
+        "security": [],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100000 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          {
+            "name": "featured",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["true", "false"] }
+          },
+          {
+            "name": "placement",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "HOME_HERO",
+                "HOME_SECONDARY",
+                "SERVICES",
+                "PRODUCTS",
+                "MOTORCYCLES",
+                "RAFFLES"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/GalleryPublic"
+                          },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
+    },
+    "/public/gallery/{slug}": {
+      "get": {
+        "summary": "Published gallery",
+        "security": [],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/GalleryPublic" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
+    },
+    "/admin/cms": {
+      "get": {
+        "summary": "cms.read",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100000 }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100 }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          {
+            "name": "featured",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["true", "false"] }
+          },
+          {
+            "name": "placement",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "HOME_HERO",
+                "HOME_SECONDARY",
+                "SERVICES",
+                "PRODUCTS",
+                "MOTORCYCLES",
+                "RAFFLES"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": { "type": "integer" },
+                        "pageSize": { "type": "integer" },
+                        "items": {
+                          "type": "array",
+                          "items": { "$ref": "#/components/schemas/CmsAdmin" },
+                          "maxItems": 100
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "post": {
+        "summary": "cms.manage ? draft",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/CmsAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CmsCreate" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/cms/{id}": {
+      "get": {
+        "summary": "cms.read",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/CmsAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      },
+      "patch": {
+        "summary": "cms.manage ? edit and reorder",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/CmsAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CmsPatch" }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "cms.manage ? archive",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/CmsAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/cms/{id}/publish": {
+      "post": {
+        "summary": "cms.manage ? publish",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/CmsAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/admin/cms/{id}/unpublish": {
+      "post": {
+        "summary": "cms.manage ? unpublish",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/CmsAdmin" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/WorkshopRevision" }
+            }
+          }
+        }
+      }
+    },
+    "/public/cms/{key}": {
+      "get": {
+        "summary": "Published cms",
+        "security": [],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "HOME_INTRO",
+                "ABOUT_US",
+                "WHY_CHOOSE_US",
+                "WORKSHOP_INTRO",
+                "CONTACT_INTRO",
+                "FAQ"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/CmsPublic" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
+    },
+    "/public/home": {
+      "get": {
+        "summary": "Published home snapshot",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": { "$ref": "#/components/schemas/WorkshopHome" }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
         }
       }
     }
@@ -2258,7 +4179,10 @@
           },
           "process": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
           "action": { "type": "string" },
-          "resource_type": { "type": "string", "enum": ["media", "settings"] },
+          "resource_type": {
+            "type": "string",
+            "enum": ["media", "settings", "service", "banner", "gallery", "cms"]
+          },
           "resource_id": { "type": "string", "format": "uuid" },
           "before_state": {
             "anyOf": [{ "type": "object" }, { "type": "null" }]
@@ -2292,6 +4216,1273 @@
           "created_at",
           "metadata"
         ],
+        "additionalProperties": false
+      },
+      "WorkshopRevision": {
+        "type": "object",
+        "properties": { "version": { "type": "integer", "minimum": 1 } },
+        "required": ["version"],
+        "additionalProperties": false
+      },
+      "WorkshopSEO": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320,
+            "pattern": "^[^<>]*$"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "WorkshopCTA": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": { "const": "INTERNAL" },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[^<>]*$"
+              },
+              "target": {
+                "type": "string",
+                "pattern": "^/(?!/)[a-zA-Z0-9/_-]*(?:#[a-zA-Z0-9_-]+)?$",
+                "maxLength": 512
+              }
+            },
+            "required": ["type", "label", "target"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": { "const": "HTTPS" },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[^<>]*$"
+              },
+              "target": {
+                "type": "string",
+                "format": "uri",
+                "pattern": "^https://",
+                "maxLength": 512,
+                "description": "Origin must be in CMS_HTTPS_ORIGINS"
+              }
+            },
+            "required": ["type", "label", "target"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": { "const": "WHATSAPP" },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[^<>]*$"
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": "^[^<>]*$"
+              }
+            },
+            "required": ["type", "label"],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "ServiceContent": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "^[^<>]*$"
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^<>]*$"
+          },
+          "benefits": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240,
+              "pattern": "^[^<>]*$"
+            },
+            "maxItems": 20
+          },
+          "priceMode": {
+            "type": "string",
+            "enum": ["FIXED", "FROM", "CONSULT"]
+          },
+          "price": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,9})[.][0-9]{2}$"
+          },
+          "whatsappMessage": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "^[^<>]*$"
+          },
+          "seo": { "$ref": "#/components/schemas/WorkshopSEO" }
+        },
+        "required": ["name", "summary", "description", "priceMode"],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": { "properties": { "priceMode": { "const": "CONSULT" } } },
+            "then": { "not": { "required": ["price"] } },
+            "else": { "required": ["price"] }
+          }
+        ]
+      },
+      "ServiceImage": {
+        "type": "object",
+        "properties": {
+          "mediaId": { "type": "string", "format": "uuid" },
+          "alt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "^[^<>]*$"
+          },
+          "slot": { "type": "string", "enum": ["primary", "additional", "og"] }
+        },
+        "required": ["mediaId", "alt", "slot"],
+        "additionalProperties": false
+      },
+      "ServiceCreate": {
+        "type": "object",
+        "properties": {
+          "content": { "$ref": "#/components/schemas/ServiceContent" },
+          "images": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ServiceImage" },
+            "maxItems": 24
+          },
+          "order": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "publishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "unpublishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "featured": { "type": "boolean" },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "^[^<>]*$"
+          }
+        },
+        "required": ["content"],
+        "additionalProperties": false
+      },
+      "ServicePatch": {
+        "type": "object",
+        "properties": {
+          "content": { "$ref": "#/components/schemas/ServiceContent" },
+          "images": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ServiceImage" },
+            "maxItems": 24
+          },
+          "order": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "publishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "unpublishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "featured": { "type": "boolean" },
+          "version": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["version"],
+        "additionalProperties": false,
+        "minProperties": 2,
+        "description": "Only include changed fields. Replace complete content or images when supplied."
+      },
+      "ServiceAdmin": {
+        "type": "object",
+        "properties": {
+          "content": { "$ref": "#/components/schemas/ServiceContent" },
+          "images": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ServiceImage" },
+            "maxItems": 24
+          },
+          "order": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "publishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "unpublishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "featured": { "type": "boolean" },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "^[^<>]*$"
+          },
+          "priority": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "id": { "type": "string", "format": "uuid" },
+          "status": {
+            "type": "string",
+            "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+          },
+          "version": { "type": "integer", "minimum": 1 },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "archivedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": [
+          "content",
+          "images",
+          "order",
+          "publishAt",
+          "unpublishAt",
+          "featured",
+          "slug",
+          "priority",
+          "id",
+          "status",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "archivedAt"
+        ],
+        "additionalProperties": false
+      },
+      "ServicePublic": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "^[^<>]*$"
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^<>]*$"
+          },
+          "benefits": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240,
+              "pattern": "^[^<>]*$"
+            },
+            "maxItems": 20
+          },
+          "priceMode": {
+            "type": "string",
+            "enum": ["FIXED", "FROM", "CONSULT"]
+          },
+          "price": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,9})[.][0-9]{2}$"
+          },
+          "seo": { "$ref": "#/components/schemas/WorkshopSEO" },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "^[^<>]*$"
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaId": { "type": "string", "format": "uuid" },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                },
+                "url": { "type": "string" },
+                "slot": {
+                  "type": "string",
+                  "enum": ["primary", "additional", "og"]
+                }
+              },
+              "required": ["mediaId", "alt", "url", "slot"],
+              "additionalProperties": false
+            },
+            "maxItems": 24
+          },
+          "featured": { "type": "boolean" },
+          "currency": { "type": "string" },
+          "whatsappUrl": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+        },
+        "required": [
+          "id",
+          "images",
+          "name",
+          "summary",
+          "description",
+          "priceMode",
+          "slug"
+        ],
+        "additionalProperties": false
+      },
+      "BannerContent": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "subtitle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "^[^<>]*$"
+          },
+          "cta": { "$ref": "#/components/schemas/WorkshopCTA" },
+          "seo": { "$ref": "#/components/schemas/WorkshopSEO" }
+        },
+        "required": ["title"],
+        "additionalProperties": false
+      },
+      "BannerImage": {
+        "type": "object",
+        "properties": {
+          "mediaId": { "type": "string", "format": "uuid" },
+          "alt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "^[^<>]*$"
+          },
+          "slot": { "type": "string", "enum": ["desktop", "mobile", "og"] }
+        },
+        "required": ["mediaId", "alt", "slot"],
+        "additionalProperties": false
+      },
+      "BannerCreate": {
+        "type": "object",
+        "properties": {
+          "content": { "$ref": "#/components/schemas/BannerContent" },
+          "images": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BannerImage" },
+            "maxItems": 24
+          },
+          "order": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "publishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "unpublishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "priority": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "placement": {
+            "type": "string",
+            "enum": [
+              "HOME_HERO",
+              "HOME_SECONDARY",
+              "SERVICES",
+              "PRODUCTS",
+              "MOTORCYCLES",
+              "RAFFLES"
+            ]
+          }
+        },
+        "required": ["content", "placement"],
+        "additionalProperties": false
+      },
+      "BannerPatch": {
+        "type": "object",
+        "properties": {
+          "content": { "$ref": "#/components/schemas/BannerContent" },
+          "images": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BannerImage" },
+            "maxItems": 24
+          },
+          "order": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "publishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "unpublishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "priority": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "placement": {
+            "type": "string",
+            "enum": [
+              "HOME_HERO",
+              "HOME_SECONDARY",
+              "SERVICES",
+              "PRODUCTS",
+              "MOTORCYCLES",
+              "RAFFLES"
+            ]
+          },
+          "version": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["version"],
+        "additionalProperties": false,
+        "minProperties": 2,
+        "description": "Only include changed fields. Replace complete content or images when supplied."
+      },
+      "BannerAdmin": {
+        "type": "object",
+        "properties": {
+          "content": { "$ref": "#/components/schemas/BannerContent" },
+          "images": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BannerImage" },
+            "maxItems": 24
+          },
+          "order": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "publishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "unpublishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "priority": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "placement": {
+            "type": "string",
+            "enum": [
+              "HOME_HERO",
+              "HOME_SECONDARY",
+              "SERVICES",
+              "PRODUCTS",
+              "MOTORCYCLES",
+              "RAFFLES"
+            ]
+          },
+          "featured": { "type": "boolean" },
+          "id": { "type": "string", "format": "uuid" },
+          "status": {
+            "type": "string",
+            "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+          },
+          "version": { "type": "integer", "minimum": 1 },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "archivedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": [
+          "content",
+          "images",
+          "order",
+          "publishAt",
+          "unpublishAt",
+          "priority",
+          "placement",
+          "featured",
+          "id",
+          "status",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "archivedAt"
+        ],
+        "additionalProperties": false
+      },
+      "BannerPublic": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "subtitle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "^[^<>]*$"
+          },
+          "cta": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "label": { "type": "string" },
+                  "url": { "type": "string" }
+                },
+                "required": ["label", "url"],
+                "additionalProperties": false
+              },
+              { "type": "null" }
+            ]
+          },
+          "seo": { "$ref": "#/components/schemas/WorkshopSEO" },
+          "placement": {
+            "type": "string",
+            "enum": [
+              "HOME_HERO",
+              "HOME_SECONDARY",
+              "SERVICES",
+              "PRODUCTS",
+              "MOTORCYCLES",
+              "RAFFLES"
+            ]
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaId": { "type": "string", "format": "uuid" },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                },
+                "url": { "type": "string" },
+                "slot": {
+                  "type": "string",
+                  "enum": ["desktop", "mobile", "og"]
+                }
+              },
+              "required": ["mediaId", "alt", "url", "slot"],
+              "additionalProperties": false
+            },
+            "maxItems": 24
+          }
+        },
+        "required": ["id", "images", "title", "placement"],
+        "additionalProperties": false
+      },
+      "GalleryContent": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "^[^<>]*$"
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^<>]*$"
+          },
+          "brand": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[^<>]*$"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^<>]*$"
+          },
+          "projectDate": { "type": "string", "format": "date" },
+          "seo": { "$ref": "#/components/schemas/WorkshopSEO" }
+        },
+        "required": ["title", "description"],
+        "additionalProperties": false
+      },
+      "GalleryImage": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "mediaId": { "type": "string", "format": "uuid" },
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240,
+                "pattern": "^[^<>]*$"
+              },
+              "slot": { "type": "string", "enum": ["cover", "additional"] },
+              "stage": {
+                "type": "string",
+                "enum": ["BEFORE", "AFTER", "PROCESS", "RESULT"]
+              }
+            },
+            "required": ["mediaId", "alt", "slot", "stage"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "mediaId": { "type": "string", "format": "uuid" },
+              "alt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240,
+                "pattern": "^[^<>]*$"
+              },
+              "slot": { "type": "string", "enum": ["og"] }
+            },
+            "required": ["mediaId", "alt", "slot"],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "GalleryCreate": {
+        "type": "object",
+        "properties": {
+          "content": { "$ref": "#/components/schemas/GalleryContent" },
+          "images": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GalleryImage" },
+            "maxItems": 24
+          },
+          "order": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "publishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "unpublishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "featured": { "type": "boolean" },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "^[^<>]*$"
+          }
+        },
+        "required": ["content"],
+        "additionalProperties": false
+      },
+      "GalleryPatch": {
+        "type": "object",
+        "properties": {
+          "content": { "$ref": "#/components/schemas/GalleryContent" },
+          "images": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GalleryImage" },
+            "maxItems": 24
+          },
+          "order": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "publishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "unpublishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "featured": { "type": "boolean" },
+          "version": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["version"],
+        "additionalProperties": false,
+        "minProperties": 2,
+        "description": "Only include changed fields. Replace complete content or images when supplied."
+      },
+      "GalleryAdmin": {
+        "type": "object",
+        "properties": {
+          "content": { "$ref": "#/components/schemas/GalleryContent" },
+          "images": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GalleryImage" },
+            "maxItems": 24
+          },
+          "order": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "publishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "unpublishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "featured": { "type": "boolean" },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "^[^<>]*$"
+          },
+          "priority": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "id": { "type": "string", "format": "uuid" },
+          "status": {
+            "type": "string",
+            "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+          },
+          "version": { "type": "integer", "minimum": 1 },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "archivedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": [
+          "content",
+          "images",
+          "order",
+          "publishAt",
+          "unpublishAt",
+          "featured",
+          "slug",
+          "priority",
+          "id",
+          "status",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "archivedAt"
+        ],
+        "additionalProperties": false
+      },
+      "GalleryPublic": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "^[^<>]*$"
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^<>]*$"
+          },
+          "brand": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[^<>]*$"
+          },
+          "model": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "pattern": "^[^<>]*$"
+          },
+          "projectDate": { "type": "string", "format": "date" },
+          "seo": { "$ref": "#/components/schemas/WorkshopSEO" },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "^[^<>]*$"
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "images": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "mediaId": { "type": "string", "format": "uuid" },
+                    "alt": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 240,
+                      "pattern": "^[^<>]*$"
+                    },
+                    "url": { "type": "string" },
+                    "slot": {
+                      "type": "string",
+                      "enum": ["cover", "additional"]
+                    },
+                    "stage": {
+                      "type": "string",
+                      "enum": ["BEFORE", "AFTER", "PROCESS", "RESULT"]
+                    }
+                  },
+                  "required": ["mediaId", "alt", "url", "slot", "stage"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "mediaId": { "type": "string", "format": "uuid" },
+                    "alt": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 240,
+                      "pattern": "^[^<>]*$"
+                    },
+                    "url": { "type": "string" },
+                    "slot": { "type": "string", "enum": ["og"] }
+                  },
+                  "required": ["mediaId", "alt", "url", "slot"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "maxItems": 24
+          },
+          "featured": { "type": "boolean" }
+        },
+        "required": ["id", "images", "title", "description", "slug"],
+        "additionalProperties": false
+      },
+      "CmsContent": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "subtitle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "^[^<>]*$"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 150,
+                  "pattern": "^[^<>]*$"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1200,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["title", "text"],
+              "additionalProperties": false
+            },
+            "maxItems": 30
+          },
+          "cta": { "$ref": "#/components/schemas/WorkshopCTA" },
+          "seo": { "$ref": "#/components/schemas/WorkshopSEO" }
+        },
+        "required": ["title", "description"],
+        "additionalProperties": false
+      },
+      "CmsImage": {
+        "type": "object",
+        "properties": {
+          "mediaId": { "type": "string", "format": "uuid" },
+          "alt": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "^[^<>]*$"
+          },
+          "slot": { "type": "string", "enum": ["section", "og"] }
+        },
+        "required": ["mediaId", "alt", "slot"],
+        "additionalProperties": false
+      },
+      "CmsCreate": {
+        "type": "object",
+        "properties": {
+          "content": { "$ref": "#/components/schemas/CmsContent" },
+          "images": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CmsImage" },
+            "maxItems": 24
+          },
+          "order": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "publishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "unpublishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "key": {
+            "type": "string",
+            "enum": [
+              "HOME_INTRO",
+              "ABOUT_US",
+              "WHY_CHOOSE_US",
+              "WORKSHOP_INTRO",
+              "CONTACT_INTRO",
+              "FAQ"
+            ]
+          }
+        },
+        "required": ["content", "key"],
+        "additionalProperties": false
+      },
+      "CmsPatch": {
+        "type": "object",
+        "properties": {
+          "content": { "$ref": "#/components/schemas/CmsContent" },
+          "images": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CmsImage" },
+            "maxItems": 24
+          },
+          "order": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "publishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "unpublishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "version": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["version"],
+        "additionalProperties": false,
+        "minProperties": 2,
+        "description": "Only include changed fields. Replace complete content or images when supplied."
+      },
+      "CmsAdmin": {
+        "type": "object",
+        "properties": {
+          "content": { "$ref": "#/components/schemas/CmsContent" },
+          "images": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CmsImage" },
+            "maxItems": 24
+          },
+          "order": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "publishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "unpublishAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          },
+          "key": {
+            "type": "string",
+            "enum": [
+              "HOME_INTRO",
+              "ABOUT_US",
+              "WHY_CHOOSE_US",
+              "WORKSHOP_INTRO",
+              "CONTACT_INTRO",
+              "FAQ"
+            ]
+          },
+          "priority": { "type": "integer", "minimum": 0, "maximum": 10000 },
+          "featured": { "type": "boolean" },
+          "id": { "type": "string", "format": "uuid" },
+          "status": {
+            "type": "string",
+            "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+          },
+          "version": { "type": "integer", "minimum": 1 },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" },
+          "archivedAt": {
+            "anyOf": [
+              { "type": "string", "format": "date-time" },
+              { "type": "null" }
+            ]
+          }
+        },
+        "required": [
+          "content",
+          "images",
+          "order",
+          "publishAt",
+          "unpublishAt",
+          "key",
+          "priority",
+          "featured",
+          "id",
+          "status",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "archivedAt"
+        ],
+        "additionalProperties": false
+      },
+      "CmsPublic": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150,
+            "pattern": "^[^<>]*$"
+          },
+          "subtitle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "pattern": "^[^<>]*$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 5000,
+            "pattern": "^[^<>]*$"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 150,
+                  "pattern": "^[^<>]*$"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1200,
+                  "pattern": "^[^<>]*$"
+                }
+              },
+              "required": ["title", "text"],
+              "additionalProperties": false
+            },
+            "maxItems": 30
+          },
+          "cta": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "label": { "type": "string" },
+                  "url": { "type": "string" }
+                },
+                "required": ["label", "url"],
+                "additionalProperties": false
+              },
+              { "type": "null" }
+            ]
+          },
+          "seo": { "$ref": "#/components/schemas/WorkshopSEO" },
+          "key": {
+            "type": "string",
+            "enum": [
+              "HOME_INTRO",
+              "ABOUT_US",
+              "WHY_CHOOSE_US",
+              "WORKSHOP_INTRO",
+              "CONTACT_INTRO",
+              "FAQ"
+            ]
+          },
+          "id": { "type": "string", "format": "uuid" },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mediaId": { "type": "string", "format": "uuid" },
+                "alt": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 240,
+                  "pattern": "^[^<>]*$"
+                },
+                "url": { "type": "string" },
+                "slot": { "type": "string", "enum": ["section", "og"] }
+              },
+              "required": ["mediaId", "alt", "url", "slot"],
+              "additionalProperties": false
+            },
+            "maxItems": 24
+          }
+        },
+        "required": ["id", "images", "title", "description", "key"],
+        "additionalProperties": false
+      },
+      "WorkshopHome": {
+        "type": "object",
+        "properties": {
+          "settings": { "$ref": "#/components/schemas/PublicSettings" },
+          "banners": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/BannerPublic" },
+            "maxItems": 8
+          },
+          "services": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/ServicePublic" },
+            "maxItems": 6
+          },
+          "gallery": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/GalleryPublic" },
+            "maxItems": 6
+          },
+          "sections": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CmsPublic" },
+            "maxItems": 6
+          }
+        },
+        "required": ["settings", "banners", "services", "gallery", "sections"],
         "additionalProperties": false
       }
     },

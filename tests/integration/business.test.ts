@@ -1,3 +1,4 @@
+import { up as workshop } from "../../src/database/migrations/202612230003-workshop-cms.js";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdtemp, rm, readdir } from "node:fs/promises";
@@ -78,6 +79,7 @@ describe.skipIf(!existsSync(".env.test"))("MP03", () => {
     const form = { email: "owner@example.test", password: randomUUID() };
     adminId = (await bootstrap(store, form)).id;
     await up({ context });
+    await workshop({ context });
     root = await mkdtemp(join(tmpdir(), "crt-media-"));
     disk = new LocalStorage(root, "test");
     bytes = await sharp({

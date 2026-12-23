@@ -60,7 +60,7 @@ export function createApp(
       c,
       identity.storage ?? LocalStorage.forEnvironment(c.NODE_ENV),
     );
-    app.use(c.API_PREFIX + "/public", publicRoutes(store, media));
+    app.use(c.API_PREFIX + "/public", publicRoutes(store, media, c));
     app.use(c.API_PREFIX + "/admin", adminRoutes(c, identity, media));
   }
   app.use(() => {

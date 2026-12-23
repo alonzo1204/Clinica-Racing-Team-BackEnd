@@ -1,8 +1,7 @@
-# Verificación MP-03
+# Evidencia MP-04
 
-Windows, Node 24.19, PostgreSQL 18 temporal en 127.0.0.1:55432 con datos sintéticos. Directorios temporales para imágenes de pruebas. Clúster de prueba detenido. No se utilizaron bases de desarrollo ni producción.
-
-- Umzug desde base vacía con db:migrate, db:migrate:status, db:migrate:undo, reaplicación y estado sin pendientes. Prueba adicional desde MP-02 con propietario ya inicializado. Reversión denegada con datos.
-- Validación consolidada final. npm run typecheck, npm run lint, npm run format:check y npm run build pasaron. db:migrate, db:migrate:undo y db:migrate pasaron. npm run media:cleanup en esquema vacío devolvió cleaned=0.
-- npm test pasó 61 casos en 7 archivos, 33 unitarios y 28 de integración, cero fallos y omisiones. 13 casos nuevos cubren validación, concurrencia, autorización, auditoría y rollback, protección de originales, límites, orientación, variantes, referencias y compensación idempotente.
-- OpenAPI contiene 32 operaciones totales. No se ejecutaron CI remota, Docker, proveedores reales ni antimalware. La suite completa no se repitió tras los cambios exclusivamente documentales.
+- La ejecución de GitHub Actions 51390066824 del commit base de MP-03 concluyó satisfactoriamente. No se ejecutó CI remota del nuevo cambio.
+- Validación específica con Vitest sobre tests/integration/workshop.test.ts, ocho escenarios iniciales aprobados. Se ampliaron a diez antes del cierre.
+- Validación consolidada local en Windows y PostgreSQL 18 efímero, loopback 55432. npm run typecheck, lint, format:check y build aprobados. db:migrate desde vacío, db:migrate:undo de MP-04, db:migrate y db:migrate:status sin pendientes. También se ejercitó la actualización con propietario MP-02 y esquema MP-03 existentes y la negativa de reversión con historial.
+- npm test, 71 casos en ocho archivos, 33 unitarios y 38 de integración. Cero fallos y omisiones. Incluye autorización, validación, visibilidad, CTA y calendario, slugs, edición concurrente, enlaces con FK, privacidad, archivo concurrente, rollback de auditoría, proyecciones y límites de home.
+- Contrato OpenAPI parseado, referencias locales resueltas y 67 operaciones. El clúster temporal se detuvo. Sin pruebas sobre producción o desarrollo, proveedores o frontend. No se repitió la suite tras cambios solo documentales.

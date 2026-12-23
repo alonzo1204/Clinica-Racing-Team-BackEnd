@@ -1,5 +1,5 @@
-# MP-03 · Configuración, auditoría y medios
+# MP-04 · CMS del taller
 
-VERIFIED localmente sobre 8f2507b. Configuración pública filtrada y edición versionada, auditoría de negocio, imágenes procesadas y almacenamiento local de desarrollo y prueba. Identidad MP-02 conservada. Sin proveedores externos ni módulos de fases posteriores.
+VERIFIED localmente sobre 90c5d37803f9c42494bfacf4407cd66f6e8b58a6. Servicios, banners, proyectos, secciones institucionales y home. Publicación programada mediante consultas, RBAC, versión, protección de relaciones de archivos y auditoría integrados. Sin datos comerciales iniciales.
 
-Producción sin proveedor de medios habilitado. SMS_OTP obligatorio para V1, correo y SMS reales aún bloqueados por proveedor. Revisar [resultados](TEST_RESULTS.md) y [pendientes](PENDING_REVIEW.md). MP-04 no iniciado. Esperar autorización.
+Antes de usar esta versión aplicar la migración en el entorno autorizado. Consultar [pruebas](TEST_RESULTS.md), [pendientes](PENDING_REVIEW.md) y [roadmap](../planning/ROADMAP.md). Pendiente de revisión del propietario. MP-05 no iniciado.

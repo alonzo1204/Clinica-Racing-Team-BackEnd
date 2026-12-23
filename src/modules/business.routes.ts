@@ -1,3 +1,4 @@
+import { adminCMS, publicCMS } from "./workshop/routes.js";
 import express, { Router, type RequestHandler, type Response } from "express";
 import { z } from "zod";
 import type { Config } from "../config/env.js";
@@ -39,7 +40,7 @@ function send(
     res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
   res.type(file.mime).send(file.data);
 }
-export function publicRoutes(store: Store, media: MediaService) {
+export function publicRoutes(store: Store, media: MediaService, c: Config) {
   const r = Router();
   r.get("/settings", label, async (_req, res) =>
     success(res, await readPublic(store)),
@@ -53,6 +54,7 @@ export function publicRoutes(store: Store, media: MediaService) {
       send(res, await media.content(id, variant, res.locals.requestId));
     },
   );
+  r.use(publicCMS(c, store));
   return r;
 }
 export function businessRoutes(
@@ -183,5 +185,6 @@ export function businessRoutes(
         ),
       ),
   );
+  r.use(adminCMS(c, store, permit));
   return r;
 }

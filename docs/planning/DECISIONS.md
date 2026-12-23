@@ -55,3 +55,9 @@ D16 tiene una matriz inicial cerrada owner, auditor y operator. Sin edición arb
 Para privados se exige permiso adicional y coincidencia de creador en cada acceso. Ningún rol recibe acceso global a evidencias de pago. Las futuras reglas del recurso propietario serán obligatorias en MP-09 y MP-11. Subida binaria autenticada para limitar bytes antes de Sharp sin dependencias multipart. Sharp es la única dependencia nueva para decodificación real y transformación. Las variantes son un conjunto fijo por activo sin ciclo de vida independiente.
 
 PENDING proveedor de objetos, persistencia, copia y recuperación, retención de medios y auditoría, permisos operativos de base y evaluación de antimalware especializado antes de producción. Continúan pendientes correo y SMS de MP-02. Ningún proveedor contratado.
+
+## MP-04 · Decisiones de implementación
+
+Para service, banner, gallery y cms se incorporan permisos .read y .manage. Owner recibe ambos. Auditor y operator reciben solo .read. No se conceden permisos de edición al operador sin autorización específica. Se mantienen los permisos de medios de MP-03.
+
+Modelo editorial compartido con validadores separados y relaciones de medios por FK para evitar duplicar estados y reglas de visibilidad. PATCH para cambios de orden e imágenes y acciones explícitas para publicar y retirar. Los slugs son estables y se normalizan al crear. Las claves institucionales pueden reutilizarse tras archivo. Los enlaces externos requieren una lista HTTPS independiente y cerrada por defecto. Contenido real, derechos de imagen, destinos externos y política de retención pendientes de aprobación. Sin dependencias nuevas.

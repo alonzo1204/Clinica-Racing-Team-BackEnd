@@ -287,3 +287,13 @@ AuditService registra en la transacción comercial actor o proceso, correlación
 StorageProvider ofrece escritura exclusiva, lectura, retirada controlada y lectura temporal con autorización. Adaptador local solo para desarrollo y pruebas. No se publican claves físicas ni enlaces privados permanentes. Sharp comprueba firma, formato declarado, límites y decodificación. Rechaza SVG y animaciones detectadas. Rota por EXIF, retira metadatos y genera tres tamaños WebP sin ampliar. No guarda original público. El original privado no se transforma y se entrega como adjunto tras verificar permiso, creador e integridad.
 
 El manifiesto pending y su auditoría se confirman antes de escribir. Cada objeto se relee y se contrasta su SHA-256 antes de pasar a available. Si falla se registra failed y se intenta compensación. Un fallo antes de compensar queda recuperable con la CLI. Ante pérdida o corrupción detectada en lectura el recurso deja de estar disponible. La recuperación no sustituye las copias de seguridad. No se han implementado OCR ni trabajos de MP-14.
+
+## MP-04 · CMS del taller
+
+modules/workshop separa esquemas Zod por tipo, escritura transaccional, consultas, proyección pública y rutas. Comparte autenticación, control de origen, permisos, Store, errores, validación y respuesta con MP-01 a MP-03. La configuración de contacto se consulta desde BusinessSettings. No se modificó el frontend ni se creó un constructor genérico de páginas.
+
+find aplica una sola política SQL a listas, búsquedas, destacados, detalles y home. La consulta agrega imágenes ordenadas en PostgreSQL sin rondas por registro. Home utiliza una transacción de solo lectura REPEATABLE READ, una lectura de configuración, su comprobación de branding si aplica y cuatro consultas de colecciones acotadas. El DTO expone texto estructurado, datos de presentación, CTA permitido y medios válidos. Excluye actores, estado, vigencia interna, versión, almacenamiento y auditoría.
+
+MediaService.lockPublic ordena y bloquea los UUID distintos antes de enlazarlos. Se usa también para branding. Archivo y limpieza bloquean cada medio y vuelven a consultar media_references antes de actuar. El acceso directo por URL a un medio público disponible es independiente del estado editorial. Usar el canal privado para material confidencial, nunca como imagen del CMS.
+
+AuditService conserva listas de campos por recurso. Registra created, updated, published, unpublished y archived en la transacción de negocio. Las actualizaciones de imágenes, prioridad u orden se distinguen por metadata.fields y las instantáneas de posición, identificadores y estados. No se copian descripciones, títulos, teléfonos, enlaces ni mensajes.

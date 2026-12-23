@@ -1,5 +1,6 @@
+import { MediaService } from "../media/media.service.js";
 import type { z } from "zod";
-import { ConflictError, ValidationError } from "../../shared/errors/http.js";
+import { ConflictError } from "../../shared/errors/http.js";
 import type { Store } from "../identity/store.js";
 import { authorize } from "../identity/accounts.js";
 import type { Actor } from "../identity/sessions.js";
@@ -49,13 +50,7 @@ export async function updateSettings(
     const refs = [
       ...new Set([v.logoId, v.faviconId].filter((x) => x !== null)),
     ];
-    if (refs.length) {
-      const assets = await tx.rows(
-        "SELECT id FROM media_assets WHERE id=ANY($1::uuid[]) AND purpose='branding' AND visibility='public' AND status='available' ORDER BY id FOR UPDATE",
-        refs,
-      );
-      if (assets.length !== refs.length) throw new ValidationError();
-    }
+    await MediaService.lockPublic(tx, refs, ["branding"]);
     const next = await tx.one<Settings>(
       `UPDATE business_settings SET version=version+1,name=$1,legal_name=$2,ruc=$3,description=$4,logo_id=$5,favicon_id=$6,phones=$7,whatsapp=$8,whatsapp_message=$9,email=$10,address=$11,location=$12,hours=$13,social=$14,seo=$15,contact=$16,footer=$17,updated_by=$18,updated_at=clock_timestamp() WHERE version=$19 RETURNING ` +
         columns,

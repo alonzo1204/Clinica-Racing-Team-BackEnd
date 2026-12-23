@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Config } from "../../config/env.js";
 import {
   ConflictError,
+  ValidationError,
   NotFoundError,
   ServiceUnavailableError,
 } from "../../shared/errors/http.js";
@@ -37,7 +38,7 @@ function dto(a: Asset) {
 }
 async function referenced(tx: Store, id: string) {
   return !!(await tx.one(
-    "SELECT id FROM business_settings WHERE logo_id=$1 OR favicon_id=$1",
+    "SELECT 1 FROM media_references WHERE media_id=$1 LIMIT 1",
     id,
   ));
 }
@@ -54,6 +55,21 @@ async function requireAsset(store: Store, id: string, lock = false) {
   return row;
 }
 export class MediaService {
+  static async lockPublic(
+    tx: Store,
+    ids: string[],
+    allowed: readonly Purpose[],
+  ) {
+    if (!tx.transaction) throw Error("Transaction required");
+    const keys = [...new Set(ids.map((id) => id.toLowerCase()))];
+    if (!keys.length) return;
+    const rows = await tx.rows(
+      "SELECT id FROM media_assets WHERE id=ANY($1::uuid[]) AND visibility='public' AND status='available' AND purpose=ANY($2::text[]) ORDER BY id FOR UPDATE",
+      keys,
+      allowed,
+    );
+    if (rows.length !== keys.length) throw new ValidationError();
+  }
   constructor(
     private store: Store,
     private config: Config,
@@ -287,7 +303,7 @@ export class MediaService {
       id: string;
     }>(`SELECT id FROM media_assets WHERE cleaned_at IS NULL AND (visibility='public' OR available_at IS NULL) AND
  (status='failed' OR (status='pending' AND updated_at<now()-interval '1 hour'))
- AND NOT EXISTS(SELECT FROM business_settings WHERE logo_id=media_assets.id OR favicon_id=media_assets.id) ORDER BY updated_at LIMIT 100`);
+ AND NOT EXISTS(SELECT FROM media_references WHERE media_id=media_assets.id) ORDER BY updated_at LIMIT 100`);
     let cleaned = 0;
     for (const { id } of candidates)
       if (await this.cleanOne(id, trace)) cleaned++;

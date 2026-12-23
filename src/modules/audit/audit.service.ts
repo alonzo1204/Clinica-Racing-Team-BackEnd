@@ -13,12 +13,77 @@ export const filters = z
       .string()
       .regex(/^[a-z.]{1,64}$/)
       .optional(),
-    resource: z.enum(["settings", "media"]).optional(),
+    resource: z
+      .enum(["settings", "media", "service", "gallery", "banner", "cms"])
+      .optional(),
     resourceId: z.uuid().optional(),
     from: date.optional(),
     to: date.optional(),
   })
   .refine((q) => !q.from || !q.to || Date.parse(q.from) <= Date.parse(q.to));
+const editorialFields = {
+  service: [
+    "name",
+    "summary",
+    "description",
+    "category",
+    "benefits",
+    "priceMode",
+    "price",
+    "whatsappMessage",
+    "seo",
+    "featured",
+    "slug",
+  ],
+  gallery: [
+    "title",
+    "description",
+    "category",
+    "brand",
+    "model",
+    "projectDate",
+    "seo",
+    "featured",
+    "slug",
+  ],
+  banner: [
+    "title",
+    "subtitle",
+    "description",
+    "cta",
+    "placement",
+    "priority",
+    "seo",
+  ],
+  cms: ["key", "title", "subtitle", "description", "cta", "items", "seo"],
+};
+type Resource = keyof typeof editorialFields;
+const workshopSnapshot = z.object({
+  version: z.number().int().positive(),
+  status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
+  order: z.number().int(),
+  priority: z.number().int(),
+  featured: z.boolean(),
+  publishAt: z.iso.datetime().nullable(),
+  unpublishAt: z.iso.datetime().nullable(),
+  images: z
+    .array(
+      z.object({
+        mediaId: z.uuid(),
+        slot: z.enum([
+          "primary",
+          "desktop",
+          "mobile",
+          "cover",
+          "additional",
+          "section",
+          "og",
+        ]),
+        stage: z.enum(["BEFORE", "AFTER", "PROCESS", "RESULT"]).optional(),
+      }),
+    )
+    .max(24),
+});
 const snapshot = z.object({
   hours: z
     .partialRecord(
@@ -54,7 +119,7 @@ export type Trace =
   | { actor: string; requestId: string }
   | { process: "media.cleanup" | "media.integrity"; requestId: string };
 type Entry = {
-  resource: "settings" | "media";
+  resource: "settings" | "media" | Resource;
   id: string;
   action:
     | "settings.updated"
@@ -62,7 +127,8 @@ type Entry = {
     | "media.available"
     | "media.failed"
     | "media.archived"
-    | "media.cleaned";
+    | "media.cleaned"
+    | `${Resource}.${"created" | "updated" | "published" | "unpublished" | "archived"}`;
   before?: unknown;
   after?: unknown;
   reason?: "missing" | "storage" | "expired" | "archive";
@@ -71,28 +137,41 @@ type Entry = {
 export class AuditService {
   static async record(tx: Store, trace: Trace, e: Entry) {
     if (!tx.transaction) throw Error("Audit requires transaction");
+    const editorial =
+      e.resource !== "media" && e.resource !== "settings"
+        ? editorialFields[e.resource]
+        : null;
+    if (!e.action.startsWith(e.resource + "."))
+      throw Error("Invalid audit action");
     const state = (v: unknown) =>
-      v === undefined ? null : JSON.stringify(snapshot.parse(v));
+      v === undefined
+        ? null
+        : JSON.stringify((editorial ? workshopSnapshot : snapshot).parse(v));
     const fields = e.fields?.filter((k) =>
-      [
-        "name",
-        "legalName",
-        "ruc",
-        "description",
-        "logoId",
-        "faviconId",
-        "phones",
-        "whatsapp",
-        "whatsappMessage",
-        "email",
-        "address",
-        "location",
-        "hours",
-        "social",
-        "seo",
-        "contact",
-        "footer",
-      ].includes(k),
+      (editorial
+        ? [...editorial, "images", "order", "publishAt", "unpublishAt"]
+        : e.resource === "media"
+          ? []
+          : [
+              "name",
+              "legalName",
+              "ruc",
+              "description",
+              "logoId",
+              "faviconId",
+              "phones",
+              "whatsapp",
+              "whatsappMessage",
+              "email",
+              "address",
+              "location",
+              "hours",
+              "social",
+              "seo",
+              "contact",
+              "footer",
+            ]
+      ).includes(k),
     );
     await tx.rows(
       `INSERT INTO audit_logs(actor_id,process,action,resource_type,resource_id,before_state,after_state,reason,request_id,metadata)

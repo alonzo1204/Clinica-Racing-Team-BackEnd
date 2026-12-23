@@ -1,6 +1,6 @@
 # Clínica Racing Team · Backend
 
-MP-03 incorpora configuración comercial, auditoría y gestión de imágenes. [Alcance V2.2](docs/planning/PROJECT_SCOPE.md) · [Estado](docs/handoff/CURRENT_STATUS.md) · [Arquitectura](docs/architecture/ARCHITECTURE.md).
+MP-04 incorpora el CMS informativo del taller sobre configuración, auditoría y archivos. [Alcance V2.2](docs/planning/PROJECT_SCOPE.md) · [Estado](docs/handoff/CURRENT_STATUS.md) · [Arquitectura](docs/architecture/ARCHITECTURE.md).
 
 ## Inicio local en Windows
 
@@ -125,3 +125,16 @@ Para POST /api/v1/admin/media?purpose=branding enviar bytes directos con Content
 El proveedor local usa .crt-media-development o .crt-media-test desde la raíz del backend con subdirectorios public y private fuera de cualquier webroot. Restringir permisos del sistema operativo a la cuenta de servicio. No compartir directorios entre entornos ni servirlos como estáticos. Producción devuelve 503 en operaciones de almacenamiento hasta aprobar e implementar un proveedor persistente.
 
 `npm run media:cleanup` procesa hasta 100 registros fallidos o pendientes de más de una hora por invocación. Ejecutar manualmente desde la raíz, verificando entorno y base. Repetible. No recorre archivos desconocidos sin manifiesto, no purga archivados ni evidencias privadas que estuvieron disponibles. Sin programador automático.
+
+## MP-04 · Publicación del taller
+
+Ejecutar `npm run db:migrate` con el destino autorizado antes de iniciar esta versión. Se requiere la vista media_references incluso para las operaciones de archivo y limpieza de MP-03. No hay contenido precargado.
+
+Los recursos services, banners, gallery y cms se administran en /api/v1/admin con bearer, Origin y protección CSRF existentes. Los contratos exactos de cada recurso están en [OpenAPI](openapi.json).
+
+1. Crear con POST en la colección. Enviar content tipado y, si corresponde, images con mediaId, slot y alt. El orden del arreglo determina el orden de imágenes. En galería indicar stage para portada y adicionales. El retorno es DRAFT, versión 1.
+2. Consultar la colección paginada o GET /{id}. Editar con PATCH /{id} incluyendo version. Para reordenar, enviar order y version. Los campos content e images se reemplazan completos cuando se envían. Las URL de servicios y proyectos se fijan al crear.
+3. POST /{id}/publish o /{id}/unpublish y DELETE /{id} requieren un cuerpo JSON con version. DELETE archiva. Un conflicto 409 requiere releer estado y versión. Usar fechas ISO con zona en publishAt y unpublishAt. La programación funciona en las lecturas, sin tareas periódicas.
+4. Verificar /api/v1/public/home, /services, /services/{slug}, /banners, /gallery, /gallery/{slug} y /cms/{key} bajo el mismo prefijo público. Listados admiten page, pageSize, q, featured y placement según corresponda. Solo administración admite status.
+
+CMS_HTTPS_ORIGINS admite orígenes HTTPS exactos sin barra final, separados por comas. Vacío impide destinos HTTPS externos. No usa la lista CORS. Un CTA INTERNAL apunta a una ruta local y WHATSAPP deriva del número y mensaje de BusinessSettings. Sin número configurado se oculta la acción. No utilizar HTML, datos de clientes, matrículas identificables ni fotos sin autorización. Un archivo público puede verse por su URL aunque el contenido esté en borrador, fuera de vigencia o archivado.

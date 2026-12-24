@@ -40,6 +40,23 @@ const schema = z.object({
   // Activation needs a verified contract and owner authorization in code.
   PAYCAP_ENABLED: z.literal("false").default("false"),
   OCR_TESSERACT_PATH: z.string().default(""),
+  TELEGRAM_ENABLED: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((s) => s === "true"),
+  TELEGRAM_BOT_TOKEN: z
+    .string()
+    .regex(/^([0-9]{5,20}:[A-Za-z0-9_-]{30,80})?$/)
+    .default(""),
+  // The only possible destinations. No API can add or replace them.
+  TELEGRAM_CHAT_IDS: z
+    .string()
+    .default("")
+    .transform((s) => (s.trim() ? s.split(",").map((x) => x.trim()) : []))
+    .pipe(z.array(z.string().regex(/^-?[0-9]{1,20}$/)).max(10)),
+  TELEGRAM_MIN_SEVERITY: z
+    .enum(["INFO", "WARNING", "ERROR", "CRITICAL"])
+    .default("ERROR"),
   JWT_SECRET: secret,
   OTP_SECRET: secret,
   SMS_DAILY_LIMIT: z

@@ -3,6 +3,1226 @@
   "info": { "title": "Clínica Racing Team", "version": "0.1.0" },
   "servers": [{ "url": "/api/v1" }],
   "paths": {
+    "/admin/operations/overview": {
+      "get": {
+        "summary": "automation.read - operational overview",
+        "security": [
+          {
+            "adminJWT": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/OpsMetrics"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "incidents": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "severity": {
+                                    "type": "string",
+                                    "enum": [
+                                      "INFO",
+                                      "WARNING",
+                                      "ERROR",
+                                      "CRITICAL"
+                                    ]
+                                  },
+                                  "status": {
+                                    "type": "string"
+                                  },
+                                  "total": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": ["severity", "status", "total"]
+                              }
+                            },
+                            "processes": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/OpsProcess"
+                              }
+                            },
+                            "providers": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "#/components/schemas/OpsProvider"
+                              }
+                            }
+                          },
+                          "required": ["incidents", "processes", "providers"]
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": ["success", "data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Business400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Business401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Business403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Business429"
+          }
+        }
+      }
+    },
+    "/admin/operations/metrics": {
+      "get": {
+        "summary": "automation.read - queue and execution metrics, UTC",
+        "security": [
+          {
+            "adminJWT": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OpsMetrics"
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": ["success", "data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Business400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Business401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Business403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Business429"
+          }
+        }
+      }
+    },
+    "/admin/operations/processes": {
+      "get": {
+        "summary": "automation.read - worker and scheduler heartbeats",
+        "security": [
+          {
+            "adminJWT": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/OpsProcess"
+                          }
+                        }
+                      },
+                      "required": ["items"]
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": ["success", "data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Business400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Business401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Business403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Business429"
+          }
+        }
+      }
+    },
+    "/admin/operations/providers": {
+      "get": {
+        "summary": "automation.read - provider health from recorded outcomes, never probes",
+        "security": [
+          {
+            "adminJWT": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/OpsProvider"
+                          }
+                        }
+                      },
+                      "required": ["items"]
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": ["success", "data", "meta"]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "items": [
+                      {
+                        "name": "PAYCAP",
+                        "status": "DISABLED",
+                        "reason": "PROVIDER_NOT_CONFIGURED"
+                      },
+                      {
+                        "name": "TELEGRAM",
+                        "status": "DISABLED",
+                        "reason": null
+                      }
+                    ]
+                  },
+                  "meta": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Business400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Business401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Business403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Business429"
+          }
+        }
+      }
+    },
+    "/admin/operations/alerts": {
+      "get": {
+        "summary": "automation.read - alert delivery history",
+        "security": [
+          {
+            "adminJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "SENDING",
+                "TEMPORARY",
+                "PERMANENT",
+                "UNCERTAIN",
+                "SENT",
+                "EXPIRED"
+              ]
+            }
+          },
+          {
+            "name": "incidentId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": {
+                          "type": "integer"
+                        },
+                        "pageSize": {
+                          "type": "integer"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/OpsAlert"
+                          }
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"]
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": ["success", "data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Business400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Business401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Business403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Business429"
+          }
+        }
+      }
+    },
+    "/admin/operations/alerts/{id}": {
+      "get": {
+        "summary": "automation.read - alert with attempts",
+        "security": [
+          {
+            "adminJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/OpsAlert"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "history": {
+                              "type": "array",
+                              "items": {
+                                "type": "object"
+                              }
+                            }
+                          },
+                          "required": ["history"]
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": ["success", "data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Business400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Business401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Business403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Business404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Business429"
+          }
+        }
+      }
+    },
+    "/admin/operations/incidents/{id}": {
+      "get": {
+        "summary": "automation.read - incident detail and history",
+        "security": [
+          {
+            "adminJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OpsIncident"
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": ["success", "data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Business400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Business401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Business403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Business404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Business429"
+          }
+        }
+      }
+    },
+    "/admin/operations/incidents/{id}/acknowledge": {
+      "post": {
+        "summary": "automation.manage - acknowledge incident; does not resolve it",
+        "security": [
+          {
+            "adminJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/CSRF"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 160
+                  }
+                },
+                "required": ["version", "reason"],
+                "additionalProperties": false
+              },
+              "example": {
+                "version": 2,
+                "reason": "Revisado"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "version": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["id", "status", "version"]
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": ["success", "data", "meta"]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": "11111111-1111-4111-8111-111111111111",
+                    "status": "ACKNOWLEDGED",
+                    "version": 3
+                  },
+                  "meta": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Business400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Business401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Business403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Business404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Business409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Business429"
+          }
+        }
+      }
+    },
+    "/admin/operations/incidents/{id}/resolve": {
+      "post": {
+        "summary": "automation.manage - resolve incident; history is kept",
+        "security": [
+          {
+            "adminJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/CSRF"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 160
+                  }
+                },
+                "required": ["version", "reason"],
+                "additionalProperties": false
+              },
+              "example": {
+                "version": 2,
+                "reason": "Revisado"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "version": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["id", "status", "version"]
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": ["success", "data", "meta"]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": "11111111-1111-4111-8111-111111111111",
+                    "status": "RESOLVED",
+                    "version": 3
+                  },
+                  "meta": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Business400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Business401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Business403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Business404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Business409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Business429"
+          }
+        }
+      }
+    },
+    "/admin/operations/recovery/eligibility": {
+      "get": {
+        "summary": "operations.recover plus the domain permission - can this be recovered safely",
+        "security": [
+          {
+            "adminJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "targetType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": ["JOB", "NOTIFICATION", "ALERT", "PROVIDER_EVENT"]
+            }
+          },
+          {
+            "name": "targetId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OpsEligibility"
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": ["success", "data", "meta"]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "eligible": true,
+                    "code": "ELIGIBLE",
+                    "requiresConfirmation": false,
+                    "status": "FAILED",
+                    "version": 3,
+                    "correlationId": "11111111-1111-4111-8111-111111111111"
+                  },
+                  "meta": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Business400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Business401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Business403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Business404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Business429"
+          }
+        }
+      }
+    },
+    "/admin/operations/recovery": {
+      "get": {
+        "summary": "automation.read - recovery requests and results",
+        "security": [
+          {
+            "adminJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["COMPLETED", "REJECTED"]
+            }
+          },
+          {
+            "name": "targetType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["JOB", "NOTIFICATION", "ALERT", "PROVIDER_EVENT"]
+            }
+          },
+          {
+            "name": "targetId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": {
+                          "type": "integer"
+                        },
+                        "pageSize": {
+                          "type": "integer"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/OpsRecovery"
+                          }
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"]
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": ["success", "data", "meta"]
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Business400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Business401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Business403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Business429"
+          }
+        }
+      },
+      "post": {
+        "summary": "operations.recover plus the domain permission - audited idempotent recovery",
+        "description": "201 when scheduled; 200 with status REJECTED and a resultCode when unsafe (for example ALREADY_DELIVERED, CONFIRMATION_REQUIRED, STALE_VERSION, ALREADY_APPLIED, SENSITIVE_REQUIRES_MANUAL_RUN, REQUIRES_MANUAL_REVIEW). 409 when the idempotency key belongs to another request. Never approves payments or issues tickets.",
+        "security": [
+          {
+            "adminJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/CSRF"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "targetType": {
+                    "type": "string",
+                    "enum": ["JOB", "NOTIFICATION", "ALERT", "PROVIDER_EVENT"]
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 160
+                  },
+                  "idempotencyKey": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "confirmNotDelivered": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "targetType",
+                  "targetId",
+                  "version",
+                  "reason",
+                  "idempotencyKey"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "targetType": "JOB",
+                "targetId": "11111111-1111-4111-8111-111111111111",
+                "version": 3,
+                "reason": "Revision operativa",
+                "idempotencyKey": "11111111-1111-4111-8111-111111111111"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/OpsRecovery"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "replayed": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": ["replayed"]
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": ["success", "data", "meta"]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": "11111111-1111-4111-8111-111111111111",
+                    "idempotencyKey": "11111111-1111-4111-8111-111111111111",
+                    "targetType": "JOB",
+                    "targetId": "11111111-1111-4111-8111-111111111111",
+                    "actorId": "11111111-1111-4111-8111-111111111111",
+                    "reason": "Revision operativa",
+                    "status": "REJECTED",
+                    "resultCode": "ALREADY_RECOVERED",
+                    "resultRef": null,
+                    "correlationId": "11111111-1111-4111-8111-111111111111",
+                    "previousStatus": "FAILED",
+                    "createdAt": "2026-12-24T15:00:00.000Z",
+                    "replayed": false
+                  },
+                  "meta": {}
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/OpsRecovery"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "replayed": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": ["replayed"]
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": ["success", "data", "meta"]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": "11111111-1111-4111-8111-111111111111",
+                    "idempotencyKey": "11111111-1111-4111-8111-111111111111",
+                    "targetType": "JOB",
+                    "targetId": "11111111-1111-4111-8111-111111111111",
+                    "actorId": "11111111-1111-4111-8111-111111111111",
+                    "reason": "Revision operativa",
+                    "status": "COMPLETED",
+                    "resultCode": "RECOVERY_SCHEDULED",
+                    "resultRef": "11111111-1111-4111-8111-111111111111",
+                    "correlationId": "11111111-1111-4111-8111-111111111111",
+                    "previousStatus": "FAILED",
+                    "createdAt": "2026-12-24T15:00:00.000Z",
+                    "replayed": false
+                  },
+                  "meta": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Business400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Business401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Business403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Business404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Business409"
+          },
+          "429": {
+            "$ref": "#/components/responses/Business429"
+          }
+        }
+      }
+    },
+    "/admin/operations/recovery/{id}": {
+      "get": {
+        "summary": "automation.read - one recovery result",
+        "security": [
+          {
+            "adminJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OpsRecovery"
+                    },
+                    "meta": {
+                      "type": "object"
+                    }
+                  },
+                  "required": ["success", "data", "meta"]
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "id": "11111111-1111-4111-8111-111111111111",
+                    "idempotencyKey": "11111111-1111-4111-8111-111111111111",
+                    "targetType": "JOB",
+                    "targetId": "11111111-1111-4111-8111-111111111111",
+                    "actorId": "11111111-1111-4111-8111-111111111111",
+                    "reason": "Revision operativa",
+                    "status": "COMPLETED",
+                    "resultCode": "RECOVERY_SCHEDULED",
+                    "resultRef": "11111111-1111-4111-8111-111111111111",
+                    "correlationId": "11111111-1111-4111-8111-111111111111",
+                    "previousStatus": "FAILED",
+                    "createdAt": "2026-12-24T15:00:00.000Z"
+                  },
+                  "meta": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Business400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Business401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Business403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Business404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Business429"
+          }
+        }
+      }
+    },
     "/admin/payment-providers": {
       "get": {
         "summary": "finance.read - provider status; PayCap is on standby",
@@ -769,7 +1989,7 @@
             "in": "query",
             "required": false,
             "schema": {
-              "enum": ["LOW", "MEDIUM", "HIGH"]
+              "enum": ["INFO", "WARNING", "ERROR", "CRITICAL"]
             }
           }
         ],
@@ -784,15 +2004,29 @@
                     "success": {
                       "const": true
                     },
-                    "meta": {
-                      "type": "object"
-                    },
                     "data": {
+                      "type": "object",
+                      "properties": {
+                        "page": {
+                          "type": "integer"
+                        },
+                        "pageSize": {
+                          "type": "integer"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/OpsIncident"
+                          }
+                        }
+                      },
+                      "required": ["page", "pageSize", "items"]
+                    },
+                    "meta": {
                       "type": "object"
                     }
                   },
-                  "required": ["success", "meta", "data"],
-                  "additionalProperties": false
+                  "required": ["success", "data", "meta"]
                 }
               }
             }
@@ -16619,6 +17853,725 @@
   },
   "components": {
     "schemas": {
+      "OpsMetrics": {
+        "type": "object",
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "definitions": {
+            "type": "object",
+            "properties": {
+              "registered": {
+                "type": "integer"
+              },
+              "enabled": {
+                "type": "integer"
+              },
+              "disabled": {
+                "type": "integer"
+              },
+              "paused": {
+                "type": "integer"
+              },
+              "nextScheduledAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "registered",
+              "enabled",
+              "disabled",
+              "paused",
+              "nextScheduledAt"
+            ]
+          },
+          "queue": {
+            "type": "object",
+            "properties": {
+              "pending": {
+                "type": "integer"
+              },
+              "retrying": {
+                "type": "integer"
+              },
+              "running": {
+                "type": "integer"
+              },
+              "expiredLeases": {
+                "type": "integer"
+              },
+              "oldestReadySeconds": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "pending",
+              "retrying",
+              "running",
+              "expiredLeases",
+              "oldestReadySeconds"
+            ]
+          },
+          "last24Hours": {
+            "type": "object",
+            "properties": {
+              "completed": {
+                "type": "integer"
+              },
+              "failed": {
+                "type": "integer"
+              },
+              "cancelled": {
+                "type": "integer"
+              },
+              "uncertain": {
+                "type": "integer"
+              },
+              "retries": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "completed",
+              "failed",
+              "cancelled",
+              "uncertain",
+              "retries"
+            ]
+          },
+          "duration": {
+            "type": "object",
+            "properties": {
+              "runs": {
+                "type": "integer"
+              },
+              "averageMs": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "p95Ms": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "maxMs": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": ["runs", "averageMs", "p95Ms", "maxMs"]
+          },
+          "automations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "nextRunAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "lastSuccessAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lastFailureAt": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "code",
+                "enabled",
+                "nextRunAt",
+                "lastSuccessAt",
+                "lastFailureAt"
+              ]
+            }
+          },
+          "uncertain": {
+            "type": "object",
+            "properties": {
+              "jobs": {
+                "type": "integer"
+              },
+              "notifications": {
+                "type": "integer"
+              },
+              "alerts": {
+                "type": "integer"
+              },
+              "providerEvents": {
+                "type": "integer"
+              }
+            },
+            "required": ["jobs", "notifications", "alerts", "providerEvents"]
+          }
+        },
+        "required": [
+          "generatedAt",
+          "definitions",
+          "queue",
+          "last24Hours",
+          "duration",
+          "automations",
+          "uncertain"
+        ]
+      },
+      "OpsProcess": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["worker", "scheduler"]
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "heartbeatAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "stoppedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": ["LIVE", "STALE", "STOPPED"]
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "startedAt",
+          "heartbeatAt",
+          "stoppedAt",
+          "state"
+        ]
+      },
+      "OpsProvider": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DISABLED",
+              "NOT_CONFIGURED",
+              "HEALTHY",
+              "DEGRADED",
+              "UNAVAILABLE",
+              "UNKNOWN"
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["name", "status", "reason"]
+      },
+      "OpsIncident": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "fingerprint": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["INFO", "WARNING", "ERROR", "CRITICAL"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["OPEN", "ACKNOWLEDGED", "RESOLVED"]
+          },
+          "detail": {
+            "type": "object"
+          },
+          "occurrences": {
+            "type": "integer"
+          },
+          "automationCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlationId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "firstSeenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "acknowledgedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "acknowledgedBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolvedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolvedBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolutionNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastAlertAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "OPENED",
+                    "REOPENED",
+                    "SEVERITY_RAISED",
+                    "ACKNOWLEDGED",
+                    "RESOLVED"
+                  ]
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": ["INFO", "WARNING", "ERROR", "CRITICAL"]
+                },
+                "actorId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "note": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": ["action", "severity", "actorId", "note", "createdAt"]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "reference",
+          "fingerprint",
+          "severity",
+          "status",
+          "detail",
+          "occurrences",
+          "automationCode",
+          "provider",
+          "correlationId",
+          "firstSeenAt",
+          "lastSeenAt",
+          "acknowledgedAt",
+          "acknowledgedBy",
+          "resolvedAt",
+          "resolvedBy",
+          "resolutionNote",
+          "lastAlertAt",
+          "version",
+          "history"
+        ]
+      },
+      "OpsAlert": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "incidentId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recoveryId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["TELEGRAM"]
+          },
+          "destination": {
+            "type": "string"
+          },
+          "event": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["INFO", "WARNING", "ERROR", "CRITICAL"]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "SENDING",
+              "TEMPORARY",
+              "PERMANENT",
+              "UNCERTAIN",
+              "SENT",
+              "EXPIRED"
+            ]
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "errorCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nextAttemptAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sentAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "incidentId",
+          "recoveryId",
+          "channel",
+          "destination",
+          "event",
+          "severity",
+          "status",
+          "attempts",
+          "errorCode",
+          "nextAttemptAt",
+          "sentAt",
+          "createdAt",
+          "version"
+        ]
+      },
+      "OpsEligibility": {
+        "type": "object",
+        "properties": {
+          "eligible": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "requiresConfirmation": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "eligible",
+          "code",
+          "requiresConfirmation",
+          "status",
+          "version",
+          "correlationId"
+        ]
+      },
+      "OpsRecovery": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targetType": {
+            "type": "string",
+            "enum": ["JOB", "NOTIFICATION", "ALERT", "PROVIDER_EVENT"]
+          },
+          "targetId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["COMPLETED", "REJECTED"]
+          },
+          "resultCode": {
+            "type": "string"
+          },
+          "resultRef": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "previousStatus": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "idempotencyKey",
+          "targetType",
+          "targetId",
+          "actorId",
+          "reason",
+          "status",
+          "resultCode",
+          "resultRef",
+          "correlationId",
+          "previousStatus",
+          "createdAt"
+        ]
+      },
       "Success": {
         "type": "object",
         "required": ["success", "data", "meta"],

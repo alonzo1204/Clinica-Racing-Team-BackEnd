@@ -130,3 +130,11 @@ Autorización expresa para desarrollo permanente y lotes incrementales. La prime
 - Tesseract local como primer adaptador; Google Vision solo como frontera sin cliente. Enviar evidencia fuera del equipo requiere aprobación expresa (incluye flujo transfronterizo, Ley 29733).
 - Se conserva la igualdad exacta de fecha y hora de MP-11; una ventana de tolerancia queda pendiente de garantías de un proveedor real.
 - Sin dependencias nuevas. Mercado Pago, Culqi, Telegram y OCR en la nube fuera de alcance.
+
+## BE-MP-16 (2026-12-24)
+
+- Backend y frontend con secuencias independientes (BE y FE-MP). Gemini no disponible: no hay dependencia de su investigación.
+- Severidades INFO, WARNING, ERROR y CRITICAL; LOW, MEDIUM y HIGH se convierten a INFO, WARNING y ERROR.
+- Telegram usa tablas propias de entrega porque notification_deliveries exige compra y evento de dominio. Contrato verificado el 2026-12-24 en https://core.telegram.org/bots/api y https://core.telegram.org/bots/faq (sendMessage, retry_after, un mensaje por segundo por chat y 20 por minuto en grupos). No hay entrega exactly-once.
+- La salud de proveedores se deduce de resultados registrados; no se hacen sondeos ni llamadas a getMe.
+- Recuperación: un efecto posiblemente duplicable exige confirmación explícita de no entrega; lo sensible y lo incierto de automatizaciones exige revisión manual.

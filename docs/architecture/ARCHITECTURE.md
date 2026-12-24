@@ -375,3 +375,11 @@ Módulo src/modules/automation. PostgreSQL es la única fuente de verdad; los te
 - modules/finance/auto: busca candidatos y delega toda aprobación en decide. Las explicaciones se persisten aparte y se restauran si el proceso cae tras confirmar.
 - El motor de MP-14 ejecuta las cuatro tareas con transacciones protegidas por lease; no hay otro planificador.
 - Migración 202612240002: provider_events, provider_event_attempts, evidence_extractions y reconciliation_results. La reversión se bloquea si existe historial.
+
+## Control operativo y recuperación (BE-MP-16)
+
+- modules/operations: métricas, salud, alertas Telegram, supervisión y recuperación. No hay otro planificador: un temporizador de cada proceso scheduler o worker registra latido, vigila al otro tipo, encola y envía alertas. Si ambos tipos caen no hay quien avise: requiere vigilancia externa.
+- Incidentes: huella kind:reference, OPEN, ACKNOWLEDGED y RESOLVED, historial en incident_events. Reconocer no resuelve; una recurrencia reabre lo resuelto.
+- Alertas: entrega durable por chat permitido, cooldown de 1 hora, límite por chat, retry_after y estado UNCERTAIN ante respuesta perdida o proceso caído.
+- Recuperación: recovery_requests con clave idempotente; conserva la ejecución original y nunca aprueba pagos ni emite tickets.
+- Referencia de bloqueo: https://www.postgresql.org/docs/current/explicit-locking.html

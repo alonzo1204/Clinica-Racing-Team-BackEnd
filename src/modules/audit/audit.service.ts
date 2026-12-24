@@ -60,6 +60,7 @@ export const filters = z
         "automation_command",
         "automation_job",
         "automation_incident",
+        "recovery_request",
       ])
       .optional(),
     resourceId: z.uuid().optional(),
@@ -187,6 +188,7 @@ const catalogFields = {
   automation_command: [],
   automation_job: [],
   automation_incident: [],
+  recovery_request: [],
   payment_approval: [],
   payment_movement: [],
   purchase_access: [],

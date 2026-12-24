@@ -4,7 +4,9 @@ import type { Logger } from "pino";
 import type { Store } from "../identity/store.js";
 import type { MediaService } from "../media/media.service.js";
 import { ConflictError } from "../../shared/errors/http.js";
-import { raise } from "./incidents.js";
+import { raise, raiseJob } from "./incidents.js";
+import { beat, pulse, stopped } from "../operations/monitor.js";
+import type { Telegram } from "../operations/telegram.js";
 import type { OcrEngine } from "../ocr/engine.js";
 import type { Providers } from "../providers/provider.js";
 import { handlers } from "./handlers.js";
@@ -27,6 +29,7 @@ export class UncertainEffectError extends Error {
 const HEARTBEAT_MS = 10000;
 const POLL_MS = 5000;
 const GRACE_MS = 15000;
+const PULSE_MS = 10000;
 type Options = {
   name?: string;
   media?: MediaService;
@@ -35,9 +38,12 @@ type Options = {
   log?: Logger;
   codes?: readonly string[];
   pollMs?: number;
+  telegram?: Telegram;
+  ocrPath?: string;
+  pulseMs?: number;
 };
-const name = (value?: string) => {
-  const id = value ?? "worker-" + randomUUID().slice(0, 8);
+const name = (kind: string, value?: string) => {
+  const id = value ?? kind + "-" + randomUUID().slice(0, 8);
   if (!/^[a-z0-9-]{1,64}$/.test(id))
     throw new RangeError("Invalid worker name");
   return id;
@@ -45,15 +51,41 @@ const name = (value?: string) => {
 abstract class Loop {
   protected stopping = false;
   private running?: Promise<void>;
+  protected readonly id: string;
+  private pulsing?: Promise<void>;
   constructor(
     protected readonly store: Store,
     protected readonly options: Options = {},
-  ) {}
+    private readonly kind: "worker" | "scheduler" = "worker",
+  ) {
+    this.id = name(kind, options.name);
+  }
+  // Heartbeat, peer supervision and alert delivery share one timer that keeps
+  // running while a long job executes.
+  private supervise() {
+    this.pulsing ??= pulse(this.store, this.id, this.kind, this.options)
+      .catch((e: unknown) => {
+        this.options.log?.error(
+          { reason: e instanceof Error ? e.name : "unknown" },
+          "automation supervision failed",
+        );
+      })
+      .finally(() => (this.pulsing = undefined));
+    return this.pulsing;
+  }
   protected abstract tick(): Promise<boolean>;
   protected abstract shutdown(): void;
   async run() {
     const poll = this.options.pollMs ?? POLL_MS;
     this.running = (async () => {
+      await beat(this.store, this.id, this.kind, true).catch(() => undefined);
+      // The heartbeat never waits for a slow alert delivery.
+      const timer = setInterval(() => {
+        void beat(this.store, this.id, this.kind).catch(() => undefined);
+        void this.supervise();
+      }, this.options.pulseMs ?? PULSE_MS);
+      timer.unref();
+      void this.supervise();
       while (!this.stopping) {
         let busy = false;
         try {
@@ -66,6 +98,9 @@ abstract class Loop {
         }
         if (!busy && !this.stopping) await delay(poll);
       }
+      clearInterval(timer);
+      await this.pulsing;
+      await stopped(this.store, this.id).catch(() => undefined);
     })();
     await this.running;
   }
@@ -80,14 +115,13 @@ abstract class Loop {
   }
 }
 export class Worker extends Loop {
-  private readonly worker = name(this.options.name);
   private current?: AbortController;
   protected shutdown() {
     setTimeout(() => this.current?.abort("SHUTDOWN"), GRACE_MS).unref();
   }
   // One acquisition, one execution, one settlement. Nothing stays in memory.
   protected async tick() {
-    const lease = await claim(this.store, this.worker, this.options.codes);
+    const lease = await claim(this.store, this.id, this.options.codes);
     if (!lease) return false;
     await this.execute(lease);
     return !this.stopping;
@@ -171,7 +205,23 @@ export class Worker extends Loop {
       outcome = reason === "CANCELLED" ? "CANCELLED" : "TIMEOUT";
       error = reason === "CANCELLED" ? "CANCELLED" : "TIMEOUT";
     }
-    const status = await settle(this.store, lease, outcome, error, effects);
+    const status = await settle(
+      this.store,
+      lease,
+      outcome,
+      error,
+      effects,
+      async (tx, final) => {
+        if (final !== "FAILED" && final !== "UNCERTAIN") return;
+        await raiseJob(
+          tx,
+          { process: "automation.worker", requestId: randomUUID() },
+          lease.job.definition_code,
+          final,
+          lease.job.id,
+        );
+      },
+    );
     this.options.log?.info(
       { code: lease.job.definition_code, outcome, status: status ?? "LOST" },
       "automation job settled",
@@ -179,22 +229,30 @@ export class Worker extends Loop {
   }
 }
 export class Scheduler extends Loop {
+  constructor(store: Store, options: Options = {}) {
+    super(store, options, "scheduler");
+  }
   protected shutdown() {}
   // Planning and lease recovery share the scheduler process.
   protected async tick() {
     const planned = await schedule(this.store);
-    const abandoned = await recover(this.store);
-    for (const job of abandoned)
-      await this.store.atomic((tx) =>
-        raise(
-          tx,
-          { process: "automation.scheduler", requestId: randomUUID() },
-          "JOB_ABANDONED",
-          job.id,
-          job.status === "FAILED" ? "HIGH" : "MEDIUM",
-          { code: job.definition_code, attempts: job.attempts },
-        ),
+    const abandoned = await recover(this.store, undefined, async (tx, job) => {
+      const trace = {
+        process: "automation.scheduler" as const,
+        requestId: randomUUID(),
+      };
+      await raise(
+        tx,
+        trace,
+        "JOB_ABANDONED",
+        job.id,
+        job.status === "FAILED" ? "ERROR" : "WARNING",
+        { code: job.definition_code, attempts: job.attempts },
+        { automation: job.definition_code, correlation: job.id },
       );
+      if (job.status === "FAILED")
+        await raiseJob(tx, trace, job.definition_code, "FAILED", job.id);
+    });
     if (planned.created || abandoned.length)
       this.options.log?.info(
         { created: planned.created, recovered: abandoned.length },

@@ -53,7 +53,7 @@ function dto(d: Definition) {
 async function locked(tx: Store, code: string, version: number) {
   if (!Object.hasOwn(handlers, code)) throw new NotFoundError();
   const row = await tx.one<Definition>(
-    "SELECT * FROM automation_definitions WHERE code=$1 FOR UPDATE",
+    "SELECT * FROM automation_definitions WHERE code=$1 FOR NO KEY UPDATE",
     code,
   );
   if (!row) throw new NotFoundError();
@@ -194,7 +194,7 @@ export async function requestRun(
 }
 async function lockDefinitionOfJob(tx: Store, id: string) {
   const row = await tx.one<Definition>(
-    "SELECT d.* FROM automation_definitions d JOIN automation_jobs j ON j.definition_code=d.code WHERE j.id=$1 FOR UPDATE OF d",
+    "SELECT d.* FROM automation_definitions d JOIN automation_jobs j ON j.definition_code=d.code WHERE j.id=$1 FOR NO KEY UPDATE OF d",
     id,
   );
   if (!row) throw new NotFoundError();
@@ -212,55 +212,63 @@ export async function retryJob(
   const v = jobCommand.parse(input);
   return store.atomic(async (tx) => {
     await authorize(tx, actor, "automation.manage", true);
-    const definition = await lockDefinitionOfJob(tx, id);
-    // Sensitive work needs a new explicit authorization through a manual run.
-    if (definition.sensitive) throw new ForbiddenError();
-    if (definition.paused_at || !definition.enabled) throw new ConflictError();
-    if (await tx.one("SELECT id FROM automation_jobs WHERE retry_of=$1", id))
-      throw new ConflictError();
-    const row = await tx.one<{
-      status: string;
-      version: number;
-      definition_code: string;
-    }>(
-      "SELECT status,version,definition_code FROM automation_jobs WHERE id=$1 FOR UPDATE",
-      id,
-    );
-    if (!row) throw new NotFoundError();
-    if (
-      row.version !== v.version ||
-      !["FAILED", "CANCELLED"].includes(row.status)
-    )
-      throw new ConflictError();
-    const job = await tx.one<{ id: string }>(
-      `INSERT INTO automation_jobs(definition_code,dedup_key,origin,priority,max_attempts,timeout_seconds,batch_size,payload,requested_by,retry_of)
+    return cloneJob(tx, actor, requestId, id, v.version, v.reason);
+  });
+}
+// Shared with audited recovery, which adds its own idempotency and record.
+export async function cloneJob(
+  tx: Store,
+  actor: Actor,
+  requestId: string,
+  id: string,
+  version: number,
+  reason: string,
+) {
+  const definition = await lockDefinitionOfJob(tx, id);
+  // Sensitive work needs a new explicit authorization through a manual run.
+  if (definition.sensitive) throw new ForbiddenError();
+  if (definition.paused_at || !definition.enabled) throw new ConflictError();
+  if (await tx.one("SELECT id FROM automation_jobs WHERE retry_of=$1", id))
+    throw new ConflictError();
+  const row = await tx.one<{
+    status: string;
+    version: number;
+    definition_code: string;
+  }>(
+    "SELECT status,version,definition_code FROM automation_jobs WHERE id=$1 FOR UPDATE",
+    id,
+  );
+  if (!row) throw new NotFoundError();
+  if (row.version !== version || !["FAILED", "CANCELLED"].includes(row.status))
+    throw new ConflictError();
+  const job = await tx.one<{ id: string }>(
+    `INSERT INTO automation_jobs(definition_code,dedup_key,origin,priority,max_attempts,timeout_seconds,batch_size,payload,requested_by,retry_of)
  SELECT j.definition_code,j.definition_code||':retry:'||$2,'RETRY',j.priority,j.max_attempts,j.timeout_seconds,j.batch_size,j.payload,$3,j.id
  FROM automation_jobs j WHERE j.id=$1 ON CONFLICT DO NOTHING RETURNING id`,
-      id,
-      randomUUID(),
-      actor.admin,
-    );
-    if (!job) throw new ConflictError();
-    await AuditService.record(
-      tx,
-      { actor: actor.admin, requestId },
-      {
-        resource: "automation_job",
-        action: "automation_job.created",
-        id: job.id,
-      },
-    );
-    await record(
-      tx,
-      actor,
-      requestId,
-      row.definition_code,
-      "retry",
-      v.reason,
-      job.id,
-    );
-    return { id: job.id, retryOf: id, code: row.definition_code };
-  });
+    id,
+    randomUUID(),
+    actor.admin,
+  );
+  if (!job) throw new ConflictError();
+  await AuditService.record(
+    tx,
+    { actor: actor.admin, requestId },
+    {
+      resource: "automation_job",
+      action: "automation_job.created",
+      id: job.id,
+    },
+  );
+  await record(
+    tx,
+    actor,
+    requestId,
+    row.definition_code,
+    "retry",
+    reason,
+    job.id,
+  );
+  return { id: job.id, retryOf: id, code: row.definition_code };
 }
 // Cancellation is immediate while queued and cooperative while running.
 export async function cancelJob(
@@ -365,9 +373,14 @@ export async function listDefinitions(store: Store) {
   );
   return rows.map(dto);
 }
+export const incidentFields = `id,kind,reference,fingerprint,severity,status,detail,occurrences,
+ automation_code AS "automationCode",provider,correlation_id AS "correlationId",
+ first_seen_at AS "firstSeenAt",last_seen_at AS "lastSeenAt",acknowledged_at AS "acknowledgedAt",
+ acknowledged_by AS "acknowledgedBy",resolved_at AS "resolvedAt",resolved_by AS "resolvedBy",
+ resolution_note AS "resolutionNote",last_alert_at AS "lastAlertAt",version`;
 export function listIncidents(store: Store, q: z.infer<typeof incidentQuery>) {
   return store.rows(
-    `SELECT id,kind,reference,severity,status,detail,occurrences,first_seen_at AS "firstSeenAt",last_seen_at AS "lastSeenAt",version
+    `SELECT ${incidentFields}
  FROM automation_incidents WHERE ($1::text IS NULL OR kind=$1) AND ($2::text IS NULL OR status=$2)
  AND ($3::text IS NULL OR severity=$3) ORDER BY last_seen_at DESC,id LIMIT $4 OFFSET $5`,
     q.kind ?? null,

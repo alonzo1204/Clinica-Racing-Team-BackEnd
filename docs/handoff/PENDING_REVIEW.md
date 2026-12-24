@@ -1,8 +1,10 @@
-# Revisión tras MP-15
+# Revisión tras BE-MP-16
 
-- PayCap: solicitar a Grupo GOLIN contrato escrito (API o webhooks firmados, sandbox, tratamiento de datos, costos). Activarlo exige además autorización expresa.
-- Instalar Tesseract con español y evaluarlo con comprobantes sintéticos o autorizados antes de confiar en la extracción.
-- Antes de un proveedor real: definir tolerancia de fecha y hora, incluir el proveedor en la unicidad de transacciones (hoy dos proveedores con el mismo identificador van a revisión) y permitir operar avisos con source propio; hoy solo TEST_FEED, rechazado fuera de pruebas.
-- Aviso previo a la evidencia con varios medios activos de igual destino queda en revisión y requiere reintento.
-- Las cuatro automatizaciones nacen deshabilitadas. Sin pruebas de caída real de proceso.
-- Proteger main en GitHub. Sin despliegue ni MP-16.
+- Telegram: requiere bot, chats y autorización expresa del propietario; sin mensajes reales todavía.
+- Si scheduler y worker caen a la vez no hay aviso: falta vigilancia externa. Las alertas dependen de al menos un proceso vivo.
+- Incidentes de caída o proveedor no se resuelven solos; se recuerdan una vez al día si siguen abiertos.
+- Correo y SMS sin contrato de salud: UNKNOWN o NOT_CONFIGURED.
+- OCR real sin evaluar: instalar Tesseract 5 con idioma spa (ver README).
+- PayCap en STANDBY: contrato escrito de Grupo GOLIN y autorización.
+- Pendientes de MP-15 sin cambios: tolerancia de fecha y hora, proveedor en la unicidad de transacciones, source de avisos reales.
+- Proteger main en GitHub. Sin despliegue ni inicio de BE-MP-17.

@@ -175,6 +175,7 @@ export async function settle(
   outcome: Outcome,
   error?: string,
   effects?: Record<string, number>,
+  after?: (tx: Store, status: string) => Promise<void>,
 ) {
   return store.atomic(async (tx) => {
     const terminal =
@@ -207,11 +208,24 @@ export async function settle(
       outcome,
       effects ? JSON.stringify(effects) : null,
     );
+    await after?.(tx, row.status);
     return row.status;
   });
 }
 // Abandoned leases return to the queue or stop as definitive failures.
-export async function recover(store: Store, limit = 20) {
+export async function recover(
+  store: Store,
+  limit = 20,
+  after?: (
+    tx: Store,
+    job: {
+      id: string;
+      definition_code: string;
+      status: string;
+      attempts: number;
+    },
+  ) => Promise<void>,
+) {
   return store.atomic(async (tx) => {
     const rows = await tx.rows<{
       id: string;
@@ -233,6 +247,8 @@ UPDATE automation_jobs j SET status=CASE WHEN j.cancel_requested_at IS NOT NULL 
         `UPDATE automation_runs SET finished_at=clock_timestamp(),outcome='ABANDONED' WHERE job_id=ANY($1::uuid[]) AND finished_at IS NULL RETURNING id`,
         rows.map((r) => r.id),
       );
+    // Incidents commit with the recovery, so a crash cannot lose them.
+    for (const row of rows) await after?.(tx, row);
     return rows;
   });
 }
@@ -242,7 +258,7 @@ export async function schedule(store: Store) {
     const due = await tx.rows<{ code: string; next_run_at: Date }>(
       `SELECT code,next_run_at FROM automation_definitions
  WHERE enabled AND paused_at IS NULL AND NOT manual_only AND next_run_at<=clock_timestamp()
- ORDER BY priority,code FOR UPDATE SKIP LOCKED`,
+ ORDER BY priority,code FOR NO KEY UPDATE SKIP LOCKED`,
     );
     let created = 0,
       skipped = 0;

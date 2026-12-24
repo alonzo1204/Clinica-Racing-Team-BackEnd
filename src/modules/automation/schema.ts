@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { pagination } from "../audit/audit.service.js";
 import { limits } from "../tickets/limits.js";
-import { incidentKinds } from "./incidents.js";
+import { incidentKinds, severities } from "./incidents.js";
 import { states } from "./repository.js";
 export const code = z
   .string()
@@ -73,7 +73,7 @@ export const incidentQuery = z.strictObject({
   ...pagination,
   kind: z.enum(incidentKinds).optional(),
   status: z.enum(["OPEN", "ACKNOWLEDGED", "RESOLVED"]).optional(),
-  severity: z.enum(["LOW", "MEDIUM", "HIGH"]).optional(),
+  severity: z.enum(severities).optional(),
 });
 export type Configuration = z.infer<typeof configuration>;
 export type RunCommand = z.infer<typeof runCommand>;

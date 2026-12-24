@@ -63,19 +63,23 @@ import {
   up as reconciliationUp,
   down as reconciliationDown,
 } from "../../src/database/migrations/202612240002-reconciliation.js";
+import { up as operations } from "../../src/database/migrations/202612240003-operations.js";
 import {
   paycapStandby,
   TestProvider,
   type PaymentProvider,
 } from "../../src/modules/providers/provider.js";
 import { processInbox } from "../../src/modules/providers/inbox.js";
+import { startChild } from "../helpers/child.js";
 import { reconcilePending } from "../../src/modules/finance/auto.js";
 import { perceptualHash } from "../../src/modules/ocr/engine.js";
 import { extractPending } from "../../src/modules/ocr/service.js";
 import { MediaService } from "../../src/modules/media/media.service.js";
 import {
   claim,
+  recover,
   schedule,
+  settle as settleJob,
   LeaseLostError,
 } from "../../src/modules/automation/repository.js";
 import { handlers } from "../../src/modules/automation/handlers.js";
@@ -84,6 +88,7 @@ import { createApp } from "../../src/app.js";
 import { LocalStorage } from "../../src/modules/media/storage.js";
 import { AuditService } from "../../src/modules/audit/audit.service.js";
 describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
+  let schemaName = "";
   let seedOwner: { email: string; password: string };
   let config: Config,
     store: Store,
@@ -187,6 +192,8 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     await reconciliationUp({ context });
     await reconciliationDown({ context });
     await reconciliationUp({ context });
+    await operations({ context });
+    schemaName = schema;
     root = await mkdtemp(join(tmpdir(), "crt-cms-"));
     disk = new LocalStorage(root, "test");
     bytes = await sharp({
@@ -1823,6 +1830,152 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     expect(await summary11(f.e.path)).toMatchObject({ assignedTickets: 2 });
     vi.restoreAllMocks();
   }, 40000);
+  // A provider notice with checked evidence and one queued reconciliation job.
+  const reconciliationReady = async (code: string) => {
+    const g = gateway();
+    const f = await evidence(code);
+    const event = notice(f.form.reference);
+    await g.deliver(event).expect(202);
+    await g.process();
+    await extractPending(
+      store,
+      new MediaService(store, config, disk),
+      undefined,
+      100,
+      new AbortController().signal,
+    );
+    await store.rows(
+      `UPDATE automation_jobs SET status='COMPLETED',finished_at=coalesce(finished_at,clock_timestamp()),
+ lease_token=NULL,lease_until=NULL,deadline_at=NULL WHERE definition_code='payment.reconcile' AND status IN ('PENDING','RETRY','RUNNING') RETURNING id`,
+    );
+    await store.rows(
+      "UPDATE automation_definitions SET enabled=true,next_run_at=clock_timestamp()-interval '1 day'*random() WHERE code='payment.reconcile' RETURNING code",
+    );
+    await schedule(store);
+    return f;
+  };
+  const expireLease = (id: string) =>
+    store.rows(
+      "UPDATE automation_jobs SET lease_until=clock_timestamp()-interval '1 second' WHERE id=$1 RETURNING id",
+      id,
+    );
+  const takeOver = async (id: string) => {
+    await recover(store);
+    await store.rows(
+      "UPDATE automation_jobs SET run_after=clock_timestamp() WHERE id=$1 RETURNING id",
+      id,
+    );
+  };
+  const allocation = async (purchaseId: string) => ({
+    approvals: await approvals(purchaseId),
+    tickets: (
+      await store.rows(
+        "SELECT id FROM raffle_tickets WHERE purchase_id=$1 AND status='ASSIGNED'",
+        purchaseId,
+      )
+    ).length,
+  });
+  it("MP16 does not duplicate an allocation when a worker dies after committing", async () => {
+    const f = await reconciliationReady("paykill");
+    const child = await startChild(
+      store,
+      "after",
+      schemaName,
+      "payment.reconcile",
+      opensAt,
+    );
+    await child.kill();
+    const once = await allocation(f.v.purchaseId);
+    expect(once).toEqual({ approvals: 1, tickets: 2 });
+    const id = child.first.jobId;
+    expect(
+      await store.one("SELECT status FROM automation_jobs WHERE id=$1", id),
+    ).toEqual({ status: "RUNNING" });
+    await expireLease(id);
+    await takeOver(id);
+    await new Worker(store, { codes: ["payment.reconcile"] }).once();
+    expect(
+      await store.one("SELECT status FROM automation_jobs WHERE id=$1", id),
+    ).toEqual({ status: "COMPLETED" });
+    expect(await allocation(f.v.purchaseId)).toEqual(once);
+    vi.restoreAllMocks();
+  }, 60000);
+  it("MP16 fences the original worker after its lease is taken over", async () => {
+    const f = await reconciliationReady("paystale");
+    const child = await startChild(
+      store,
+      "stale",
+      schemaName,
+      "payment.reconcile",
+      opensAt,
+    );
+    const id = child.first.jobId;
+    await expireLease(id);
+    await takeOver(id);
+    const next = (await claim(store, "successor", ["payment.reconcile"]))!;
+    expect(next.job.id).toBe(id);
+    const done = child.receive();
+    child.send("go");
+    expect(await done).toMatchObject({
+      error: "LeaseLostError",
+      settled: "LOST",
+    });
+    await child.kill();
+    expect(await allocation(f.v.purchaseId)).toEqual({
+      approvals: 0,
+      tickets: 0,
+    });
+    await handlers["payment.reconcile"]!({
+      store,
+      lease: next,
+      requestId: randomUUID(),
+      signal: new AbortController().signal,
+    });
+    await settleJob(store, next, "COMPLETED");
+    expect(await allocation(f.v.purchaseId)).toEqual({
+      approvals: 1,
+      tickets: 2,
+    });
+    vi.restoreAllMocks();
+  }, 60000);
+  it("MP16 recovers purchase notifications only when that cannot duplicate them", async () => {
+    const row = (await store.one<{ id: string }>(
+      "SELECT id FROM notification_deliveries ORDER BY created_at,id LIMIT 1",
+    ))!;
+    const set = async (status: string) =>
+      (await store.one<{ version: number }>(
+        "UPDATE notification_deliveries SET status=$2,attempts=1,lease_until=NULL,next_attempt_at=NULL,sent_at=CASE WHEN $2='SENT' THEN clock_timestamp() END,version=version+1 WHERE id=$1 RETURNING version",
+        row.id,
+        status,
+      ))!.version;
+    const ask = async (version: number, extra: object = {}) =>
+      (
+        await post("operations/recovery", {
+          targetType: "NOTIFICATION",
+          targetId: row.id,
+          version,
+          reason: "Revision operativa",
+          idempotencyKey: randomUUID(),
+          ...extra,
+        })
+      ).body.data.resultCode;
+    expect(await ask(await set("SENT"))).toBe("ALREADY_DELIVERED");
+    expect(await ask(await set("PERMANENT"))).toBe("PERMANENT_FAILURE");
+    const version = await set("UNCERTAIN");
+    expect(await ask(version)).toBe("CONFIRMATION_REQUIRED");
+    expect(await ask(version + 1, { confirmNotDelivered: true })).toBe(
+      "STALE_VERSION",
+    );
+    expect(await ask(version, { confirmNotDelivered: true })).toBe(
+      "RECOVERY_SCHEDULED",
+    );
+    expect(
+      await store.one(
+        "SELECT status FROM notification_deliveries WHERE id=$1",
+        row.id,
+      ),
+    ).toEqual({ status: "PENDING" });
+  }, 30000);
   it("MP15 sends recompressed or contradicting screenshots to a person", async () => {
     const pattern = Buffer.from(
       Array.from({ length: 64 * 64 }, (_, i) => ((i * 37) % 251) ^ (i >> 7)),

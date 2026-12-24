@@ -66,7 +66,7 @@ function limit(max: number) {
 const accepted = { accepted: true };
 export function adminRoutes(
   c: Config,
-  { db, providers }: IdentityOptions,
+  { db, providers, paymentProviders }: IdentityOptions,
   media: MediaService,
 ) {
   const router = Router(),
@@ -335,6 +335,11 @@ export function adminRoutes(
         ),
       ),
   );
-  router.use(businessRoutes(c, store, media, requirePermission));
+  router.use(
+    businessRoutes(c, store, media, requirePermission, {
+      providers,
+      paymentProviders,
+    }),
+  );
   return router;
 }

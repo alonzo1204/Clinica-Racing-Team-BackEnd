@@ -241,3 +241,24 @@ El OCR local es opcional. Instale Tesseract 5 con el paquete de idioma `spa` y d
 | payment.reconcile | 120 s | 20 | Concilia y deja dudas para revisión |
 
 Las cuatro nacen deshabilitadas. Revisión: `/admin/reconciliation-results`, `/admin/evidence-extractions`, `/admin/provider-events` y `/admin/payment-providers`; confirmar o rechazar sigue en los endpoints de pagos existentes.
+
+## BE-MP-16 · Operación, alertas y recuperación
+
+API en `/admin/operations` (ver openapi.json). Lectura con automation.read, incidentes con automation.manage y recuperación con operations.recover más el permiso del dominio.
+
+### Telegram
+
+Deshabilitado por defecto. Para activarlo (requiere autorización del propietario): crear un bot con BotFather, añadirlo al chat administrativo, y definir en `.env` `TELEGRAM_ENABLED=true`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_IDS` (IDs numéricos separados por coma) y `TELEGRAM_MIN_SEVERITY`. Reiniciar scheduler y worker. No se aceptan comandos entrantes ni destinos por API. No registrar el token.
+
+### Guía de recuperación
+
+1. Consultar `/admin/operations/overview` y el incidente. Reconocerlo indica que alguien lo atiende.
+2. Worker o scheduler caído: reiniciar `npm run automation:worker` y `automation:scheduler`. Los leases vencidos se reasignan solos.
+3. Trabajo fallido: corregir la causa y consultar `/admin/operations/recovery/eligibility`; enviar `POST /admin/operations/recovery` con un UUID nuevo como idempotencyKey y reutilizarlo al reintentar la misma petición.
+4. Envío incierto: comprobar en el proveedor que no llegó antes de enviar `confirmNotDelivered`. Si no se puede comprobar, no reenviar.
+5. Automatización sensible o trabajo incierto: revisar el efecto y usar una ejecución manual autorizada.
+6. Resolver el incidente con un motivo. El historial se conserva.
+
+### OCR real
+
+Instalar Tesseract 5 para Windows (https://tesseract-ocr.github.io/tessdoc/Installation.html) con el idioma Spanish (`spa.traineddata`), definir `OCR_TESSERACT_PATH` con la ruta absoluta de `tesseract.exe` y ejecutar con esa variable `npx vitest run tests/integration/ocr-runtime.test.ts`, que reconoce un comprobante sintético.

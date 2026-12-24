@@ -6,6 +6,7 @@ import { LocalStorage } from "../media/storage.js";
 import { MediaService } from "../media/media.service.js";
 import { tesseract } from "../ocr/engine.js";
 import { handlerCodes } from "./handlers.js";
+import { telegramFrom } from "../operations/telegram.js";
 import { Scheduler, Worker } from "./engine.js";
 // Scheduler and worker run outside the HTTP server and share no memory state.
 async function run() {
@@ -25,11 +26,16 @@ async function run() {
       )
     ).map((r) => r.code);
     if (missing.length) throw new Error("Unregistered automation definitions");
+    const supervision = {
+      log,
+      telegram: telegramFrom(config),
+      ocrPath: config.OCR_TESSERACT_PATH,
+    };
     const loop =
       action === "scheduler"
-        ? new Scheduler(store, { log })
+        ? new Scheduler(store, supervision)
         : new Worker(store, {
-            log,
+            ...supervision,
             ocr: config.OCR_TESSERACT_PATH
               ? tesseract(config.OCR_TESSERACT_PATH)
               : undefined,

@@ -118,3 +118,7 @@ Desarrollo local PostgreSQL 18 en 127.0.0.1:5432, base clinica_racing_team_dev, 
 ## Migración 202612240001-automation
 
 Aditiva. Tablas automation_definitions (10 filas semilla), automation_jobs, automation_runs, automation_commands y automation_incidents; permisos automation.read (owner, auditor) y automation.manage (owner). La reversión se rechaza si existe historial.
+
+## Migración 202612240003-operations
+
+Aditiva salvo la conversión de severidades. Amplía automation_incidents y crea incident_events, automation_processes, recovery_requests, alert_deliveries y alert_attempts (81 tablas), el permiso operations.recover (solo owner) e índices de consulta. La reversión restaura las severidades y se bloquea si existe historial operativo.

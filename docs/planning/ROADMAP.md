@@ -1,6 +1,6 @@
 # Roadmap oficial V2.2
 
-Las dependencias son técnicas. No implican autorización de inicio. Los números de fase se expresan sin prefijo en la columna de dependencias. Los códigos T y D remiten a [DECISIONS](DECISIONS.md). Cada fase requiere alcance aceptado y evidencia de los criterios aplicables. Omitir opciones descartadas y documentar su impacto. MP-15 es el último alcance autorizado. Identidad probada localmente. Proveedores pendientes.
+Las dependencias son técnicas. No implican autorización de inicio. Los números de fase se expresan sin prefijo en la columna de dependencias. Los códigos T y D remiten a [DECISIONS](DECISIONS.md). Cada fase requiere alcance aceptado y evidencia de los criterios aplicables. Omitir opciones descartadas y documentar su impacto. BE-MP-16 es el último alcance autorizado. Identidad probada localmente. Proveedores pendientes.
 
 | MP | Fase | Depende de | Criterio de aceptación futuro o documental | Decisión bloqueante |
 |---|---|---|---|---|
@@ -20,12 +20,8 @@ Las dependencias son técnicas. No implican autorización de inicio. Los número
 | MP-13 | Event Closing, Winners & Reports | 08,10,11 | Cierre reproducible, elegibles congelados, ganador asociado al evento e informe sin doble contabilización. | Implementado con restricciones para múltiples premios y correspondencia externa. |
 | MP-14 | Persistent Automation Engine | 01,03,11,12 | Recuperar tareas tras interrupción, acotar reintentos, impedir finalización por intento vencido. | Implementado y probado localmente. Política de reintentos propuesta; D17 pendiente. |
 | MP-15 | PayCap, OCR & Automated Reconciliation | 11,14 | Validar avisos antes y después, duplicados, ilegibles y ambiguos. Revisión humana de dudas. | Implementado con PayCap en STANDBY y sin proveedor real; OCR real sin evaluar. |
-| MP-16 | Automation Dashboard, Telegram, Provider Monitoring & Recovery | 13,14 y 15 | Mostrar incidentes accionables, métricas conciliadas y recuperación auditada sin efectos repetidos. | D16, D17, Telegram y presupuesto. |
-| MP-17 | Angular Foundation & Design System | 01 y contrato de 02 | En repositorio hermano, navegación básica accesible, cliente de API tipado y estados de error. | T09, SEO y autorización en el frontend. |
-| MP-18 | Public Website & Commercial Catalogs | 17,05,06 y 04/07 | Taller informativo, catálogos móviles, enlaces compartibles y consultas correctas sin publicar ocultos. | Contenido final y contacto comercial. |
-| MP-19 | Raffle Purchase UX & Identity Verification | 17,08–13 | Recorrido completo hasta consulta privada, con pendientes, rechazo y reintento sin duplicación. | D14, D15 y experiencia OTP. |
-| MP-20 | Administrative Frontend | 17,02,03 y módulos aprobados hasta 16 | Menús y acciones por permiso, gestión de publicaciones y revisión de excepciones, autorización real en API. | D16, D17, políticas mínimas. |
-| MP-21 | Integration, Security, Performance & Production Readiness | 01–20 aplicables | Evidencia de integración, concurrencia, permisos, restauración, rendimiento y reversión. Revisión de pendientes antes de liberar. | D18 y validación real de SMS_OTP antes de V1. |
+| BE-MP-16 | Operational Control, Monitoring & Recovery (antes MP-16) | 13,14 y 15 | Incidentes accionables, métricas conciliadas y recuperación auditada sin efectos repetidos. | Telegram real requiere autorización y credenciales. |
+| BE-MP-17 | Backend Final Audit, Integration, Security, Performance & Production Readiness (parte backend del antiguo MP-21) | 01–16 aplicables | Evidencia de integración, concurrencia, permisos, restauración, rendimiento y reversión. Sin permiso de despliegue. No iniciado. | D18 y validación real de SMS_OTP antes de V1. |
 
 Los catálogos y sorteos comparten la base de MP-03 pero son independientes entre sí. La auditoría de seguridad se prevé desde MP-02 y se consolida en MP-03. MP-11 debe persistir la intención de entrega y MP-12 resolver el reenvío mínimo antes de generalizar el motor en MP-14. PayCap y Telegram están aprobados para sus fases. La seguridad y las pruebas acompañan cada fase. MP-21 reúne evidencias, sin otorgar permiso de despliegue.
 
@@ -91,3 +87,17 @@ MP-21:
 - Entrega real mediante proveedores aprobados.
 
 La verificación mediante SMS deberá estar operativa antes del lanzamiento de V1.
+
+## Secuencias independientes (2026-12-24)
+
+Decisión del propietario: backend y frontend tienen secuencias de macroprompts separadas. Los identificadores MP-00 a MP-16 siguen válidos como referencia histórica. Las fases del frontend pertenecen a su propio repositorio y se numeran FE-MP; su numeración y alcance se definen allí. Las menciones anteriores a MP-19, MP-20 y MP-21 en este documento se conservan como historia.
+
+Fases retiradas del roadmap activo del backend (no autorizan implementación):
+
+| MP | Fase | Depende de | Criterio de aceptación futuro o documental | Decisión bloqueante |
+|---|---|---|---|---|
+| MP-17 (histórico) | Angular Foundation & Design System | 01 y contrato de 02 | En repositorio hermano, navegación básica accesible, cliente de API tipado y estados de error. | T09, SEO y autorización en el frontend. |
+| MP-18 (histórico) | Public Website & Commercial Catalogs | 17,05,06 y 04/07 | Taller informativo, catálogos móviles, enlaces compartibles y consultas correctas sin publicar ocultos. | Contenido final y contacto comercial. |
+| MP-19 (histórico) | Raffle Purchase UX & Identity Verification | 17,08–13 | Recorrido completo hasta consulta privada, con pendientes, rechazo y reintento sin duplicación. | D14, D15 y experiencia OTP. |
+| MP-20 (histórico) | Administrative Frontend | 17,02,03 y módulos aprobados hasta 16 | Menús y acciones por permiso, gestión de publicaciones y revisión de excepciones, autorización real en API. | D16, D17, políticas mínimas. |
+| MP-21 (histórico) | Integration, Security, Performance & Production Readiness | 01–20 aplicables | Evidencia de integración, concurrencia, permisos, restauración, rendimiento y reversión. Revisión de pendientes antes de liberar. | D18 y validación real de SMS_OTP antes de V1. |

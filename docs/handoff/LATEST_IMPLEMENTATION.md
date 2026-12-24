@@ -1,3 +1,3 @@
-# MP-15 · Bandeja de proveedores, OCR y conciliación
+# BE-MP-16 · Operación y recuperación
 
-Registro de proveedores con PayCap en standby y adaptador sintético solo para pruebas; bandeja durable autenticada; OCR local Tesseract opcional con analizador determinista y hashes SHA-256 y perceptual; conciliación que delega en el servicio transaccional de MP-11; cuatro automatizaciones nuevas (deshabilitadas al nacer); API administrativa y webhook en OpenAPI; migración aditiva 202612240002. Variables nuevas: OCR_TESSERACT_PATH y PAYCAP_ENABLED (solo false). Sin dependencias nuevas. Google Vision es una frontera sin cliente.
+Motor de MP-14 ampliado con latidos, incidentes por fallo definitivo o incierto y supervisión; módulo operations (métricas, salud, Telegram, recuperación); severidades y ciclo de vida de incidentes; migración 202612240003; contratos OpenAPI. Variables nuevas: TELEGRAM_ENABLED, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_IDS, TELEGRAM_MIN_SEVERITY. Sin dependencias nuevas ni frontend. Cambio de contrato: la severidad de /admin/automation/incidents usa los cuatro niveles nuevos.

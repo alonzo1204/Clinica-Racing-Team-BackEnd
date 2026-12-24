@@ -18,7 +18,7 @@ Los tres usan este repositorio, rama `main`, y el `Dockerfile`. Configurarlos en
 
 | Ajuste | API | Scheduler | Worker |
 |---|---|---|---|
-| Comando de inicio | `npm start` | `npm run start:scheduler` | `npm run start:worker` |
+| Comando de inicio | `node dist/server.js` | `node dist/modules/automation/cli.js scheduler` | `node dist/modules/automation/cli.js worker` |
 | Comando previo | `npm run start:migrate` | ninguno | ninguno |
 | Dominio público | sí | no | no |
 | Healthcheck (300 s) | `/api/v1/health/ready` | ninguno | ninguno |
@@ -26,6 +26,8 @@ Los tres usan este repositorio, rama `main`, y el `Dockerfile`. Configurarlos en
 | Reinicio | On failure | On failure | On failure |
 | Drenaje (`RAILWAY_DEPLOYMENT_DRAINING_SECONDS`) | 20 | 20 | 20 |
 | `DB_POOL_MAX` | 10 | 3 | 5 |
+
+Usar `node` directamente como comando de inicio. Con `npm start`, npm y el shell reciben `SIGTERM` y el proceso no cierra ordenadamente (comprobado en la CI de la imagen).
 
 Scheduler y worker esperan hasta 10 minutos a que las migraciones terminen. No crean trabajos duplicados durante un solapamiento: la base lo impide.
 

@@ -45,20 +45,23 @@ docker run --rm -i -v "$PWD/scripts/smoke-ocr.mjs:/app/smoke-ocr.mjs:ro" "$image
 run() { docker run --network host --env-file /tmp/smoke.env "$@"; }
 
 run --rm "$image" npm run start:migrate
-run -d --name api "$image" npm start
-run -d --name scheduler "$image" npm run start:scheduler
-run -d --name worker "$image" npm run start:worker
+# Node is PID 1 on purpose: behind "npm start", SIGTERM never reaches the
+# graceful shutdown handler.
+run -d --name api "$image" node dist/server.js
+run -d --name scheduler "$image" node dist/modules/automation/cli.js scheduler
+run -d --name worker "$image" node dist/modules/automation/cli.js worker
 
 for path in live ready automation; do
   curl --silent --fail --retry 30 --retry-delay 1 --retry-all-errors \
     "http://127.0.0.1:3000/api/v1/health/$path"
   echo
 done
-docker stats --no-stream --format '{{.Name}} {{.MemUsage}}' api scheduler worker
+memory=$(docker stats --no-stream --format '{{.Name}} {{.MemUsage}}' api scheduler worker)
+echo "$memory"
 
 for name in api scheduler worker; do
   docker stop --time 20 "$name" > /dev/null
   docker logs "$name" 2>&1 | grep -q "shutdown complete"
   test "$(docker inspect -f '{{.State.ExitCode}}' "$name")" != "137"
 done
-echo "image smoke ok"
+echo "::notice title=image smoke::$(grep '^OCR ok' /tmp/smoke.log) | $(echo "$memory" | tr '\n' ' ')"

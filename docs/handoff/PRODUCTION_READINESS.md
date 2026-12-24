@@ -15,9 +15,9 @@
 | Proceso | Comando | Instancias |
 |---|---|---|
 | Migración (antes de arrancar) | `npm run start:migrate` | una vez |
-| API | `npm start` | 1 (límites en memoria) |
-| Scheduler | `npm run start:scheduler` | 1 |
-| Worker | `npm run start:worker` | 1 o más |
+| API | `node dist/server.js` | 1 (límites en memoria) |
+| Scheduler | `node dist/modules/automation/cli.js scheduler` | 1 |
+| Worker | `node dist/modules/automation/cli.js worker` | 1 o más |
 
 El Dockerfile arranca solo la API; scheduler, worker y migración usan la misma imagen con otro comando. La imagen se construye y arranca en el trabajo `image` de CI. Primer administrador: `node dist/modules/identity/bootstrap.js` con el JSON por entrada estándar.
 

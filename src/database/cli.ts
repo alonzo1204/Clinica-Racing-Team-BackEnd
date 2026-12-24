@@ -11,6 +11,15 @@ async function run() {
   // Reverting or seeding a cloud database is never a supported operation.
   if ((action === "undo" || action === "seed") && !local)
     throw new Error("Refused outside a local database");
+  // .env may point the application at a cloud database; changing its schema
+  // still takes a variable typed for that run.
+  if (
+    action === "migrate" &&
+    !local &&
+    !onRailway &&
+    process.env.ALLOW_REMOTE_DATABASE !== "true"
+  )
+    throw new Error("Remote migration not authorized");
   const db = connect({
     ...config,
     // The migration lock holds one connection while migrations use others.

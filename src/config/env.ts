@@ -219,7 +219,11 @@ export function parseConfig(
     throw Error("Database TLS required");
   // A workstation must never reach a cloud database by accident: the host
   // decides, not the environment name.
-  if (c.NODE_ENV === "development" && !isLoopback(c.DB_HOST))
+  if (
+    c.NODE_ENV === "development" &&
+    !isLoopback(c.DB_HOST) &&
+    values.ALLOW_REMOTE_DATABASE !== "true"
+  )
     throw Error("Development requires a local database");
   if (
     c.EMAIL_ENABLED &&
@@ -262,11 +266,9 @@ export function assertHostAllowed(
 }
 export function readConfig() {
   const file = process.env.NODE_ENV === "test" ? ".env.test" : ".env";
-  return assertHostAllowed(
-    parseConfig({
-      ...(existsSync(file) ? parseEnv(readFileSync(file, "utf8")) : {}),
-      ...process.env,
-    }),
-    process.env,
-  );
+  const values = {
+    ...(existsSync(file) ? parseEnv(readFileSync(file, "utf8")) : {}),
+    ...process.env,
+  };
+  return assertHostAllowed(parseConfig(values), values);
 }

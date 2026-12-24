@@ -35,6 +35,17 @@ describe("database environment isolation", () => {
         }),
       ).toThrow("local database");
   });
+  it("lets development reach a cloud database only when asked", () => {
+    expect(() =>
+      parseConfig({
+        ...cloud,
+        NODE_ENV: "development",
+        DB_HOST: "proxy.example.test",
+        DB_NAME: "railway",
+        ALLOW_REMOTE_DATABASE: "true",
+      }),
+    ).not.toThrow();
+  });
   it("allows the private network without TLS and nothing else", () => {
     expect(() => parseConfig(cloud)).not.toThrow();
     expect(() =>

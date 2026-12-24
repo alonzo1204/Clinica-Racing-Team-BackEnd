@@ -9,6 +9,9 @@
   "scripts": {
     "admin:bootstrap": "tsx src/modules/identity/bootstrap.ts",
     "dev": "tsx watch src/server.ts",
+    "dev:local": "tsx watch --env-file=.env.local src/server.ts",
+    "start:local": "node --env-file=.env.local dist/server.js",
+    "db:migrate:local": "tsx --env-file=.env.local src/database/cli.ts migrate",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
     "start:scheduler": "node dist/modules/automation/cli.js scheduler",

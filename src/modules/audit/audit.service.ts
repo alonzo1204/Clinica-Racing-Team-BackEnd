@@ -55,6 +55,9 @@ export const filters = z
         "featured_policy",
         "motorcycle_model",
         "motorcycle_listing",
+        "automation_command",
+        "automation_job",
+        "automation_incident",
       ])
       .optional(),
     resourceId: z.uuid().optional(),
@@ -171,10 +174,15 @@ export type Trace =
         | "checkout.expiry"
         | "checkout.receipt"
         | "media.cleanup"
-        | "media.integrity";
+        | "media.integrity"
+        | "automation.scheduler"
+        | "automation.worker";
       requestId: string;
     };
 const catalogFields = {
+  automation_command: [],
+  automation_job: [],
+  automation_incident: [],
   payment_approval: [],
   payment_movement: [],
   purchase_access: [],

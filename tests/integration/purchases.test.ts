@@ -1461,10 +1461,10 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     await store.rows(
       "UPDATE brands SET description='Editorial' WHERE slug='honda' RETURNING id",
     );
-    expect((await importCatalog(store)).created).toBe(36);
+    expect((await importCatalog(store)).created).toBe(149);
     expect((await importCatalog(store)).created).toBe(0);
-    expect((await importCatalog(store, 10, true)).created).toBe(5);
-    expect((await importCatalog(store, 10, true)).created).toBe(0);
+    expect((await importCatalog(store, 50, true)).created).toBe(18);
+    expect((await importCatalog(store, 50, true)).created).toBe(0);
     expect(
       await store.one("SELECT description FROM brands WHERE slug='honda'"),
     ).toEqual({ description: "Editorial" });

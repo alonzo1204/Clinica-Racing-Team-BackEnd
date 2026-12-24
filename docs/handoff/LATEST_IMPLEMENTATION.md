@@ -1,3 +1,3 @@
-# MP-13 · E19, E20, F08, F09, F17
+# MP-14 · Motor persistente y catálogo lote 2
 
-Cierre conciliado, emisión LEGACY, conjunto congelado, ganador interno único, evidencia externa pendiente y CSV. Ocho operaciones nuevas. Migración 202612230012-closing. Importación incremental y reglas de continuidad en AGENTS.md. [Fuentes y comandos](../data/CATALOG_SOURCES.md). Sin dependencias nuevas, cambios de frontend ni migraciones publicadas.
+Módulo automation (scheduler, worker, 10 handlers, API de 13 operaciones, incidencias), migración 202612240001-automation, OpenAPI, respaldo apto para Programador de tareas y puerto configurable, MediaService.verify, applyLifecycle extraído del editor de sorteos. Catálogo lote 2 en data/catalog/mp14 integrado en el importador existente (límite por defecto 200). Sin dependencias nuevas.

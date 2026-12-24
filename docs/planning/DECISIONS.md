@@ -115,3 +115,11 @@ V2.2. Propuestas revisables de MP-12 para F11, F12 y F15. Desafío de cinco minu
 ## MP-13 · V2.2
 
 Autorización expresa para desarrollo permanente y lotes incrementales. La primera revisión prioriza trazabilidad, sin importar precios externos ni simular ventas en desarrollo. E19 y E20 quedan restringidos por modalidad. Quedan por aprobar múltiples victorias, correspondencia externa, desempates, resolución de pagos tardíos, publicación de evidencia y protocolo de verificabilidad pública. No hay política de reembolsos implícita.
+
+## MP-14 (2026-12-24)
+
+- Cola propia en PostgreSQL, sin Redis ni dependencias nuevas.
+- Frecuencias y límites: propuesta revisable de D17, descrita en README.
+- Envío y emisión LEGACY deshabilitados hasta autorización.
+- Catálogo lote 2: investigación externa entregada como archivos en data/catalog/mp14. Dominios en lista explícita en código; el importador no descarga nada.
+- El esquema no admite disponibilidad desconocida: los productos nuevos quedan OUT_OF_STOCK, en DRAFT, con la nota "Disponibilidad y precio por confirmar".

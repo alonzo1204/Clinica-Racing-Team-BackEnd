@@ -21,3 +21,7 @@ Clasificación BOTH para [Honda](https://powersports.honda.com/en/faqs), [Yamaha
 - Las compras, clientes, movimientos, tickets, notificaciones y reportes sintéticos se preparan solo en tests/integration/purchases.test.ts con PostgreSQL de pruebas. Nunca importar esas identidades o ventas en desarrollo.
 
 Quedan por ampliar fabricantes, mercado peruano, variantes, códigos comerciales y fotografías con licencia. No se trasladan datos entre mercados.
+
+## Lote 2 (MP-14, consultado 2026-12-24)
+
+Archivos en data/catalog/mp14 (ver RESEARCH_SUMMARY.md allí para pendientes por registro y sources.json para las 106 fuentes). 21 marcas de motocicleta, 20 de producto, 46 modelos o variantes, 26 productos y 13 fichas DEMO de mercado PE. Sin precios, stock, compatibilidades ni imágenes. La investigación la realizó una herramienta externa y las fuentes no se han comprobado de nuevo desde el repositorio: revisar antes de publicar, en especial los registros VERIFIED_OFFICIAL_SPEC_PARTIAL.

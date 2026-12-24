@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 import { UniqueConstraintError } from "sequelize";
 import { ConflictError, ValidationError } from "../../shared/errors/http.js";
-import { AuditService } from "../audit/audit.service.js";
+import {
+  AuditService,
+  type Trace as AuditTrace,
+} from "../audit/audit.service.js";
 import { authorize } from "../identity/accounts.js";
 import type { Actor } from "../identity/sessions.js";
 import type { Store } from "../identity/store.js";
@@ -232,6 +235,34 @@ async function writeTerms(
   });
   return after;
 }
+// Shared by the administrative editor and the scheduled lifecycle automations.
+export async function applyLifecycle(
+  tx: Store,
+  old: EventRow,
+  op: Command,
+  at: Date,
+  trace: AuditTrace,
+) {
+  const activity =
+    (op === "cancel" || op === "archive") &&
+    !!(await tx.one(
+      "SELECT id FROM purchases WHERE event_id=$1 LIMIT 1",
+      old.id,
+    ));
+  if (op === "archive" && activity) throw new ConflictError();
+  const data = transition(old, op, at, activity);
+  await save(tx, "raffle_events", { ...data, last_action: op }, old.id);
+  const after = await eventById(tx, old.id, at);
+  await AuditService.record(tx, trace, {
+    resource: "raffle_lifecycle",
+    action: `raffle_lifecycle.${op}`,
+    id: old.id,
+    before: old,
+    after,
+    fields: ["state", "published"],
+  });
+  return after;
+}
 export async function edit(
   store: Store,
   actor: Actor,
@@ -316,25 +347,7 @@ export async function edit(
         op === "publishTerms"
       )
         throw new ValidationError();
-      const activity =
-        (op === "cancel" || op === "archive") &&
-        !!(await tx.one(
-          "SELECT id FROM purchases WHERE event_id=$1 LIMIT 1",
-          old.id,
-        ));
-      if (op === "archive" && activity) throw new ConflictError();
-      const data = transition(old, op, at, activity);
-      await save(tx, "raffle_events", { ...data, last_action: op }, old.id);
-      const after = await eventById(tx, old.id, at);
-      await AuditService.record(tx, trace, {
-        resource: "raffle_lifecycle",
-        action: `raffle_lifecycle.${op}`,
-        id: old.id,
-        before: old,
-        after,
-        fields: ["state", "published"],
-      });
-      return after;
+      return applyLifecycle(tx, old, op, at, trace);
     });
   } catch (e) {
     if (e instanceof UniqueConstraintError) throw new ConflictError();

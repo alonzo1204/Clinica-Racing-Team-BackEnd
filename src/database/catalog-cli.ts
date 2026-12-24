@@ -28,7 +28,7 @@ async function main() {
       console.log(
         await importCatalog(
           store,
-          Number(process.argv[3] ?? 100),
+          Number(process.argv[3] ?? 200),
           action === "demo",
         ),
       );

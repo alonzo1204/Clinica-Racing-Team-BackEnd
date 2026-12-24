@@ -1,6 +1,6 @@
 # Roadmap oficial V2.2
 
-Las dependencias son técnicas. No implican autorización de inicio. Los números de fase se expresan sin prefijo en la columna de dependencias. Los códigos T y D remiten a [DECISIONS](DECISIONS.md). Cada fase requiere alcance aceptado y evidencia de los criterios aplicables. Omitir opciones descartadas y documentar su impacto. MP-13 es el último alcance autorizado. Identidad probada localmente. Proveedores pendientes.
+Las dependencias son técnicas. No implican autorización de inicio. Los números de fase se expresan sin prefijo en la columna de dependencias. Los códigos T y D remiten a [DECISIONS](DECISIONS.md). Cada fase requiere alcance aceptado y evidencia de los criterios aplicables. Omitir opciones descartadas y documentar su impacto. MP-14 es el último alcance autorizado. Identidad probada localmente. Proveedores pendientes.
 
 | MP | Fase | Depende de | Criterio de aceptación futuro o documental | Decisión bloqueante |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@ Las dependencias son técnicas. No implican autorización de inicio. Los número
 | MP-11 | Payment Validation & Reconciliation | 09,10 | Aprobación atómica, movimiento irrepetible, rechazo trazable y salida durable sin envío dentro de la transacción. | Implementado y probado localmente. Pendientes política de tardíos y fuente real MP-15. |
 | MP-12 | Private Ticket Access & Notifications | 11 | Aislamiento de compradores, acceso temporal o autenticado y reenvío sin nueva emisión. | Implementado y probado localmente. D15 y canales reales pendientes. |
 | MP-13 | Event Closing, Winners & Reports | 08,10,11 | Cierre reproducible, elegibles congelados, ganador asociado al evento e informe sin doble contabilización. | Implementado con restricciones para múltiples premios y correspondencia externa. |
-| MP-14 | Persistent Automation Engine | 01,03,11,12 | Recuperar tareas tras interrupción, acotar reintentos, impedir finalización por intento vencido. | D17 y política de reintentos. |
+| MP-14 | Persistent Automation Engine | 01,03,11,12 | Recuperar tareas tras interrupción, acotar reintentos, impedir finalización por intento vencido. | Implementado y probado localmente. Política de reintentos propuesta; D17 pendiente. |
 | MP-15 | PayCap, OCR & Automated Reconciliation | 11,14 | Validar avisos antes y después, duplicados, ilegibles y ambiguos. Revisión humana de dudas. | Contrato PayCap, evidencia, evaluación OCR. |
 | MP-16 | Automation Dashboard, Telegram, Provider Monitoring & Recovery | 13,14 y 15 | Mostrar incidentes accionables, métricas conciliadas y recuperación auditada sin efectos repetidos. | D16, D17, Telegram y presupuesto. |
 | MP-17 | Angular Foundation & Design System | 01 y contrato de 02 | En repositorio hermano, navegación básica accesible, cliente de API tipado y estados de error. | T09, SEO y autorización en el frontend. |

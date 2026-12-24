@@ -254,8 +254,13 @@ export class MediaService {
       throw new ServiceUnavailableError();
     }
   }
-  private async fail(id: string, trace: Trace, from: "pending" | "available") {
-    await this.store.atomic(async (tx) => {
+  private async fail(
+    id: string,
+    trace: Trace,
+    from: "pending" | "available",
+    store = this.store,
+  ) {
+    await store.atomic(async (tx) => {
       const row = await requireAsset(tx, id, true);
       if (row.status !== from) return;
       await tx.rows(
@@ -370,6 +375,48 @@ export class MediaService {
       });
       return true;
     });
+  }
+  // Scheduled integrity sweep. Only counts are reported, never file contents.
+  async verify(limit = 25, store = this.store) {
+    const storage = this.provider();
+    const trace = {
+      process: "media.integrity",
+      requestId: randomUUID(),
+    } as const;
+    const rows = await this.store.rows<Asset>(
+      "SELECT * FROM media_assets WHERE status='available' ORDER BY random() LIMIT $1",
+      limit,
+    );
+    let broken = 0;
+    for (const row of rows) {
+      const names: readonly Variant[] =
+        row.visibility === "private" ? ["original"] : variants;
+      let intact = true;
+      for (const v of names) {
+        const expected =
+          row.visibility === "private"
+            ? row.checksum
+            : row.variants[v]?.checksum;
+        try {
+          intact =
+            !!expected &&
+            checksum(await storage.read(key(row, v))) === expected;
+        } catch (e) {
+          if (
+            !(e instanceof NotFoundError) &&
+            (e as NodeJS.ErrnoException).code !== "ENOENT"
+          )
+            throw e;
+          intact = false;
+        }
+        if (!intact) break;
+      }
+      if (!intact) {
+        await this.fail(row.id, trace, "available", store);
+        broken++;
+      }
+    }
+    return { checked: rows.length, broken };
   }
   async cleanup() {
     this.provider();

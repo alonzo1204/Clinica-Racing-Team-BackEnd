@@ -1,0 +1,647 @@
+{
+  "meta": {
+    "batch": "MP-14",
+    "checkedOn": "2026-12-24",
+    "targetCap": 24,
+    "existingBatch1ProductCapableCount": 4,
+    "newProductBrandsCount": 20,
+    "projectedTotalProductCapableCount": 24,
+    "notes": "Las 4 marcas válidas para productos en lote 1 (Honda, Kawasaki, Yamaha como BOTH; K&N como PRODUCT) NO se duplican en records."
+  },
+  "existingBatch1": [
+    {
+      "key": "honda",
+      "name": "Honda",
+      "classification": "BOTH",
+      "market": "US",
+      "checkedOn": "2026-12-23",
+      "sourceUrl": "https://powersports.honda.com/en/faqs"
+    },
+    {
+      "key": "kawasaki",
+      "name": "Kawasaki",
+      "classification": "BOTH",
+      "market": "US",
+      "checkedOn": "2026-12-23",
+      "sourceUrl": "https://www.kawasaki.com/en-us/owner-center/parts"
+    },
+    {
+      "key": "yamaha",
+      "name": "Yamaha",
+      "classification": "BOTH",
+      "market": "EU",
+      "checkedOn": "2026-12-23",
+      "sourceUrl": "https://www.yamaha-motor.eu/gb/en/service-support/parts-catalogue/"
+    },
+    {
+      "key": "k-n",
+      "name": "K&N",
+      "classification": "PRODUCT",
+      "market": "US",
+      "checkedOn": "2026-12-23",
+      "sourceUrl": "https://www.knfilters.com/kn-303-oil-filter"
+    }
+  ],
+  "records": [
+    {
+      "naturalKey": "brand:brembo",
+      "key": "brembo",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-brembo"
+      ],
+      "payload": {
+        "name": "Brembo",
+        "slug": "brembo",
+        "classification": "PRODUCT",
+        "description": "Especialista italiano en sistemas de freno: bombas, pinzas, discos y pastillas.",
+        "logoId": null,
+        "website": "https://www.bremboparts.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:motul",
+      "key": "motul",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-motul"
+      ],
+      "payload": {
+        "name": "Motul",
+        "slug": "motul",
+        "classification": "PRODUCT",
+        "description": "Fabricante francés de lubricantes y fluidos de alto rendimiento para motocicletas.",
+        "logoId": null,
+        "website": "https://www.motul.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:liqui-moly",
+      "key": "liqui-moly",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-liqui-moly"
+      ],
+      "payload": {
+        "name": "Liqui Moly",
+        "slug": "liqui-moly",
+        "classification": "PRODUCT",
+        "description": "Fabricante alemán de aceites, aditivos y productos de mantenimiento para moto.",
+        "logoId": null,
+        "website": "https://www.liqui-moly.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:ngk",
+      "key": "ngk",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "US",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-ngk"
+      ],
+      "payload": {
+        "name": "NGK",
+        "slug": "ngk",
+        "classification": "PRODUCT",
+        "description": "Fabricante de bujías y sensores de encendido para motocicletas.",
+        "logoId": null,
+        "website": "https://www.ngk.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:did",
+      "key": "did",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "US",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-did"
+      ],
+      "payload": {
+        "name": "D.I.D",
+        "slug": "did",
+        "classification": "PRODUCT",
+        "description": "Fabricante japonés de cadenas de transmisión de alta resistencia.",
+        "logoId": null,
+        "website": "https://www.didchain.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:pirelli",
+      "key": "pirelli",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-pirelli"
+      ],
+      "payload": {
+        "name": "Pirelli",
+        "slug": "pirelli",
+        "classification": "PRODUCT",
+        "description": "Fabricante italiano de neumáticos deportivos, touring y de competición.",
+        "logoId": null,
+        "website": "https://www.pirelli.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:dunlop",
+      "key": "dunlop",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "US",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-dunlop"
+      ],
+      "payload": {
+        "name": "Dunlop",
+        "slug": "dunlop",
+        "classification": "PRODUCT",
+        "description": "Fabricante de neumáticos deportivos, sport-touring y adventure.",
+        "logoId": null,
+        "website": "https://www.dunlopmotorcycletires.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:supersprox",
+      "key": "supersprox",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-supersprox"
+      ],
+      "payload": {
+        "name": "Supersprox",
+        "slug": "supersprox",
+        "classification": "PRODUCT",
+        "description": "Fabricante de coronas híbridas Stealth y piñones de acero para transmisión.",
+        "logoId": null,
+        "website": "https://www.supersprox.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:healtech",
+      "key": "healtech",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-healtech"
+      ],
+      "payload": {
+        "name": "HealTech Electronics",
+        "slug": "healtech",
+        "classification": "PRODUCT",
+        "description": "Fabricante europeo de quickshifters, indicadores de marcha y electrónica moto.",
+        "logoId": null,
+        "website": "https://www.healtech-electronics.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:akrapovic",
+      "key": "akrapovic",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-akrapovic"
+      ],
+      "payload": {
+        "name": "Akrapovič",
+        "slug": "akrapovic",
+        "classification": "PRODUCT",
+        "description": "Fabricante esloveno de sistemas de escape de alto rendimiento.",
+        "logoId": null,
+        "website": "https://www.akrapovic.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:ohlins",
+      "key": "ohlins",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-ohlins"
+      ],
+      "payload": {
+        "name": "Öhlins",
+        "slug": "ohlins",
+        "classification": "PRODUCT",
+        "description": "Fabricante sueco de suspensiones y amortiguadores de dirección.",
+        "logoId": null,
+        "website": "https://www.ohlins.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:jt-sprockets",
+      "key": "jt-sprockets",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-jt-sprockets"
+      ],
+      "payload": {
+        "name": "JT Sprockets",
+        "slug": "jt-sprockets",
+        "classification": "PRODUCT",
+        "description": "Fabricante de piñones y coronas de acero y aluminio para motocicletas.",
+        "logoId": null,
+        "website": "https://www.jtsprockets.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:michelin",
+      "key": "michelin",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-michelin"
+      ],
+      "payload": {
+        "name": "Michelin",
+        "slug": "michelin",
+        "classification": "PRODUCT",
+        "description": "Fabricante francés de neumáticos para motocicleta.",
+        "logoId": null,
+        "website": "https://www.michelin.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:castrol",
+      "key": "castrol",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-castrol"
+      ],
+      "payload": {
+        "name": "Castrol",
+        "slug": "castrol",
+        "classification": "PRODUCT",
+        "description": "Fabricante global de lubricantes y fluidos Power1 para motocicletas.",
+        "logoId": null,
+        "website": "https://www.castrol.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:hiflofiltro",
+      "key": "hiflofiltro",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-hiflofiltro"
+      ],
+      "payload": {
+        "name": "Hiflofiltro",
+        "slug": "hiflofiltro",
+        "classification": "PRODUCT",
+        "description": "Fabricante de filtros de aceite y aire con especificación equivalente OEM.",
+        "logoId": null,
+        "website": "https://www.hiflofiltro.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:ebc-brakes",
+      "key": "ebc-brakes",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-ebc-brakes"
+      ],
+      "payload": {
+        "name": "EBC Brakes",
+        "slug": "ebc-brakes",
+        "classification": "PRODUCT",
+        "description": "Fabricante británico de pastillas y discos de freno para motocicleta.",
+        "logoId": null,
+        "website": "https://www.ebcbrakes.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:yuasa",
+      "key": "yuasa",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "US",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-yuasa"
+      ],
+      "payload": {
+        "name": "Yuasa",
+        "slug": "yuasa",
+        "classification": "PRODUCT",
+        "description": "Fabricante de baterías AGM, gel y convencionales para motocicletas.",
+        "logoId": null,
+        "website": "https://www.yuasabatteries.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:alpinestars",
+      "key": "alpinestars",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-alpinestars"
+      ],
+      "payload": {
+        "name": "Alpinestars",
+        "slug": "alpinestars",
+        "classification": "PRODUCT",
+        "description": "Fabricante de equipamiento técnico, guantes y protecciones para piloto.",
+        "logoId": null,
+        "website": "https://www.alpinestars.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:dainese",
+      "key": "dainese",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-dainese"
+      ],
+      "payload": {
+        "name": "Dainese",
+        "slug": "dainese",
+        "classification": "PRODUCT",
+        "description": "Fabricante italiano de equipamiento, indumentaria y protección para motociclistas.",
+        "logoId": null,
+        "website": "https://www.dainese.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:shoei",
+      "key": "shoei",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "EU",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-prod-shoei"
+      ],
+      "payload": {
+        "name": "Shoei",
+        "slug": "shoei",
+        "classification": "PRODUCT",
+        "description": "Fabricante japonés de cascos integrales y modulares de gama alta.",
+        "logoId": null,
+        "website": "https://www.shoei-europe.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "confirmación de distribuidor autorizado oficial en Perú cuando corresponda"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    }
+  ]
+}

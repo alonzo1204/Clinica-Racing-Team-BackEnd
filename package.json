@@ -27,7 +27,10 @@
     "db:seed:demo": "tsx src/database/catalog-cli.ts demo",
     "db:catalog:status": "tsx src/database/catalog-cli.ts status",
     "db:catalog:verify": "tsx src/database/catalog-cli.ts verify",
-    "db:catalog:sources": "tsx src/database/catalog-cli.ts sources"
+    "db:catalog:sources": "tsx src/database/catalog-cli.ts sources",
+    "automation:scheduler": "tsx src/modules/automation/cli.ts scheduler",
+    "automation:worker": "tsx src/modules/automation/cli.ts worker",
+    "db:backup": "node scripts/backup-dev.mjs"
   },
   "dependencies": {
     "argon2": "^0.44.0",

@@ -1,3 +1,4 @@
+import { adminAutomation } from "./automation/routes.js";
 import { adminClosing, publicResults } from "./closing/routes.js";
 import { adminDelivery } from "./delivery/routes.js";
 import { adminFinance } from "./finance/routes.js";
@@ -199,6 +200,7 @@ export function businessRoutes(
         ),
       ),
   );
+  r.use(adminAutomation(store, permit, label));
   r.use(adminClosing(store, permit, label));
   r.use(adminDelivery(store, permit, label));
   r.use(adminFinance(store, permit, label));

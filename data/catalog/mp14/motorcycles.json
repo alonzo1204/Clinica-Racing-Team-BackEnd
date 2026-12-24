@@ -1,0 +1,2272 @@
+{
+  "meta": {
+    "batch": "MP-14",
+    "checkedOn": "2026-12-24",
+    "targetRange": "30-50",
+    "existingBatch1ModelsCount": 5,
+    "newModelsCount": 46,
+    "projectedTotalModelsCount": 51,
+    "notes": "Todos los registros permanecen en DRAFT. Especificaciones no verificadas quedan omitidas y documentadas en pendingFields."
+  },
+  "existingBatch1": [
+    {
+      "key": "honda-rebel-500-abs-us-2025",
+      "brandKey": "honda",
+      "name": "Rebel 500",
+      "variant": "ABS",
+      "market": "US",
+      "year": 2025
+    },
+    {
+      "key": "honda-cbr500r-us-2025",
+      "brandKey": "honda",
+      "name": "CBR500R",
+      "variant": null,
+      "market": "US",
+      "year": 2025
+    },
+    {
+      "key": "kawasaki-ninja-500-us-2025",
+      "brandKey": "kawasaki",
+      "name": "Ninja 500",
+      "variant": null,
+      "market": "US",
+      "year": 2025
+    },
+    {
+      "key": "yamaha-mt-07-manual-eu-2025",
+      "brandKey": "yamaha",
+      "name": "MT-07",
+      "variant": "Manual",
+      "market": "EU",
+      "year": 2025
+    },
+    {
+      "key": "yamaha-mt-07-y-amt-eu-2025",
+      "brandKey": "yamaha",
+      "name": "MT-07",
+      "variant": "Y-AMT",
+      "market": "EU",
+      "year": 2025
+    }
+  ],
+  "records": [
+    {
+      "naturalKey": "model:kawasaki-ninja-zx-6r-eu-2025",
+      "key": "kawasaki-ninja-zx-6r-eu-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "EU",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-kawasaki-ninja-zx-6r-eu-2025"
+      ],
+      "payload": {
+        "brandKey": "kawasaki",
+        "name": "Ninja ZX-6R",
+        "slug": "kawasaki-ninja-zx-6r-eu-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "SUPERSPORT",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 636,
+          "cylinders": 4,
+          "engineConfiguration": "Tetracilíndrico en línea DOHC",
+          "cooling": "Líquida",
+          "powerKw": 91,
+          "powerRpm": 13000,
+          "torqueNm": 69,
+          "torqueRpm": 10800,
+          "gears": 6,
+          "weightKg": 198,
+          "weightType": "CURB",
+          "seatHeightMm": 830
+        }
+      },
+      "pendingFields": [
+        "tankLitres",
+        "wheelbaseMm",
+        "frontBrakes",
+        "rearBrakes",
+        "frontTyre",
+        "rearTyre",
+        "homologación Perú"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:kawasaki-z900-eu-2025",
+      "key": "kawasaki-z900-eu-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "EU",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-kawasaki-z900-eu-2025"
+      ],
+      "payload": {
+        "brandKey": "kawasaki",
+        "name": "Z900",
+        "slug": "kawasaki-z900-eu-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "NAKED",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 948,
+          "cylinders": 4,
+          "engineConfiguration": "Cuatro cilindros en línea",
+          "cooling": "Líquida",
+          "powerKw": 91.7,
+          "powerRpm": 9500,
+          "torqueNm": 97.4,
+          "torqueRpm": 7700,
+          "gears": 6,
+          "weightKg": 213,
+          "weightType": "CURB",
+          "seatHeightMm": 830
+        }
+      },
+      "pendingFields": [
+        "tankLitres",
+        "wheelbaseMm",
+        "frontBrakes",
+        "rearBrakes",
+        "frontTyre",
+        "rearTyre",
+        "homologación Perú"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:kawasaki-ninja-650-eu-2025",
+      "key": "kawasaki-ninja-650-eu-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "EU",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-kawasaki-ninja-650-eu-2025"
+      ],
+      "payload": {
+        "brandKey": "kawasaki",
+        "name": "Ninja 650",
+        "slug": "kawasaki-ninja-650-eu-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "SPORT",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 649,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico paralelo",
+          "cooling": "Líquida",
+          "powerKw": 50.2,
+          "powerRpm": 8000,
+          "torqueNm": 64,
+          "torqueRpm": 6700,
+          "gears": 6,
+          "seatHeightMm": 790
+        }
+      },
+      "pendingFields": [
+        "weightKg (varía según versión ABS/mercado)",
+        "tankLitres",
+        "frontBrakes",
+        "rearBrakes",
+        "frontTyre",
+        "rearTyre"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:kawasaki-versys-650-eu-2025",
+      "key": "kawasaki-versys-650-eu-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "EU",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-kawasaki-versys-650-eu-2025"
+      ],
+      "payload": {
+        "brandKey": "kawasaki",
+        "name": "Versys 650",
+        "slug": "kawasaki-versys-650-eu-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "ADVENTURE",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 649,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico paralelo",
+          "cooling": "Líquida",
+          "powerKw": 49,
+          "powerRpm": 8500,
+          "torqueNm": 61,
+          "torqueRpm": 7000,
+          "gears": 6,
+          "weightKg": 219,
+          "weightType": "CURB",
+          "seatHeightMm": 845
+        }
+      },
+      "pendingFields": [
+        "tankLitres",
+        "wheelbaseMm",
+        "frontBrakes",
+        "rearBrakes",
+        "frontTyre",
+        "rearTyre",
+        "homologación Perú"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:yamaha-mt-03-us-2025",
+      "key": "yamaha-mt-03-us-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "US",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-yamaha-mt-03-us-2025"
+      ],
+      "payload": {
+        "brandKey": "yamaha",
+        "name": "MT-03",
+        "slug": "yamaha-mt-03-us-2025",
+        "generation": null,
+        "variant": "ABS",
+        "segment": "NAKED",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 321,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico en línea DOHC",
+          "cooling": "Líquida",
+          "powerKw": 30.9,
+          "powerRpm": 10750,
+          "torqueNm": 29.5,
+          "torqueRpm": 9000,
+          "gears": 6,
+          "seatHeightMm": 780,
+          "abs": true
+        }
+      },
+      "pendingFields": [
+        "weightKg (167-169 kg según mercado, pendiente confirmación exacta PE)",
+        "URL exacta año 2025"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:yamaha-mt-09-eu-2025",
+      "key": "yamaha-mt-09-eu-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "EU",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-yamaha-mt-09-eu-2025"
+      ],
+      "payload": {
+        "brandKey": "yamaha",
+        "name": "MT-09",
+        "slug": "yamaha-mt-09-eu-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "NAKED",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 890,
+          "cylinders": 3,
+          "engineConfiguration": "Tricilíndrico CP3",
+          "cooling": "Líquida",
+          "powerKw": 87.5,
+          "powerRpm": 10000,
+          "torqueNm": 93,
+          "torqueRpm": 7000,
+          "gears": 6,
+          "seatHeightMm": 825
+        }
+      },
+      "pendingFields": [
+        "weightKg (193-194 kg según variante Manual/Y-AMT/SP)",
+        "URL exacta MY2025"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:yamaha-yzf-r3-us-2025",
+      "key": "yamaha-yzf-r3-us-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "US",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-yamaha-yzf-r3-us-2025"
+      ],
+      "payload": {
+        "brandKey": "yamaha",
+        "name": "YZF-R3",
+        "slug": "yamaha-yzf-r3-us-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "SPORT",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 321,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico DOHC",
+          "cooling": "Líquida",
+          "powerKw": 30.9,
+          "powerRpm": 10750,
+          "torqueNm": 29.5,
+          "torqueRpm": 9000,
+          "gears": 6,
+          "weightKg": 169,
+          "weightType": "WET",
+          "seatHeightMm": 780,
+          "abs": true
+        }
+      },
+      "pendingFields": [
+        "URL exacta MY2025",
+        "tankLitres",
+        "frontTyre",
+        "rearTyre"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:yamaha-yzf-r7-global-2025",
+      "key": "yamaha-yzf-r7-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "GLOBAL",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-yamaha-yzf-r7-global-2025"
+      ],
+      "payload": {
+        "brandKey": "yamaha",
+        "name": "YZF-R7",
+        "slug": "yamaha-yzf-r7-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "SUPERSPORT",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 689,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico CP2",
+          "cooling": "Líquida",
+          "powerKw": 54,
+          "powerRpm": 8750,
+          "torqueNm": 67,
+          "torqueRpm": 6500,
+          "gears": 6,
+          "weightKg": 188,
+          "weightType": "WET",
+          "seatHeightMm": 835
+        }
+      },
+      "pendingFields": [
+        "URL exacta MY2025",
+        "frontBrakes",
+        "rearBrakes",
+        "frontTyre",
+        "rearTyre"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:yamaha-tenere-700-eu-2025",
+      "key": "yamaha-tenere-700-eu-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "EU",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-yamaha-tenere-700-eu-2025"
+      ],
+      "payload": {
+        "brandKey": "yamaha",
+        "name": "Ténéré 700",
+        "slug": "yamaha-tenere-700-eu-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "ADVENTURE",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 689,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico CP2",
+          "cooling": "Líquida",
+          "powerKw": 54,
+          "powerRpm": 9000,
+          "torqueNm": 68,
+          "torqueRpm": 6500,
+          "gears": 6,
+          "seatHeightMm": 875
+        }
+      },
+      "pendingFields": [
+        "weightKg (varía según mercado: 205 kg EU / ~208 kg US)",
+        "URL exacta MY2025"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:yamaha-nmax-connected-155-pe-2025",
+      "key": "yamaha-nmax-connected-155-pe-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_SPEC_PARTIAL",
+      "market": "PE",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-yamaha-nmax-connected-155-pe-2025"
+      ],
+      "payload": {
+        "brandKey": "yamaha",
+        "name": "NMAX Connected",
+        "slug": "yamaha-nmax-connected-155-pe-2025",
+        "generation": null,
+        "variant": "155 ABS",
+        "segment": "SCOOTER",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 155,
+          "cylinders": 1,
+          "engineConfiguration": "Monocilíndrico SOHC 4 válvulas VVA",
+          "cooling": "Líquida",
+          "torqueNm": 13.9,
+          "torqueRpm": 6500,
+          "tankLitres": 7.1,
+          "seatHeightMm": 765,
+          "abs": true,
+          "frontBrakes": "Disco ventilado de 230 mm con ABS",
+          "rearBrakes": "Disco con ABS",
+          "technology": [
+            "Blue Core",
+            "Y-Connect",
+            "Smart Key",
+            "ABS doble canal"
+          ]
+        }
+      },
+      "pendingFields": [
+        "powerKw exacto",
+        "weightKg exacto PE (127-131 kg según versión)",
+        "sub-URL dedicada PE"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:honda-nx500-pe-2025",
+      "key": "honda-nx500-pe-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "PE",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-honda-nx500-pe-2025"
+      ],
+      "payload": {
+        "brandKey": "honda",
+        "name": "NX500",
+        "slug": "honda-nx500-pe-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "ADVENTURE",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 471,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico paralelo DOHC",
+          "cooling": "Líquida",
+          "torqueNm": 43,
+          "torqueRpm": 6500,
+          "fuelSystem": "Inyección electrónica PGM-FI",
+          "gears": 6,
+          "tankLitres": 17.7,
+          "frontSuspension": "Horquilla invertida Showa SFF-BP de 41 mm",
+          "rearSuspension": "Monoamortiguador Pro-Link",
+          "frontTyre": "110/80R-19M/C 59H",
+          "rearTyre": "160/60ZR-17M/C 69H",
+          "abs": true,
+          "tractionControl": true,
+          "technology": [
+            "Pantalla TFT 5 pulgadas",
+            "Honda RoadSync",
+            "HSTC"
+          ]
+        }
+      },
+      "pendingFields": [
+        "powerKw",
+        "weightKg",
+        "seatHeightMm",
+        "URL directa motos.honda.com.pe"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:honda-cb650r-global-2025",
+      "key": "honda-cb650r-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "US",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-honda-cb650r-global-2025"
+      ],
+      "payload": {
+        "brandKey": "honda",
+        "name": "CB650R",
+        "slug": "honda-cb650r-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "NAKED",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 649,
+          "cylinders": 4,
+          "engineConfiguration": "Cuatro cilindros en línea DOHC",
+          "cooling": "Líquida",
+          "torqueNm": 63,
+          "torqueRpm": 8500,
+          "fuelSystem": "Inyección electrónica PGM-FI",
+          "gears": 6,
+          "frontSuspension": "Horquilla invertida Showa SFF-BP de 41 mm",
+          "frontBrakes": "Doble disco flotante de 310 mm con pinzas Nissin radiales de 4 pistones",
+          "rearBrakes": "Disco de 240 mm",
+          "frontTyre": "120/70ZR-17",
+          "rearTyre": "180/55ZR-17",
+          "abs": true,
+          "tractionControl": true
+        }
+      },
+      "pendingFields": [
+        "powerKw oficial exacto",
+        "weightKg",
+        "seatHeightMm",
+        "diferencia E-Clutch vs manual"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:honda-cbr650r-global-2025",
+      "key": "honda-cbr650r-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "US",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-honda-cbr650r-global-2025"
+      ],
+      "payload": {
+        "brandKey": "honda",
+        "name": "CBR650R",
+        "slug": "honda-cbr650r-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "SUPERSPORT",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 649,
+          "cylinders": 4,
+          "engineConfiguration": "Cuatro cilindros en línea DOHC",
+          "cooling": "Líquida",
+          "torqueNm": 63,
+          "torqueRpm": 8500,
+          "fuelSystem": "PGM-FI con cuerpos de 32 mm",
+          "gears": 6,
+          "frontSuspension": "Horquilla invertida Showa SFF-BP de 41 mm",
+          "frontBrakes": "Doble disco de 310 mm con pinzas radiales Nissin de 4 pistones",
+          "rearBrakes": "Disco de 240 mm",
+          "frontTyre": "120/70ZR17M/C",
+          "rearTyre": "180/55ZR17M/C",
+          "abs": true
+        }
+      },
+      "pendingFields": [
+        "powerKw oficial exacto",
+        "weightKg",
+        "seatHeightMm",
+        "diferencia E-Clutch vs manual"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:honda-crf1100l-africa-twin-us-2025",
+      "key": "honda-crf1100l-africa-twin-us-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "US",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-honda-crf1100l-africa-twin-us-2025"
+      ],
+      "payload": {
+        "brandKey": "honda",
+        "name": "CRF1100L Africa Twin",
+        "slug": "honda-crf1100l-africa-twin-us-2025",
+        "generation": null,
+        "variant": "Manual",
+        "segment": "ADVENTURE",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 1084,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico paralelo Unicam SOHC",
+          "cooling": "Líquida",
+          "fuelSystem": "PGM-FI con cuerpo de 46 mm",
+          "transmission": "Manual",
+          "gears": 6,
+          "frontSuspension": "Horquilla invertida de 45 mm",
+          "rearSuspension": "Monoamortiguador Showa Pro-Link",
+          "frontBrakes": "Doble disco de 310 mm con pinzas radiales de 4 pistones",
+          "rearBrakes": "Disco de 256 mm",
+          "frontTyre": "90/90-21",
+          "rearTyre": "150/70R-18",
+          "abs": true
+        }
+      },
+      "pendingFields": [
+        "powerKw US",
+        "torqueNm US",
+        "weightKg (metric conversion pendiente)",
+        "seatHeightMm (estándar/bajo)"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:honda-cbr1000rr-r-fireblade-sp-us-2025",
+      "key": "honda-cbr1000rr-r-fireblade-sp-us-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "US",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-honda-cbr1000rr-r-fireblade-sp-us-2025"
+      ],
+      "payload": {
+        "brandKey": "honda",
+        "name": "CBR1000RR-R Fireblade SP",
+        "slug": "honda-cbr1000rr-r-fireblade-sp-us-2025",
+        "generation": null,
+        "variant": "SP",
+        "segment": "SUPERSPORT",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 1000,
+          "cylinders": 4,
+          "engineConfiguration": "Cuatro cilindros en línea",
+          "cooling": "Líquida",
+          "fuelSystem": "DSFI con acelerador electrónico",
+          "frontSuspension": "Horquilla invertida Öhlins NPX Smart-EC de 43 mm",
+          "rearSuspension": "Pro-Link con amortiguador Öhlins TTX36 Smart-EC",
+          "frontBrakes": "Doble disco de 330 mm con pinzas Brembo Stylema R",
+          "rearBrakes": "Disco de 220 mm",
+          "frontTyre": "120/70ZR-17",
+          "rearTyre": "200/55ZR-17",
+          "abs": true,
+          "rideByWire": true
+        }
+      },
+      "pendingFields": [
+        "powerKw",
+        "torqueNm",
+        "weightKg exacto",
+        "seatHeightMm exacto",
+        "wheelbaseMm exacto"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:honda-xr190l-pe-2025",
+      "key": "honda-xr190l-pe-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_SPEC_PARTIAL",
+      "market": "PE",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-honda-xr190l-pe-2025"
+      ],
+      "payload": {
+        "brandKey": "honda",
+        "name": "XR190L",
+        "slug": "honda-xr190l-pe-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "DUAL_SPORT",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 184.43,
+          "cylinders": 1,
+          "engineConfiguration": "Monocilíndrico SOHC 2 válvulas",
+          "fuelSystem": "Inyección electrónica PGM-FI",
+          "gears": 5,
+          "tankLitres": 12,
+          "weightKg": 134,
+          "weightType": "DRY",
+          "frontBrakes": "Disco ventilado",
+          "rearBrakes": "Tambor mecánico"
+        }
+      },
+      "pendingFields": [
+        "powerKw (15.56 HP listado)",
+        "torqueNm (15.7 Nm @ 6000 rpm)",
+        "seatHeightMm",
+        "sub-URL exacta motos.honda.com.pe"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:suzuki-gsx-8s-global-2025",
+      "key": "suzuki-gsx-8s-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "GLOBAL",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-suzuki-gsx-8s-global-2025"
+      ],
+      "payload": {
+        "brandKey": "suzuki",
+        "name": "GSX-8S",
+        "slug": "suzuki-gsx-8s-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "NAKED",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 776,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico paralelo DOHC 270 grados",
+          "cooling": "Líquida",
+          "fuelSystem": "Inyección electrónica Ride-by-Wire",
+          "gears": 6,
+          "quickshifter": true,
+          "rideByWire": true,
+          "abs": true,
+          "wheelbaseMm": 1465,
+          "seatHeightMm": 810,
+          "weightKg": 202,
+          "weightType": "CURB",
+          "tankLitres": 14,
+          "frontBrakes": "Doble disco hidráulico Nissin con ABS",
+          "rearBrakes": "Disco hidráulico Nissin con ABS",
+          "frontTyre": "120/70ZR17M/C (58W)",
+          "rearTyre": "180/55ZR17M/C (73W)"
+        }
+      },
+      "pendingFields": [
+        "powerKw",
+        "torqueNm",
+        "disponibilidad Perú"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:suzuki-v-strom-800de-global-2025",
+      "key": "suzuki-v-strom-800de-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "GLOBAL",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-suzuki-v-strom-800de-global-2025"
+      ],
+      "payload": {
+        "brandKey": "suzuki",
+        "name": "V-Strom 800DE",
+        "slug": "suzuki-v-strom-800de-global-2025",
+        "generation": null,
+        "variant": "DE",
+        "segment": "ADVENTURE",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 776,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico paralelo DOHC 270 grados",
+          "cooling": "Líquida",
+          "fuelSystem": "Inyección electrónica Ride-by-Wire",
+          "gears": 6,
+          "quickshifter": true,
+          "rideByWire": true,
+          "abs": true,
+          "wheelbaseMm": 1570,
+          "seatHeightMm": 855,
+          "weightKg": 230,
+          "weightType": "CURB",
+          "tankLitres": 20,
+          "frontBrakes": "Doble disco de 310 mm con pinzas Nissin de 4 pistones",
+          "frontTyre": "90/90-21M/C 54V",
+          "rearTyre": "150/70R17M/C 69V"
+        }
+      },
+      "pendingFields": [
+        "powerKw",
+        "torqueNm",
+        "disponibilidad Perú"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:suzuki-v-strom-650xt-global-2025",
+      "key": "suzuki-v-strom-650xt-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "GLOBAL",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-suzuki-v-strom-650xt-global-2025"
+      ],
+      "payload": {
+        "brandKey": "suzuki",
+        "name": "V-Strom 650XT",
+        "slug": "suzuki-v-strom-650xt-global-2025",
+        "generation": null,
+        "variant": "XT",
+        "segment": "ADVENTURE",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 645,
+          "cylinders": 2,
+          "engineConfiguration": "V-Twin a 90 grados DOHC",
+          "cooling": "Líquida",
+          "fuelSystem": "Inyección electrónica SDTV",
+          "gears": 6,
+          "abs": true,
+          "wheelbaseMm": 1560,
+          "seatHeightMm": 835,
+          "weightKg": 216,
+          "weightType": "CURB",
+          "tankLitres": 20,
+          "frontTyre": "110/80R19M/C 59V",
+          "rearTyre": "150/70R17M/C 69V"
+        }
+      },
+      "pendingFields": [
+        "powerKw",
+        "torqueNm",
+        "disponibilidad Perú"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:suzuki-hayabusa-global-2025",
+      "key": "suzuki-hayabusa-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "GLOBAL",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-suzuki-hayabusa-global-2025"
+      ],
+      "payload": {
+        "brandKey": "suzuki",
+        "name": "Hayabusa",
+        "slug": "suzuki-hayabusa-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "SUPERSPORT",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 1340,
+          "cylinders": 4,
+          "engineConfiguration": "Cuatro cilindros en línea DOHC",
+          "cooling": "Líquida",
+          "fuelSystem": "Inyección electrónica Ride-by-Wire",
+          "gears": 6,
+          "quickshifter": true,
+          "rideByWire": true,
+          "abs": true,
+          "wheelbaseMm": 1480,
+          "seatHeightMm": 800,
+          "weightKg": 264,
+          "weightType": "CURB",
+          "tankLitres": 20,
+          "frontBrakes": "Doble disco con pinzas Brembo Stylema de 4 pistones",
+          "frontTyre": "120/70ZR17M/C (58W)",
+          "rearTyre": "190/50ZR17M/C (73W)"
+        }
+      },
+      "pendingFields": [
+        "powerKw",
+        "torqueNm"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:suzuki-gixxer-sf-250-pe-2025",
+      "key": "suzuki-gixxer-sf-250-pe-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "PE",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-suzuki-gixxer-sf-250-pe-2025"
+      ],
+      "payload": {
+        "brandKey": "suzuki",
+        "name": "Gixxer SF 250",
+        "slug": "suzuki-gixxer-sf-250-pe-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "SPORT",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 249,
+          "cylinders": 1,
+          "engineConfiguration": "Monocilíndrico 4 tiempos SOCS",
+          "cooling": "Aceite",
+          "torqueNm": 22.2,
+          "torqueRpm": 7500,
+          "tankLitres": 11,
+          "weightKg": 152,
+          "weightType": "DRY"
+        }
+      },
+      "pendingFields": [
+        "powerKw (26.1 HP @ 9000 rpm en ficha PE)",
+        "seatHeightMm",
+        "confirmación peso neto vs orden de marcha"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:bmw-s-1000-rr-global-2025",
+      "key": "bmw-s-1000-rr-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "PE",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-bmw-s-1000-rr-global-2025"
+      ],
+      "payload": {
+        "brandKey": "bmw-motorrad",
+        "name": "S 1000 RR",
+        "slug": "bmw-s-1000-rr-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "SUPERSPORT",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 999,
+          "cylinders": 4,
+          "engineConfiguration": "Cuatro cilindros en línea",
+          "powerKw": 154,
+          "powerRpm": 13750,
+          "torqueNm": 113,
+          "torqueRpm": 11000,
+          "weightKg": 198,
+          "weightType": "WET",
+          "seatHeightMm": 832
+        }
+      },
+      "pendingFields": [
+        "tankLitres",
+        "frontBrakes",
+        "rearBrakes",
+        "frontTyre",
+        "rearTyre",
+        "ficha PDF exacta Perú"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:bmw-r-1300-gs-global-2025",
+      "key": "bmw-r-1300-gs-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "PE",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-bmw-r-1300-gs-global-2025"
+      ],
+      "payload": {
+        "brandKey": "bmw-motorrad",
+        "name": "R 1300 GS",
+        "slug": "bmw-r-1300-gs-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "ADVENTURE",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 1300,
+          "cylinders": 2,
+          "engineConfiguration": "Bóxer bicilíndrico",
+          "cooling": "Aire/líquida",
+          "powerKw": 107,
+          "powerRpm": 7750,
+          "torqueNm": 149,
+          "torqueRpm": 6500,
+          "weightKg": 237,
+          "weightType": "WET",
+          "seatHeightMm": 850
+        }
+      },
+      "pendingFields": [
+        "tankLitres",
+        "frontTyre",
+        "rearTyre",
+        "ficha PDF exacta Perú"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:bmw-f-900-r-global-2025",
+      "key": "bmw-f-900-r-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "PE",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-bmw-f-900-r-global-2025"
+      ],
+      "payload": {
+        "brandKey": "bmw-motorrad",
+        "name": "F 900 R",
+        "slug": "bmw-f-900-r-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "NAKED",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 895,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico paralelo",
+          "powerKw": 77,
+          "powerRpm": 8500,
+          "torqueNm": 93,
+          "torqueRpm": 6750,
+          "weightKg": 208,
+          "weightType": "WET",
+          "seatHeightMm": 815
+        }
+      },
+      "pendingFields": [
+        "tankLitres",
+        "frontTyre",
+        "rearTyre",
+        "ficha PDF exacta Perú"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:bmw-g-310-r-global-2025",
+      "key": "bmw-g-310-r-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "PE",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-bmw-g-310-r-global-2025"
+      ],
+      "payload": {
+        "brandKey": "bmw-motorrad",
+        "name": "G 310 R",
+        "slug": "bmw-g-310-r-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "NAKED",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 313,
+          "cylinders": 1,
+          "engineConfiguration": "Monocilíndrico",
+          "cooling": "Líquida",
+          "powerKw": 25,
+          "powerRpm": 9250,
+          "torqueNm": 28,
+          "torqueRpm": 7500,
+          "weightKg": 164,
+          "weightType": "WET",
+          "seatHeightMm": 785
+        }
+      },
+      "pendingFields": [
+        "tankLitres",
+        "frontTyre",
+        "rearTyre",
+        "ficha PDF exacta Perú"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:ducati-panigale-v4-global-2025",
+      "key": "ducati-panigale-v4-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "GLOBAL",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-ducati-panigale-v4-global-2025"
+      ],
+      "payload": {
+        "brandKey": "ducati",
+        "name": "Panigale V4",
+        "slug": "ducati-panigale-v4-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "SUPERSPORT",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 1103,
+          "cylinders": 4,
+          "engineConfiguration": "Desmosedici Stradale V4 a 90 grados",
+          "powerKw": 158.9,
+          "powerRpm": 13500,
+          "torqueNm": 120.9,
+          "torqueRpm": 11250,
+          "seatHeightMm": 850
+        }
+      },
+      "pendingFields": [
+        "weightKg (191 kg sin combustible; confirmar peso con combustible)",
+        "disponibilidad Perú"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:ducati-monster-global-2025",
+      "key": "ducati-monster-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "GLOBAL",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-ducati-monster-global-2025"
+      ],
+      "payload": {
+        "brandKey": "ducati",
+        "name": "Monster",
+        "slug": "ducati-monster-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "NAKED",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 937,
+          "cylinders": 2,
+          "engineConfiguration": "Testastretta 11 grados V-Twin",
+          "powerKw": 82,
+          "powerRpm": 9250,
+          "torqueNm": 93,
+          "torqueRpm": 6500,
+          "seatHeightMm": 820
+        }
+      },
+      "pendingFields": [
+        "weightKg (179 kg sin combustible / 188-189 kg kerb)",
+        "disponibilidad Perú"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:ducati-multistrada-v4-global-2025",
+      "key": "ducati-multistrada-v4-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "GLOBAL",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-ducati-multistrada-v4-global-2025"
+      ],
+      "payload": {
+        "brandKey": "ducati",
+        "name": "Multistrada V4",
+        "slug": "ducati-multistrada-v4-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "ADVENTURE",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 1158,
+          "cylinders": 4,
+          "engineConfiguration": "V4 Granturismo a 90 grados",
+          "powerKw": 125,
+          "powerRpm": 10750,
+          "torqueNm": 124,
+          "torqueRpm": 9000,
+          "seatHeightMm": 840
+        }
+      },
+      "pendingFields": [
+        "weightKg (229 kg sin combustible / ~240 kg kerb)",
+        "rango asiento 840-860 mm",
+        "disponibilidad Perú"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:ducati-streetfighter-v4-global-2025",
+      "key": "ducati-streetfighter-v4-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "GLOBAL",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-ducati-streetfighter-v4-global-2025"
+      ],
+      "payload": {
+        "brandKey": "ducati",
+        "name": "Streetfighter V4",
+        "slug": "ducati-streetfighter-v4-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "NAKED",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 1103,
+          "cylinders": 4,
+          "engineConfiguration": "Desmosedici Stradale V4 a 90 grados",
+          "powerKw": 157.4,
+          "powerRpm": 13500,
+          "torqueNm": 120,
+          "torqueRpm": 11250,
+          "seatHeightMm": 845
+        }
+      },
+      "pendingFields": [
+        "weightKg (189 kg sin combustible)",
+        "disponibilidad Perú"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:ktm-390-duke-global-2025",
+      "key": "ktm-390-duke-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_SPEC_PARTIAL",
+      "market": "GLOBAL",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-ktm-390-duke-global-2025"
+      ],
+      "payload": {
+        "brandKey": "ktm",
+        "name": "390 Duke",
+        "slug": "ktm-390-duke-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "NAKED",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 398.7,
+          "cylinders": 1,
+          "engineConfiguration": "Monocilíndrico 4 tiempos",
+          "torqueNm": 39,
+          "torqueRpm": 7000,
+          "weightKg": 165,
+          "weightType": "CURB",
+          "seatHeightMm": 820
+        }
+      },
+      "pendingFields": [
+        "powerKw exacto",
+        "sub-URL oficial directa",
+        "disponibilidad Perú"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:ktm-990-duke-global-2025",
+      "key": "ktm-990-duke-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_SPEC_PARTIAL",
+      "market": "GLOBAL",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-ktm-390-duke-global-2025"
+      ],
+      "payload": {
+        "brandKey": "ktm",
+        "name": "990 Duke",
+        "slug": "ktm-990-duke-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "NAKED",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 947,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico paralelo",
+          "torqueNm": 103,
+          "torqueRpm": 6750,
+          "weightKg": 179,
+          "weightType": "DRY",
+          "seatHeightMm": 825
+        }
+      },
+      "pendingFields": [
+        "powerKw exacto",
+        "peso en orden de marcha exacto",
+        "sub-URL oficial directa"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:ktm-890-adventure-r-global-2025",
+      "key": "ktm-890-adventure-r-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_SPEC_PARTIAL",
+      "market": "GLOBAL",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-ktm-390-duke-global-2025"
+      ],
+      "payload": {
+        "brandKey": "ktm",
+        "name": "890 Adventure R",
+        "slug": "ktm-890-adventure-r-global-2025",
+        "generation": null,
+        "variant": "R",
+        "segment": "ADVENTURE",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 889,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico paralelo",
+          "torqueNm": 100,
+          "torqueRpm": 6500,
+          "seatHeightMm": 880
+        }
+      },
+      "pendingFields": [
+        "powerKw exacto",
+        "weightKg (210-215 kg según mercado)",
+        "sub-URL oficial directa"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:ktm-1390-super-duke-r-global-2025",
+      "key": "ktm-1390-super-duke-r-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_SPEC_PARTIAL",
+      "market": "GLOBAL",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-ktm-390-duke-global-2025"
+      ],
+      "payload": {
+        "brandKey": "ktm",
+        "name": "1390 Super Duke R",
+        "slug": "ktm-1390-super-duke-r-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "NAKED",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 1350,
+          "cylinders": 2,
+          "engineConfiguration": "V-Twin a 75 grados",
+          "torqueNm": 145,
+          "torqueRpm": 8000,
+          "seatHeightMm": 834
+        }
+      },
+      "pendingFields": [
+        "powerKw exacto",
+        "weightKg exacto",
+        "sub-URL oficial directa"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:triumph-street-triple-765-rs-uk-2025",
+      "key": "triumph-street-triple-765-rs-uk-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "UK",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-triumph-street-triple-765-rs-uk-2025"
+      ],
+      "payload": {
+        "brandKey": "triumph",
+        "name": "Street Triple 765 RS",
+        "slug": "triumph-street-triple-765-rs-uk-2025",
+        "generation": null,
+        "variant": "RS",
+        "segment": "NAKED",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 765,
+          "cylinders": 3,
+          "powerKw": 95.6,
+          "powerRpm": 12000,
+          "torqueNm": 80,
+          "torqueRpm": 9500,
+          "weightKg": 188,
+          "weightType": "WET",
+          "seatHeightMm": 836
+        }
+      },
+      "pendingFields": [
+        "tankLitres",
+        "frontBrakes",
+        "rearBrakes",
+        "frontTyre",
+        "rearTyre",
+        "disponibilidad Perú"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:triumph-trident-660-uk-2025",
+      "key": "triumph-trident-660-uk-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "UK",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-triumph-trident-660-uk-2025"
+      ],
+      "payload": {
+        "brandKey": "triumph",
+        "name": "Trident 660",
+        "slug": "triumph-trident-660-uk-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "NAKED",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 660,
+          "cylinders": 3,
+          "powerKw": 59.6,
+          "powerRpm": 10250,
+          "torqueNm": 64,
+          "torqueRpm": 6250,
+          "seatHeightMm": 805
+        }
+      },
+      "pendingFields": [
+        "weightKg (189-190 kg según versión)",
+        "tankLitres",
+        "disponibilidad Perú"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:triumph-tiger-900-gt-pro-uk-2025",
+      "key": "triumph-tiger-900-gt-pro-uk-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "UK",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-triumph-tiger-900-gt-pro-uk-2025"
+      ],
+      "payload": {
+        "brandKey": "triumph",
+        "name": "Tiger 900 GT Pro",
+        "slug": "triumph-tiger-900-gt-pro-uk-2025",
+        "generation": null,
+        "variant": "GT Pro",
+        "segment": "ADVENTURE",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 888,
+          "cylinders": 3,
+          "powerKw": 79.5,
+          "powerRpm": 9500,
+          "torqueNm": 90,
+          "torqueRpm": 6850,
+          "seatHeightMm": 820
+        }
+      },
+      "pendingFields": [
+        "weightKg (219-222 kg según mercado)",
+        "rango asiento 820-840 mm",
+        "disponibilidad Perú"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:triumph-speed-400-uk-2025",
+      "key": "triumph-speed-400-uk-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "UK",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-triumph-speed-400-uk-2025"
+      ],
+      "payload": {
+        "brandKey": "triumph",
+        "name": "Speed 400",
+        "slug": "triumph-speed-400-uk-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "CLASSIC",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 398.15,
+          "cylinders": 1,
+          "powerKw": 29.4,
+          "powerRpm": 8000,
+          "torqueNm": 37.5,
+          "torqueRpm": 6500,
+          "weightKg": 170,
+          "weightType": "WET",
+          "seatHeightMm": 790
+        }
+      },
+      "pendingFields": [
+        "confirmar variación de peso según mercado (hasta 179 kg)",
+        "disponibilidad Perú"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:cfmoto-450sr-global-2025",
+      "key": "cfmoto-450sr-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "PE",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-cfmoto-450sr-global-2025"
+      ],
+      "payload": {
+        "brandKey": "cfmoto",
+        "name": "450SR",
+        "slug": "cfmoto-450sr-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "SPORT",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 449.5,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico paralelo DOHC 270 grados",
+          "cooling": "Líquida",
+          "powerKw": 37,
+          "powerRpm": 9500,
+          "torqueNm": 39,
+          "torqueRpm": 7750,
+          "seatHeightMm": 795
+        }
+      },
+      "pendingFields": [
+        "weightKg (168-179 kg según configuración seco/kerb)",
+        "confirmación exacta ficha PE"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:cfmoto-450sr-s-global-2025",
+      "key": "cfmoto-450sr-s-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "PE",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-cfmoto-450sr-s-global-2025"
+      ],
+      "payload": {
+        "brandKey": "cfmoto",
+        "name": "450SR",
+        "slug": "cfmoto-450sr-s-global-2025",
+        "generation": null,
+        "variant": "S",
+        "segment": "SPORT",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 449.5,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico paralelo DOHC 270 grados",
+          "cooling": "Líquida",
+          "torqueNm": 39,
+          "seatHeightMm": 795,
+          "tractionControl": true
+        }
+      },
+      "pendingFields": [
+        "powerKw exacto variante S PE",
+        "weightKg exacto",
+        "torqueRpm exacto"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:cfmoto-450nk-global-2025",
+      "key": "cfmoto-450nk-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "PE",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-cfmoto-450nk-global-2025"
+      ],
+      "payload": {
+        "brandKey": "cfmoto",
+        "name": "450NK",
+        "slug": "cfmoto-450nk-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "NAKED",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 449.5,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico paralelo DOHC",
+          "cooling": "Líquida",
+          "torqueNm": 39,
+          "weightKg": 165,
+          "weightType": "DRY",
+          "seatHeightMm": 795
+        }
+      },
+      "pendingFields": [
+        "powerKw (34.5-37 kW según homologación)",
+        "peso en orden de marcha (~173 kg)",
+        "ficha PE exacta"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:cfmoto-450mt-pe-2025",
+      "key": "cfmoto-450mt-pe-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "PE",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-cfmoto-450mt-pe-2025"
+      ],
+      "payload": {
+        "brandKey": "cfmoto",
+        "name": "450MT",
+        "slug": "cfmoto-450mt-pe-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "ADVENTURE",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 449.5,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico en línea DOHC 270 grados",
+          "cooling": "Líquida",
+          "powerKw": 32.5,
+          "powerRpm": 8500,
+          "torqueNm": 44,
+          "torqueRpm": 6250,
+          "weightKg": 175,
+          "weightType": "DRY",
+          "seatHeightMm": 820
+        }
+      },
+      "pendingFields": [
+        "peso en orden de marcha (~185 kg)",
+        "tankLitres",
+        "frontTyre",
+        "rearTyre"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:cfmoto-800mt-explore-edition-global-2025",
+      "key": "cfmoto-800mt-explore-edition-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "PE",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-moto-cfmoto-800mt-explore-edition-global-2025"
+      ],
+      "payload": {
+        "brandKey": "cfmoto",
+        "name": "800MT",
+        "slug": "cfmoto-800mt-explore-edition-global-2025",
+        "generation": null,
+        "variant": "Explore Edition",
+        "segment": "ADVENTURE",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 799,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico paralelo DOHC",
+          "cooling": "Líquida",
+          "abs": true
+        }
+      },
+      "pendingFields": [
+        "powerKw exacto PE (67-70 kW según sub-versión)",
+        "torqueNm exacto (75-77 Nm)",
+        "weightKg exacto",
+        "seatHeightMm exacto"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:aprilia-rs-660-global-2025",
+      "key": "aprilia-rs-660-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_SPEC_PARTIAL",
+      "market": "GLOBAL",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-aprilia"
+      ],
+      "payload": {
+        "brandKey": "aprilia",
+        "name": "RS 660",
+        "slug": "aprilia-rs-660-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "SUPERSPORT",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 659,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico paralelo",
+          "powerKw": 77.2,
+          "torqueNm": 70,
+          "weightKg": 183,
+          "weightType": "CURB",
+          "seatHeightMm": 820
+        }
+      },
+      "pendingFields": [
+        "powerRpm exacto",
+        "torqueRpm exacto",
+        "sub-URL directa de ficha técnica"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:royal-enfield-himalayan-450-global-2025",
+      "key": "royal-enfield-himalayan-450-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_SPEC_PARTIAL",
+      "market": "GLOBAL",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-royal-enfield"
+      ],
+      "payload": {
+        "brandKey": "royal-enfield",
+        "name": "Himalayan 450",
+        "slug": "royal-enfield-himalayan-450-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "ADVENTURE",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 451.65,
+          "cylinders": 1,
+          "engineConfiguration": "Monocilíndrico Sherpa 4 tiempos",
+          "powerKw": 29.44,
+          "powerRpm": 8000,
+          "torqueNm": 40,
+          "torqueRpm": 5500,
+          "weightKg": 196,
+          "weightType": "CURB",
+          "seatHeightMm": 825
+        }
+      },
+      "pendingFields": [
+        "rango asiento estándar 825-845 mm",
+        "sub-URL directa Perú/Global"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:benelli-trk-502x-global-2025",
+      "key": "benelli-trk-502x-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_SPEC_PARTIAL",
+      "market": "GLOBAL",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-benelli"
+      ],
+      "payload": {
+        "brandKey": "benelli",
+        "name": "TRK 502X",
+        "slug": "benelli-trk-502x-global-2025",
+        "generation": null,
+        "variant": "X",
+        "segment": "ADVENTURE",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 499.6,
+          "cylinders": 2,
+          "engineConfiguration": "Bicilíndrico paralelo",
+          "powerKw": 35,
+          "powerRpm": 8500,
+          "torqueNm": 46,
+          "torqueRpm": 6000,
+          "weightKg": 213,
+          "weightType": "DRY",
+          "seatHeightMm": 840
+        }
+      },
+      "pendingFields": [
+        "peso kerb exacto (~235 kg)",
+        "sub-URL directa Perú/Global"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    },
+    {
+      "naturalKey": "model:bajaj-dominar-400-global-2025",
+      "key": "bajaj-dominar-400-global-2025",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_SPEC_PARTIAL",
+      "market": "GLOBAL",
+      "year": 2025,
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-bajaj"
+      ],
+      "payload": {
+        "brandKey": "bajaj",
+        "name": "Dominar 400",
+        "slug": "bajaj-dominar-400-global-2025",
+        "generation": null,
+        "variant": null,
+        "segment": "NAKED",
+        "yearFrom": 2025,
+        "yearTo": 2025,
+        "active": true,
+        "specifications": {
+          "displacementCc": 373.3,
+          "cylinders": 1,
+          "engineConfiguration": "Monocilíndrico 4 tiempos",
+          "torqueNm": 35,
+          "torqueRpm": 6500,
+          "weightKg": 193,
+          "weightType": "CURB",
+          "seatHeightMm": 800
+        }
+      },
+      "pendingFields": [
+        "powerKw exacto (40 PS)",
+        "sub-URL directa oficial Perú",
+        "confirmar variante de emisiones PE"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se incluyen imágenes ni URLs remotas de imagen sin permiso verificable."
+      }
+    }
+  ]
+}

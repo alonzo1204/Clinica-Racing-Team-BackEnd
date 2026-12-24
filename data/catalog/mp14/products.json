@@ -1,0 +1,1396 @@
+{
+  "meta": {
+    "batch": "MP-14",
+    "checkedOn": "2026-12-24",
+    "targetRange": "20-30",
+    "existingBatch1ProductsCount": 4,
+    "newProductsCount": 26,
+    "projectedTotalProductsCount": 30,
+    "defaults": {
+      "status": "DRAFT",
+      "priceMode": "CONSULT",
+      "price": null,
+      "currency": "PEN",
+      "availability": "OUT_OF_STOCK",
+      "fitment": "UNSPECIFIED"
+    },
+    "notes": "No se inventan precios, stock ni compatibilidades. Los productos MP-14 usan brandKey, categoryKey y manufacturerKey en lugar de UUIDs."
+  },
+  "existingBatch1": [
+    {
+      "key": "kn-filter-kn-204-1",
+      "sku": "CRT-KN-204-1",
+      "mpn": "KN-204-1",
+      "brandKey": "k-n"
+    },
+    {
+      "key": "kn-filter-kn-303",
+      "sku": "CRT-KN-303",
+      "mpn": "KN-303",
+      "brandKey": "k-n"
+    },
+    {
+      "key": "kn-filter-kn-171c",
+      "sku": "CRT-KN-171C",
+      "mpn": "KN-171C",
+      "brandKey": "k-n"
+    },
+    {
+      "key": "kn-filter-kn-138",
+      "sku": "CRT-KN-138",
+      "mpn": "KN-138",
+      "brandKey": "k-n"
+    }
+  ],
+  "records": [
+    {
+      "naturalKey": "product:brembo-19rcs-corsa-corta-110c74010",
+      "key": "brembo-19rcs-corsa-corta-110c74010",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "EU",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-brembo-19rcs-corsa-corta-110c74010"
+      ],
+      "payload": {
+        "name": "Brembo 19RCS Corsa Corta Bomba de Freno Radial",
+        "slug": "brembo-19rcs-corsa-corta-110c74010",
+        "sku": "CRT-BRM-110C74010",
+        "brandKey": "brembo",
+        "categoryKey": "bombas-de-freno",
+        "summary": "Bomba de freno radial forjada de 19 mm con ajuste RCS 19x18/19x20 y selector Corsa Corta N/S/R.",
+        "description": "Bomba de freno delantera radial Brembo referencia 110C74010. Pistón de 19 mm, relación de palanca ajustable RCS (19x18 y 19x20), regulación Corsa Corta de punto de mordida en tres posiciones (N, S, R), cuerpo en aluminio forjado anodizado duro y palanca larga abatible con microinterruptor mecánico.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "110C74010",
+            "manufacturerKey": "brembo"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "compatibilidades específicas",
+        "EAN oficial",
+        "precio y stock",
+        "imagen con licencia"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:brembo-pad-07ho50sa",
+      "key": "brembo-pad-07ho50sa",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "EU",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-brembo-pad-07ho50sa"
+      ],
+      "payload": {
+        "name": "Brembo 07HO50SA Pastillas de Freno Sinterizadas",
+        "slug": "brembo-pad-07ho50sa",
+        "sku": "CRT-BRM-07HO50SA",
+        "brandKey": "brembo",
+        "categoryKey": "pastillas",
+        "summary": "Pastillas de freno delanteras Brembo compuesto sinterizado SA para uso en calle.",
+        "description": "Juego de pastillas de freno Brembo referencia 07HO50SA con compuesto sinterizado SA orientado a uso en carretera en condiciones secas y húmedas. No se asigna compatibilidad hasta validar aplicación exacta por modelo, año y pinza.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "07HO50SA",
+            "manufacturerKey": "brembo"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "dimensiones exactas mm",
+        "homologación ECE-R90",
+        "compatibilidades específicas",
+        "EAN oficial",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:brembo-pad-07bb37sa",
+      "key": "brembo-pad-07bb37sa",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "EU",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-brembo-pad-07bb37sa"
+      ],
+      "payload": {
+        "name": "Brembo 07BB37SA Pastillas de Freno Sinterizadas",
+        "slug": "brembo-pad-07bb37sa",
+        "sku": "CRT-BRM-07BB37SA",
+        "brandKey": "brembo",
+        "categoryKey": "pastillas",
+        "summary": "Pastillas delanteras Brembo compuesto sinterizado SA (102.2 x 41.9 x 8.1 mm), homologación ECE-R90.",
+        "description": "Pastillas de freno delanteras Brembo referencia 07BB37SA. Compuesto sinterizado SA, dimensiones 102.2 mm de ancho, 41.9 mm de alto y 8.1 mm de espesor, certificación ECE-R90. Validar compatibilidad en el catálogo oficial de Brembo antes de instalar.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "07BB37SA",
+            "manufacturerKey": "brembo"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "compatibilidades específicas",
+        "EAN oficial",
+        "precio y stock",
+        "imagen con licencia"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:motul-7100-4t-10w40-1l",
+      "key": "motul-7100-4t-10w40-1l",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "US",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-motul-7100-4t-10w40-1l"
+      ],
+      "payload": {
+        "name": "Motul 7100 4T 10W-40 (1 L)",
+        "slug": "motul-7100-4t-10w40-1l",
+        "sku": "CRT-MTL-109397",
+        "brandKey": "motul",
+        "categoryKey": "lubricantes",
+        "summary": "Lubricante 100% sintético Ester SAE 10W-40 para motores 4T, API SP y JASO MA2 (2023).",
+        "description": "Aceite de motor 100% sintético con tecnología Ester para motocicletas de 4 tiempos. Viscosidad SAE 10W-40, normativa API SP y aprobación JASO MA2 (2023). Código comercial común 1L: 109397 (verificar lote/empaque regional).",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "109397",
+            "manufacturerKey": "motul",
+            "context": "1L_REGIONAL"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "EAN/UPC por región Perú",
+        "confirmar código comercial exacto importado a Perú (109397 vs 104091)",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:motul-300v-road-racing-10w40-1l",
+      "key": "motul-300v-road-racing-10w40-1l",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "US",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-motul-300v-road-racing-10w40-1l"
+      ],
+      "payload": {
+        "name": "Motul 300V Factory Line Road Racing 10W-40 (1 L)",
+        "slug": "motul-300v-road-racing-10w40-1l",
+        "sku": "CRT-MTL-104118",
+        "brandKey": "motul",
+        "categoryKey": "lubricantes",
+        "summary": "Lubricante de competición 100% sintético ESTER Core SAE 10W-40 para motores 4T de alto rendimiento.",
+        "description": "Aceite de competición Motul 300V Factory Line Road Racing en viscosidad SAE 10W-40 con tecnología ESTER Core. Compatible con embrague húmedo y ensayo de engranajes FZG FLS superior a 14. Código comercial común 1L: 104118.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "104118",
+            "manufacturerKey": "motul",
+            "context": "1L"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "EAN/UPC",
+        "confirmación versión de empaque disponible en Perú",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:motul-rbf-660-factory-line-500ml",
+      "key": "motul-rbf-660-factory-line-500ml",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "US",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-motul-rbf-660-factory-line-500ml"
+      ],
+      "payload": {
+        "name": "Motul RBF 660 Factory Line Líquido de Frenos (0.5 L)",
+        "slug": "motul-rbf-660-factory-line-500ml",
+        "sku": "CRT-MTL-101666",
+        "brandKey": "motul",
+        "categoryKey": "frenos",
+        "summary": "Líquido de frenos 100% sintético DOT 4 de competición, punto de ebullición seco 328 °C.",
+        "description": "Fluido de frenos 100% sintético no siliconado a base de poliglicol. Cumple FMVSS 116 DOT 4, SAE J1703 y J1704. Punto de ebullición seco 328 °C (622 °F) y húmedo 204 °C (399 °F). Presentación 0.5 L código 101666.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "101666",
+            "manufacturerKey": "motul",
+            "context": "500ML"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "EAN/UPC",
+        "precio y stock",
+        "imagen con licencia"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:liqui-moly-motorbike-4t-synth-10w50-street-race-1l",
+      "key": "liqui-moly-motorbike-4t-synth-10w50-street-race-1l",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-liqui-moly-motorbike-4t-synth-10w50-street-race-1l"
+      ],
+      "payload": {
+        "name": "Liqui Moly Motorbike 4T Synth 10W-50 Street Race (1 L)",
+        "slug": "liqui-moly-motorbike-4t-synth-10w50-street-race-1l",
+        "sku": "CRT-LM-1502",
+        "brandKey": "liqui-moly",
+        "categoryKey": "lubricantes",
+        "summary": "Aceite 100% sintético SAE 10W-50 para motores 4T exigidos en calle y circuito, JASO MA2.",
+        "description": "Lubricante totalmente sintético Liqui Moly referencia 1502 (1 L). Viscosidad a 40 °C: 124.0 mm2/s, a 100 °C: 18.5 mm2/s, índice de viscosidad 165, punto de inflamación 230 °C, punto de fluidez -39 °C, JASO MA2.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "1502",
+            "manufacturerKey": "liqui-moly",
+            "context": "1L"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "confirmar código de importación Perú (1502 vs 20068)",
+        "confirmar API SN vs SN PLUS del lote",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:liqui-moly-motorbike-4t-10w40-street-1l",
+      "key": "liqui-moly-motorbike-4t-10w40-street-1l",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-liqui-moly-motorbike-4t-10w40-street-1l"
+      ],
+      "payload": {
+        "name": "Liqui Moly Motorbike 4T 10W-40 Street (1 L)",
+        "slug": "liqui-moly-motorbike-4t-10w40-street-1l",
+        "sku": "CRT-LM-1521",
+        "brandKey": "liqui-moly",
+        "categoryKey": "lubricantes",
+        "summary": "Aceite de tecnología sintética SAE 10W-40 para motores 4T refrigerados por aire o líquido, JASO MA2.",
+        "description": "Lubricante Liqui Moly referencia 1521 (1 L). Densidad a 15 °C: 0.860 g/cm3, viscosidad a 40 °C: 96.0 mm2/s, a 100 °C: 14.6 mm2/s, índice de viscosidad 158, punto de inflamación 238 °C, punto de fluidez -36 °C, JASO MA2.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "1521",
+            "manufacturerKey": "liqui-moly",
+            "context": "1L"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "confirmar código de empaque actualizado Perú (1521 vs 23224)",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:liqui-moly-motorbike-chain-lube-1508",
+      "key": "liqui-moly-motorbike-chain-lube-1508",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-liqui-moly-motorbike-chain-lube-1508"
+      ],
+      "payload": {
+        "name": "Liqui Moly Motorbike Chain Lube (250 ml)",
+        "slug": "liqui-moly-motorbike-chain-lube-1508",
+        "sku": "CRT-LM-1508",
+        "brandKey": "liqui-moly",
+        "categoryKey": "mantenimiento",
+        "summary": "Lubricante sintético adherente e impermeable para cadenas con o sin O-ring/X-ring.",
+        "description": "Lubricante en spray para cadenas de alta velocidad y carga Liqui Moly referencia 1508 (250 ml). Rango de operación de -30 °C a +180 °C (corto plazo hasta +200 °C), compatible con cadenas con o sin retenes O-ring y X-ring.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "1508",
+            "manufacturerKey": "liqui-moly",
+            "context": "250ML"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "EAN oficial",
+        "disponibilidad Perú",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:ngk-cr9eia-9-6289",
+      "key": "ngk-cr9eia-9-6289",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "US",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-ngk-cr9eia-9-6289"
+      ],
+      "payload": {
+        "name": "NGK CR9EIA-9 Bujía Laser Iridium (6289)",
+        "slug": "ngk-cr9eia-9-6289",
+        "sku": "CRT-NGK-6289",
+        "brandKey": "ngk",
+        "categoryKey": "bujias",
+        "summary": "Bujía Laser Iridium con rosca M10x1.0, alcance 19 mm, hexágono 16 mm y grado térmico 9.",
+        "description": "Bujía NGK Laser Iridium código CR9EIA-9 (stock number 6289). Rosca de 10 mm, paso 1.0 mm, alcance 19 mm, hexágono de 16 mm (5/8 pulgadas), asiento con arandela, resistencia 5k Ohm y luz de electrodo de fábrica 0.9 mm. Confirmar aplicación antes de instalar.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "CR9EIA-9",
+            "manufacturerKey": "ngk"
+          },
+          {
+            "type": "OTHER",
+            "code": "6289",
+            "context": "NGK_STOCK_NUMBER"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "compatibilidades específicas verificadas",
+        "EAN/UPC oficial",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:ngk-lmar8a-9-4313",
+      "key": "ngk-lmar8a-9-4313",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "US",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-ngk-lmar8a-9-4313"
+      ],
+      "payload": {
+        "name": "NGK LMAR8A-9 Bujía Estándar (4313)",
+        "slug": "ngk-lmar8a-9-4313",
+        "sku": "CRT-NGK-4313",
+        "brandKey": "ngk",
+        "categoryKey": "bujias",
+        "summary": "Bujía de níquel con rosca M10x1.0, alcance largo 26.5 mm, hexágono 14 mm y grado térmico 8.",
+        "description": "Bujía NGK estándar código LMAR8A-9 (stock number 4313). Rosca de 10 mm, paso 1.0 mm, alcance 26.5 mm, hexágono de 14 mm (9/16 pulgadas), asiento con arandela, resistencia 5k Ohm y luz de electrodo 0.9 mm. Confirmar aplicación antes de instalar.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "LMAR8A-9",
+            "manufacturerKey": "ngk"
+          },
+          {
+            "type": "OTHER",
+            "code": "4313",
+            "context": "NGK_STOCK_NUMBER"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "compatibilidades específicas verificadas",
+        "EAN/UPC oficial",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:ngk-cr8e-1275",
+      "key": "ngk-cr8e-1275",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "US",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-ngk-cr8e-1275"
+      ],
+      "payload": {
+        "name": "NGK CR8E Bujía Estándar (1275)",
+        "slug": "ngk-cr8e-1275",
+        "sku": "CRT-NGK-1275",
+        "brandKey": "ngk",
+        "categoryKey": "bujias",
+        "summary": "Bujía de níquel con rosca M10x1.0, alcance 19 mm, hexágono 16 mm y grado térmico 8.",
+        "description": "Bujía NGK estándar código CR8E (stock number 1275). Rosca de 10 mm, paso 1.0 mm, alcance 19 mm, hexágono de 16 mm (5/8 pulgadas), asiento con arandela, resistencia 5k Ohm y luz de electrodo de fábrica 0.8 mm. Confirmar aplicación antes de instalar.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "CR8E",
+            "manufacturerKey": "ngk"
+          },
+          {
+            "type": "OTHER",
+            "code": "1275",
+            "context": "NGK_STOCK_NUMBER"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "compatibilidades específicas verificadas",
+        "EAN/UPC oficial",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:did-520vx3-chain",
+      "key": "did-520vx3-chain",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "US",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-did-520vx3-chain"
+      ],
+      "payload": {
+        "name": "D.I.D 520VX3 Cadena X-Ring",
+        "slug": "did-520vx3-chain",
+        "sku": "CRT-DID-520VX3",
+        "brandKey": "did",
+        "categoryKey": "cadenas",
+        "summary": "Cadena de transmisión paso 520 con retenes X-Ring, resistencia a la tracción de 8,210 lb.",
+        "description": "Cadena D.I.D serie 520VX3 paso 520 con sellado X-Ring. Resistencia a la tracción nominal de 8,210 lb (~37.2 kN). Recomendada por el fabricante para motocicletas de hasta 800 cc. Cantidad de eslabones, acabado y tipo de eslabón de unión pendientes según variante.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "520VX3",
+            "manufacturerKey": "did"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "cantidad de eslabones y acabado (Gold/Black/Natural)",
+        "tipo de eslabón (ZJ remachable / FJ clip)",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:did-525vx3-chain",
+      "key": "did-525vx3-chain",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "US",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-did-525vx3-chain"
+      ],
+      "payload": {
+        "name": "D.I.D 525VX3 Cadena X-Ring",
+        "slug": "did-525vx3-chain",
+        "sku": "CRT-DID-525VX3",
+        "brandKey": "did",
+        "categoryKey": "cadenas",
+        "summary": "Cadena de transmisión paso 525 con retenes X-Ring para motocicletas hasta 1,000 cc.",
+        "description": "Cadena D.I.D serie 525VX3 paso 525 con sellado X-Ring. Recomendada por el fabricante para motocicletas calle, dual-sport y adventure hasta 1,000 cc. Cantidad de eslabones, acabado y eslabón de unión pendientes según variante.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "525VX3",
+            "manufacturerKey": "did"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "confirmar tracción exacta de ficha vigente (9,220 vs 9,980 lb)",
+        "eslabones y acabado",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:did-520zvm-x-chain",
+      "key": "did-520zvm-x-chain",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "US",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-did-520zvm-x-chain"
+      ],
+      "payload": {
+        "name": "D.I.D 520ZVM-X Cadena X-Ring",
+        "slug": "did-520zvm-x-chain",
+        "sku": "CRT-DID-520ZVMX",
+        "brandKey": "did",
+        "categoryKey": "cadenas",
+        "summary": "Cadena super reforzada paso 520 con retenes X-Ring para motocicletas de alto torque hasta 1,200 cc.",
+        "description": "Cadena D.I.D serie 520ZVM-X paso 520 con sellado X-Ring de baja fricción y alta rigidez. Resistencia a la tracción nominal de 8,745 lb. Orientada a superbikes y motocicletas de alto torque hasta 1,200 cc.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "520ZVM-X",
+            "manufacturerKey": "did"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "confirmar transición comercial a 520ZVM-X2",
+        "eslabones y acabado",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:pirelli-diablo-rosso-iv-120-70-zr17-3978600",
+      "key": "pirelli-diablo-rosso-iv-120-70-zr17-3978600",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-pirelli-diablo-rosso-iv-120-70-zr17-3978600"
+      ],
+      "payload": {
+        "name": "Pirelli Diablo Rosso IV 120/70 ZR17 (58W) TL Delantero",
+        "slug": "pirelli-diablo-rosso-iv-120-70-zr17-3978600",
+        "sku": "CRT-PIR-3978600",
+        "brandKey": "pirelli",
+        "categoryKey": "neumaticos",
+        "summary": "Neumático delantero radial sin cámara supersport 120/70 ZR17 M/C (58W) TL.",
+        "description": "Neumático delantero Pirelli Diablo Rosso IV medida 120/70 ZR 17 M/C (58W) TL (sin cámara). Referencia de fabricante 3978600. Confirmar medida e índice de carga/velocidad autorizados por el fabricante de la motocicleta.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "3978600",
+            "manufacturerKey": "pirelli"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "EAN oficial",
+        "disponibilidad Perú",
+        "precio y stock",
+        "imagen con licencia"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:pirelli-diablo-supercorsa-sp-v4-180-55-zr17-4123200",
+      "key": "pirelli-diablo-supercorsa-sp-v4-180-55-zr17-4123200",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-pirelli-diablo-supercorsa-sp-v4-180-55-zr17-4123200"
+      ],
+      "payload": {
+        "name": "Pirelli Diablo Supercorsa SP V4 180/55 ZR17 (73W) TL Trasero",
+        "slug": "pirelli-diablo-supercorsa-sp-v4-180-55-zr17-4123200",
+        "sku": "CRT-PIR-4123200",
+        "brandKey": "pirelli",
+        "categoryKey": "neumaticos",
+        "summary": "Neumático trasero radial sin cámara deportivo 180/55 ZR17 M/C (73W) TL.",
+        "description": "Neumático trasero Pirelli Diablo Supercorsa SP V4 medida 180/55 ZR 17 M/C (73W) TL (sin cámara). Referencia de fabricante 4123200. Confirmar medida e índice de carga/velocidad autorizados.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "4123200",
+            "manufacturerKey": "pirelli"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "EAN oficial",
+        "disponibilidad Perú",
+        "precio y stock",
+        "imagen con licencia"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:pirelli-angel-gt-ii-180-55-zr17-3112000",
+      "key": "pirelli-angel-gt-ii-180-55-zr17-3112000",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-pirelli-angel-gt-ii-180-55-zr17-3112000"
+      ],
+      "payload": {
+        "name": "Pirelli Angel GT II 180/55 ZR17 (73W) TL Trasero",
+        "slug": "pirelli-angel-gt-ii-180-55-zr17-3112000",
+        "sku": "CRT-PIR-3112000",
+        "brandKey": "pirelli",
+        "categoryKey": "neumaticos",
+        "summary": "Neumático trasero sport-touring radial sin cámara 180/55 ZR17 M/C (73W) TL versión estándar.",
+        "description": "Neumático trasero Pirelli Angel GT II medida 180/55 ZR 17 M/C (73W) TL (versión estándar, referencia 3112000). Existe una variante específica (A) para motos touring más pesadas (3112100); verificar aplicación antes de solicitar.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "3112000",
+            "manufacturerKey": "pirelli"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "EAN oficial",
+        "disponibilidad Perú",
+        "precio y stock",
+        "imagen con licencia"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:dunlop-sportmax-roadsmart-iv-120-70-zr17",
+      "key": "dunlop-sportmax-roadsmart-iv-120-70-zr17",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_SPEC_PARTIAL",
+      "market": "US",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-dunlop-sportmax-roadsmart-iv-120-70-zr17"
+      ],
+      "payload": {
+        "name": "Dunlop Sportmax Roadsmart IV 120/70ZR17 Delantero",
+        "slug": "dunlop-sportmax-roadsmart-iv-120-70-zr17",
+        "sku": "CRT-DLP-RS4-1207017",
+        "brandKey": "dunlop",
+        "categoryKey": "neumaticos",
+        "summary": "Neumático delantero radial sin cámara sport-touring 120/70ZR17 con compuesto Hi Silica X.",
+        "description": "Neumático delantero Dunlop Sportmax Roadsmart IV en medida 120/70ZR17 radial sin cámara. Incorpora construcción Aramid 2 Cut Breaker y compuesto Hi Silica X / Fine Carbon. Pendiente código de parte exacto del fabricante.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "MPN / código de parte exacto Dunlop",
+        "índice carga/velocidad exacto",
+        "EAN/UPC",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:dunlop-trailmax-mission-150-70b18-45235691",
+      "key": "dunlop-trailmax-mission-150-70b18-45235691",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "US",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-dunlop-trailmax-mission-150-70b18-45235691"
+      ],
+      "payload": {
+        "name": "Dunlop Trailmax Mission 150/70B18 (70T) TL Trasero",
+        "slug": "dunlop-trailmax-mission-150-70b18-45235691",
+        "sku": "CRT-DLP-45235691",
+        "brandKey": "dunlop",
+        "categoryKey": "neumaticos",
+        "summary": "Neumático trasero adventure 150/70B18 índice 70T, sin cámara (TL) con marcaje M+S.",
+        "description": "Neumático trasero Dunlop Trailmax Mission medida 150/70B18, índice 70T, tipo TL (sin cámara), construcción bias-belted con marcaje M+S. Código de producto 45235691. Aro recomendado 3.50 a 4.50 pulgadas (óptimo 4.25 pulgadas).",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "45235691",
+            "manufacturerKey": "dunlop",
+            "context": "US_PRODUCT_CODE"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "confirmar código regional alternativo (641612)",
+        "EAN/UPC",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:kn-filter-kn-153",
+      "key": "kn-filter-kn-153",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "US",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-kn-filter-kn-153"
+      ],
+      "payload": {
+        "name": "K&N KN-153 Oil Filter",
+        "slug": "kn-filter-kn-153",
+        "sku": "CRT-KN-153",
+        "brandKey": "k-n",
+        "categoryKey": "filtros",
+        "summary": "Filtro de aceite roscado K&N KN-153 (altura 85 mm, diámetro 78 mm, rosca M16 x 1.5).",
+        "description": "Filtro de aceite K&N tipo spin-on canister referencia KN-153. Altura 85 mm (3.344 in), diámetro exterior 78 mm (3.063 in), rosca M16 x 1.5, tuerca de extracción de 17 mm, válvula anti-drenaje y válvula bypass. Junta de nitrilo. Confirmar aplicación en catálogo oficial.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "KN-153",
+            "manufacturerKey": "k-n"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "compatibilidades verificadas",
+        "UPC oficial",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:kn-filter-kn-164",
+      "key": "kn-filter-kn-164",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "US",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-kn-filter-kn-164"
+      ],
+      "payload": {
+        "name": "K&N KN-164 Oil Filter",
+        "slug": "kn-filter-kn-164",
+        "sku": "CRT-KN-164",
+        "brandKey": "k-n",
+        "categoryKey": "filtros",
+        "summary": "Filtro de aceite roscado K&N KN-164 (diámetro 78 mm, rosca 3/4 in - 16 UNF).",
+        "description": "Filtro de aceite K&N tipo spin-on canister referencia KN-164. Rosca 3/4 in - 16 UNF, tuerca de extracción de 17 mm, válvula bypass, junta de nitrilo. Sin válvula anti-drenaje. Confirmar altura exacta según ficha oficial vigente antes de publicar.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "KN-164",
+            "manufacturerKey": "k-n"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "confirmar altura exacta (55 mm vs 65 mm en fichas distintas)",
+        "UPC oficial",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:supersprox-rst-990-50-org",
+      "key": "supersprox-rst-990-50-org",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-supersprox-rst-990-50-org"
+      ],
+      "payload": {
+        "name": "Supersprox Stealth RST-990-50-ORG Corona Trasera 50T Paso 520",
+        "slug": "supersprox-rst-990-50-org",
+        "sku": "CRT-SPX-RST99050ORG",
+        "brandKey": "supersprox",
+        "categoryKey": "coronas",
+        "summary": "Corona trasera híbrida Supersprox Stealth de 50 dientes para cadena paso 520.",
+        "description": "Corona trasera híbrida Supersprox Stealth referencia RST-990-50-ORG. Núcleo interior en aluminio 7075-T6 y dentado exterior en acero endurecido unido por remaches, paso 520 y 50 dientes, acabado naranja. Verificar compatibilidad exacta de maza y patrón de pernos.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "RST-990-50-ORG",
+            "manufacturerKey": "supersprox"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "compatibilidades verificadas por modelo/año",
+        "EAN oficial",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:supersprox-cst-1590-13-1",
+      "key": "supersprox-cst-1590-13-1",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-supersprox-cst-1590-13-1"
+      ],
+      "payload": {
+        "name": "Supersprox CST-1590-13-1 Piñón Delantero 13T Paso 520",
+        "slug": "supersprox-cst-1590-13-1",
+        "sku": "CRT-SPX-CST1590131",
+        "brandKey": "supersprox",
+        "categoryKey": "pinones",
+        "summary": "Piñón delantero de acero SCM-435 con ranuras de autolimpieza, 13 dientes y paso 520.",
+        "description": "Piñón delantero (countershaft) Supersprox referencia CST-1590-13-1. Paso 520, 13 dientes, fabricado en acero cromo-molibdeno SCM-435 cementado con orificios de aligeramiento y ranuras de evacuación de barro. Verificar compatibilidad de estriado antes de instalar.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "CST-1590-13-1",
+            "manufacturerKey": "supersprox"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "compatibilidades verificadas por modelo/año",
+        "EAN oficial",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:healtech-iqse-1-quickshifter-easy",
+      "key": "healtech-iqse-1-quickshifter-easy",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-healtech-iqse-1-quickshifter-easy"
+      ],
+      "payload": {
+        "name": "HealTech QuickShifter easy (iQSE-1)",
+        "slug": "healtech-iqse-1-quickshifter-easy",
+        "sku": "CRT-HT-IQSE1",
+        "brandKey": "healtech",
+        "categoryKey": "quickshifters",
+        "summary": "Módulo quickshifter inalámbrico Bluetooth para encendido TCI con sensor universal en varilla.",
+        "description": "Unidad principal HealTech QuickShifter easy referencia iQSE-1 diseñada para motocicletas con encendido TCI. Configuración inalámbrica mediante app iOS/Android, sensor de galga extensiométrica sin partes móviles compatible con cambio estándar y GP, carcasa resistente al agua y golpes (aprox. 50 x 30 x 17 mm, 47 g). Requiere arnés específico QSH según modelo.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "iQSE-1",
+            "manufacturerKey": "healtech"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "arnés específico QSH por motocicleta",
+        "EAN oficial",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    },
+    {
+      "naturalKey": "product:healtech-gipro-x-type-g2-gpx-u01",
+      "key": "healtech-gipro-x-type-g2-gpx-u01",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_WEB",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-prod-healtech-gipro-x-type-g2-gpx-u01"
+      ],
+      "payload": {
+        "name": "HealTech GIpro X-type G2 Universal (GPX-U01)",
+        "slug": "healtech-gipro-x-type-g2-gpx-u01",
+        "sku": "CRT-HT-GPXU01",
+        "brandKey": "healtech",
+        "categoryKey": "electronica",
+        "summary": "Indicador digital de marcha con control táctil, autoaprendizaje y sellado IP68 (arnés universal).",
+        "description": "Indicador de marcha HealTech GIpro X-type G2 con kit de cableado universal referencia GPX-U01. Control táctil, sensor de luz ambiente con brillo automático, aviso de velocidad y luz de cambio programables, función de autoaprendizaje para 4, 5 o 6 marchas y encapsulado epóxico IP68.",
+        "currency": "PEN",
+        "priceMode": "CONSULT",
+        "price": null,
+        "availability": "OUT_OF_STOCK",
+        "featured": false,
+        "publishAt": null,
+        "unpublishAt": null,
+        "seo": {},
+        "images": [],
+        "identifiers": [
+          {
+            "type": "MPN",
+            "code": "GPX-U01",
+            "manufacturerKey": "healtech"
+          }
+        ],
+        "attributes": {},
+        "fitment": "UNSPECIFIED",
+        "compatibilities": []
+      },
+      "pendingFields": [
+        "color de display LED a stockear (rojo/azul/verde/amarillo/blanco)",
+        "EAN oficial",
+        "precio y stock"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se descargaron archivos ni se emplean URLs remotas como imágenes del catálogo."
+      }
+    }
+  ]
+}

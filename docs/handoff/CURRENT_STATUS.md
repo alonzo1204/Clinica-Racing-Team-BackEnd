@@ -1,5 +1,5 @@
-# MP-13 · Cierre, ganadores y catálogo
+# MP-14 · Motor persistente de automatizaciones
 
-Base 1428c3c con CI satisfactoria. Rama mp-13/raffle-closing-winners-catalog-bootstrap. Conexión local verificada en PostgreSQL 18 con crt_dev y clinica_racing_team_dev UTF-8. El protocolo aplica el respaldo, migración e importación permanente después de la CI del squash. Consultar el informe de cierre y npm run db:catalog:status para datos efectivos. Sin despliegue ni inicio de MP-14.
+Rama mp-14/persistent-automation-engine sobre e7aa0ff. Fases A a H completadas y validadas localmente. Siguiente: commit, PR, CI, squash; después respaldo verificado, ensayo de restauración en el clúster aislado, migración e importación en clinica_racing_team_dev. La base permanente sigue en 12 migraciones hasta entonces (verificada solo en lectura).
 
 [Implementación](LATEST_IMPLEMENTATION.md) · [Pruebas](TEST_RESULTS.md) · [Pendientes](PENDING_REVIEW.md)

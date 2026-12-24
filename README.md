@@ -196,3 +196,33 @@ En pgAdmin 4 abre el servidor PostgreSQL 18 local en 127.0.0.1, puerto 5432. Act
 Tras CI de main ejecutar node scripts/backup-dev.mjs, npm run db:migrate, npm run db:migrate:status y npm run db:seed. Para el primer alta local en Windows, scripts/local-access.ps1 crea únicamente la base y el rol dedicados si faltan y prepara .env.local. El respaldo valida el destino y copia la configuración a .env sin sobrescribirla. Tras importar referencias y demos, scripts/local-access.ps1 -Bootstrap solicita correo y clave de al menos 12 caracteres, ejecuta el bootstrap existente y prepara contenido de ejemplo mediante sesión local. Usar -Editorial solamente para reanudar el contenido. Ver [catálogo y comandos](docs/data/CATALOG_SOURCES.md).
 
 El administrador usa /api/v1/admin/raffles/{id}/close y luego /closing con winner.manage. Ver OpenAPI para conciliación, segmentos, congelación, selección, evidencia externa y CSV.
+
+## Automatizaciones (MP-14)
+
+Scheduler y worker son procesos separados de la API y usan la misma configuración de base de datos. Requieren la migración 202612240001-automation.
+
+```
+npm run dev                    # API
+npm run automation:scheduler   # planificación y recuperación de leases
+npm run automation:worker      # ejecución; admite varios procesos
+npm run db:backup              # respaldo local verificado (apto para el Programador de tareas)
+npm run db:seed:catalog        # importación incremental del catálogo
+npm test                       # pruebas en PostgreSQL aislado (127.0.0.1:55432)
+```
+
+Para programar el respaldo en Windows, crear una tarea diaria cuyo programa sea node y el argumento la ruta completa de scripts/backup-dev.mjs.
+
+| Automatización | Frecuencia | Lote | Intentos | Estado inicial | Justificación |
+|---|---|---:|---:|---|---|
+| delivery.events | 2 min | 20 | 5 | activa | Crea avisos pendientes poco después de confirmar; no envía nada. |
+| raffle.close | 5 min | 20 | 3 | activa | La venta ya se corta por horario; solo persiste el estado. |
+| purchase.expire | 5 min | 20 | 3 | activa | Libera cupo sin evidencia; la capacidad ya ignora reservas vencidas. |
+| raffle.open | 5 min | 20 | 3 | activa | Retraso máximo tolerable de apertura. |
+| ticket.refill | 10 min | 10 | 3 | activa | La aprobación repone en línea; esto es respaldo. |
+| delivery.recover | 10 min | 20 | 3 | activa | El lease de envío dura 2 min. |
+| delivery.dispatch | 5 min | 20 | 3 | deshabilitada, sensible | Sin proveedor real; sin adaptador marca los avisos como DISABLED. |
+| ticket.legacy | solo manual | 1 | 1 | deshabilitada, sensible | Requiere cierre conciliado y autorización explícita. |
+| integrity.audit | 1 h | 50 | 2 | activa | Lectura y registro de incidencias, sin correcciones. |
+| media.integrity | 24 h | 25 | 2 | deshabilitada | Muestra aleatoria; requiere almacenamiento local. |
+
+La API administrativa está en /admin/automation (permisos automation.read y automation.manage). Habilitar una automatización sensible exige confirmSensitive y su ejecución manual exige payload.authorization.

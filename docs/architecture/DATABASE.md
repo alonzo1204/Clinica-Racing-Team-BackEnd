@@ -114,3 +114,7 @@ El original se prepara fuera de la transacción de compra. MediaService registra
 202612230012-closing añade raffle_snapshots, raffle_eligible, raffle_results, raffle_closing_log y catalog_origins. Claves compuestas restringen ticket y premio al evento. Triggers protegen snapshot, resultados, emisión y estados finales. La reversión se rechaza si hay historial. El importador reutiliza validaciones, normalización, bloqueos de catálogo, MediaService y auditoría. Una transacción por referencia registra recurso y procedencia. Una clave existente se conserva y un conflicto con un registro manual detiene la carga.
 
 Desarrollo local PostgreSQL 18 en 127.0.0.1:5432, base clinica_racing_team_dev, propietario crt_dev sin privilegios globales de administración. Pruebas únicamente en clinica_racing_team_test con puerto cliente 55432. Antes de migrar, node scripts/backup-dev.mjs comprueba base, propietario, codificación, esquema y conexión, crea un archivo de pg_dump en CRT-Backups del perfil local y comprueba su índice con pg_restore --list. No equivale a un ensayo de restauración. Proteger el directorio y definir retención. Nunca restaurar automáticamente.
+
+## Migración 202612240001-automation
+
+Aditiva. Tablas automation_definitions (10 filas semilla), automation_jobs, automation_runs, automation_commands y automation_incidents; permisos automation.read (owner, auditor) y automation.manage (owner). La reversión se rechaza si existe historial.

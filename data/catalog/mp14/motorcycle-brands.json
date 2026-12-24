@@ -1,0 +1,669 @@
+{
+  "meta": {
+    "batch": "MP-14",
+    "checkedOn": "2026-12-24",
+    "targetCap": 24,
+    "existingBatch1MotorcycleCapableCount": 3,
+    "newMotorcycleBrandsCount": 21,
+    "projectedTotalMotorcycleCapableCount": 24,
+    "notes": "Las 3 marcas de lote 1 (Honda, Kawasaki, Yamaha) tienen clasificación BOTH y NO se duplican en records."
+  },
+  "existingBatch1": [
+    {
+      "key": "honda",
+      "name": "Honda",
+      "classification": "BOTH",
+      "market": "US",
+      "checkedOn": "2026-12-23",
+      "sourceUrl": "https://powersports.honda.com/en/faqs"
+    },
+    {
+      "key": "kawasaki",
+      "name": "Kawasaki",
+      "classification": "BOTH",
+      "market": "US",
+      "checkedOn": "2026-12-23",
+      "sourceUrl": "https://www.kawasaki.com/en-us/owner-center/parts"
+    },
+    {
+      "key": "yamaha",
+      "name": "Yamaha",
+      "classification": "BOTH",
+      "market": "EU",
+      "checkedOn": "2026-12-23",
+      "sourceUrl": "https://www.yamaha-motor.eu/gb/en/service-support/parts-catalogue/"
+    }
+  ],
+  "records": [
+    {
+      "naturalKey": "brand:suzuki",
+      "key": "suzuki",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_PE",
+      "market": "PE",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-suzuki"
+      ],
+      "payload": {
+        "name": "Suzuki",
+        "slug": "suzuki",
+        "classification": "MOTORCYCLE",
+        "description": "Marca japonesa con catálogo oficial en Perú (suzukimotos.pe) y global.",
+        "logoId": null,
+        "website": "https://suzukimotos.pe/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:bmw-motorrad",
+      "key": "bmw-motorrad",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_PE",
+      "market": "PE",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-bmw-motorrad"
+      ],
+      "payload": {
+        "name": "BMW Motorrad",
+        "slug": "bmw-motorrad",
+        "classification": "MOTORCYCLE",
+        "description": "División de motocicletas de BMW con presencia oficial en Perú.",
+        "logoId": null,
+        "website": "https://www.bmw-motorrad.com.pe/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:ducati",
+      "key": "ducati",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-ducati"
+      ],
+      "payload": {
+        "name": "Ducati",
+        "slug": "ducati",
+        "classification": "MOTORCYCLE",
+        "description": "Fabricante italiano; presencia local documentada en Ducati Lima/Perú (ducati.com.pe).",
+        "logoId": null,
+        "website": "https://www.ducati.com/ww/en/home"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:ktm",
+      "key": "ktm",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_PE",
+      "market": "PE",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-ktm"
+      ],
+      "payload": {
+        "name": "KTM",
+        "slug": "ktm",
+        "classification": "MOTORCYCLE",
+        "description": "Fabricante austríaco con portal oficial localizado para Perú.",
+        "logoId": null,
+        "website": "https://www.ktm.com/es-pe.html"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:triumph",
+      "key": "triumph",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "UK",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-triumph"
+      ],
+      "payload": {
+        "name": "Triumph",
+        "slug": "triumph",
+        "classification": "MOTORCYCLE",
+        "description": "Fabricante británico; distribución oficial en Perú vía Grupo Socopur.",
+        "logoId": null,
+        "website": "https://www.triumphmotorcycles.co.uk/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:cfmoto",
+      "key": "cfmoto",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_PE",
+      "market": "PE",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-cfmoto"
+      ],
+      "payload": {
+        "name": "CFMOTO",
+        "slug": "cfmoto",
+        "classification": "MOTORCYCLE",
+        "description": "Fabricante con portal oficial activo para el mercado peruano (Yufre Motors).",
+        "logoId": null,
+        "website": "https://cfmoto.com.pe/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:aprilia",
+      "key": "aprilia",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-aprilia"
+      ],
+      "payload": {
+        "name": "Aprilia",
+        "slug": "aprilia",
+        "classification": "MOTORCYCLE",
+        "description": "Fabricante italiano del Grupo Piaggio especializado en motos deportivas.",
+        "logoId": null,
+        "website": "https://www.aprilia.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:mv-agusta",
+      "key": "mv-agusta",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-mv-agusta"
+      ],
+      "payload": {
+        "name": "MV Agusta",
+        "slug": "mv-agusta",
+        "classification": "MOTORCYCLE",
+        "description": "Fabricante italiano de motocicletas deportivas de alta gama.",
+        "logoId": null,
+        "website": "https://www.mvagusta.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:husqvarna",
+      "key": "husqvarna",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-husqvarna"
+      ],
+      "payload": {
+        "name": "Husqvarna Motorcycles",
+        "slug": "husqvarna",
+        "classification": "MOTORCYCLE",
+        "description": "Fabricante europeo de motocicletas off-road y street.",
+        "logoId": null,
+        "website": "https://www.husqvarna-motorcycles.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:gasgas",
+      "key": "gasgas",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-gasgas"
+      ],
+      "payload": {
+        "name": "GasGas",
+        "slug": "gasgas",
+        "classification": "MOTORCYCLE",
+        "description": "Fabricante de motocicletas off-road, trial, enduro y supermoto.",
+        "logoId": null,
+        "website": "https://www.gasgas.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:benelli",
+      "key": "benelli",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-benelli"
+      ],
+      "payload": {
+        "name": "Benelli",
+        "slug": "benelli",
+        "classification": "MOTORCYCLE",
+        "description": "Marca de origen italiano con fuerte presencia en el segmento touring y naked.",
+        "logoId": null,
+        "website": "https://www.benelli.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:royal-enfield",
+      "key": "royal-enfield",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-royal-enfield"
+      ],
+      "payload": {
+        "name": "Royal Enfield",
+        "slug": "royal-enfield",
+        "classification": "MOTORCYCLE",
+        "description": "Fabricante de motocicletas de media cilindrada de corte clásico y adventure.",
+        "logoId": null,
+        "website": "https://www.royalenfield.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:bajaj",
+      "key": "bajaj",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-bajaj"
+      ],
+      "payload": {
+        "name": "Bajaj",
+        "slug": "bajaj",
+        "classification": "MOTORCYCLE",
+        "description": "Fabricante indio con amplia presencia en el mercado peruano.",
+        "logoId": null,
+        "website": "https://www.globalbajaj.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:tvs",
+      "key": "tvs",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-tvs"
+      ],
+      "payload": {
+        "name": "TVS Motor",
+        "slug": "tvs",
+        "classification": "MOTORCYCLE",
+        "description": "Fabricante indio de motocicletas urbanas y deportivas.",
+        "logoId": null,
+        "website": "https://www.tvsmotor.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:hero",
+      "key": "hero",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-hero"
+      ],
+      "payload": {
+        "name": "Hero MotoCorp",
+        "slug": "hero",
+        "classification": "MOTORCYCLE",
+        "description": "Fabricante de motocicletas urbanas y doble propósito.",
+        "logoId": null,
+        "website": "https://www.heromotocorp.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:voge",
+      "key": "voge",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-voge"
+      ],
+      "payload": {
+        "name": "Voge",
+        "slug": "voge",
+        "classification": "MOTORCYCLE",
+        "description": "Marca de cilindrada media-alta orientada a adventure, naked y sport.",
+        "logoId": null,
+        "website": "https://www.vogeglobal.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:zontes",
+      "key": "zontes",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-zontes"
+      ],
+      "payload": {
+        "name": "Zontes",
+        "slug": "zontes",
+        "classification": "MOTORCYCLE",
+        "description": "Fabricante de motocicletas urbanas, adventure y deportivas.",
+        "logoId": null,
+        "website": "https://www.zontes.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:indian-motorcycle",
+      "key": "indian-motorcycle",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "US",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-indian-motorcycle"
+      ],
+      "payload": {
+        "name": "Indian Motorcycle",
+        "slug": "indian-motorcycle",
+        "classification": "MOTORCYCLE",
+        "description": "Fabricante estadounidense de motocicletas cruiser y touring.",
+        "logoId": null,
+        "website": "https://www.indianmotorcycle.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:harley-davidson",
+      "key": "harley-davidson",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "US",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-harley-davidson"
+      ],
+      "payload": {
+        "name": "Harley-Davidson",
+        "slug": "harley-davidson",
+        "classification": "MOTORCYCLE",
+        "description": "Fabricante estadounidense de motocicletas cruiser y touring.",
+        "logoId": null,
+        "website": "https://www.harley-davidson.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:beta",
+      "key": "beta",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-beta"
+      ],
+      "payload": {
+        "name": "Beta",
+        "slug": "beta",
+        "classification": "MOTORCYCLE",
+        "description": "Fabricante italiano especializado en enduro y trial.",
+        "logoId": null,
+        "website": "https://www.betamotor.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    },
+    {
+      "naturalKey": "brand:moto-guzzi",
+      "key": "moto-guzzi",
+      "batchStatus": "NEW_MP14",
+      "status": "DRAFT",
+      "verificationStatus": "VERIFIED_OFFICIAL_GLOBAL",
+      "market": "GLOBAL",
+      "checkedOn": "2026-12-24",
+      "sourceIds": [
+        "src-brand-moto-moto-guzzi"
+      ],
+      "payload": {
+        "name": "Moto Guzzi",
+        "slug": "moto-guzzi",
+        "classification": "MOTORCYCLE",
+        "description": "Fabricante italiano del Grupo Piaggio con motores V-twin transversales.",
+        "logoId": null,
+        "website": "https://www.motoguzzi.com/"
+      },
+      "pendingFields": [
+        "logoId (pendiente logotipo con licencia)",
+        "evaluar reclasificación a BOTH si se importan repuestos OEM de esta marca"
+      ],
+      "imageInfo": {
+        "sourcePageUrl": null,
+        "licenseStatus": "PENDING_PERMISSION",
+        "downloadable": false,
+        "notes": "No se emplean logotipos remotos ni se descargan imágenes sin permiso."
+      }
+    }
+  ]
+}

@@ -106,3 +106,7 @@ Los códigos de compra y ticket no autentican. No se atribuye titularidad por co
 SALES_CLOSED → RECONCILING → READY_TO_DRAW → COMPLETED. Se exige motivo y versión. Las reservas activas, revisiones abiertas, pagos inconsistentes o casos sin resolver relacionados por compra o por coincidencia de referencia, canal y destino bloquean emisión comercial LEGACY y congelación. No se congelan conjuntos vacíos, con derechos incompletos o sobre capacidad. La emisión conserva las condiciones de MP-11. Los casos sin correspondencia identificable siguen en la cola financiera global.
 
 Se respeta draw_at. INTERNAL_DRAW exige un premio activo único mientras no haya política de múltiples victorias. EXTERNAL_RESULT conserva una evidencia por premio con referencia y fuente HTTPS, sin adjudicar ni publicar. No hay regla de correspondencia aprobada. No se asigna un número alternativo, no se reabre un sorteo ni se ejecutan devoluciones.
+
+## Automatizaciones (MP-14)
+
+Se respetan pausas y estados terminales. No se liberan reservas con evidencia, no se aprueban pagos, no se adjudican ganadores, no hay devoluciones ni corrección automática de inconsistencias. La emisión LEGACY solo se solicita manualmente con cierre conciliado y autorización; no admite reintento del trabajo. Las incidencias se deduplican por tipo y referencia para MP-16.

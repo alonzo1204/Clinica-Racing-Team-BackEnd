@@ -7,6 +7,7 @@ import { normalize } from "../modules/catalog/schema.js";
 import { slug } from "../modules/workshop/schema.js";
 import { AuditService } from "../modules/audit/audit.service.js";
 import { bikes, categories, checked, filters, parent } from "./manifest.js";
+import { lot2, lot2Hosts } from "./lot2.js";
 const tables = {
   brand: "brands",
   category: "product_categories",
@@ -23,6 +24,7 @@ type Entry = {
   url?: string;
   market?: string;
   year?: number;
+  checkedOn?: string;
   build: (id: (key: string) => string) => Input;
 };
 export function manifest() {
@@ -125,6 +127,82 @@ export function manifest() {
       }),
     });
   }
+  const extra = lot2();
+  const meta = (r: (typeof extra.models)[number]) => ({
+    key: r.key,
+    ...extra.source(r),
+    market: r.market,
+    year: r.year,
+    checkedOn: r.checkedOn,
+  });
+  for (const r of extra.brands)
+    rows.push({ kind: "brand", ...meta(r), build: () => ({ ...r.payload }) });
+  for (const r of extra.models) {
+    const { brandKey, ...model } = r.payload;
+    rows.push({
+      kind: "model",
+      ...meta(r),
+      build: (id) => ({ ...model, brandId: id("brand:" + String(brandKey)) }),
+    });
+    if (r.market !== "PE") continue;
+    const title = [
+      "DEMO",
+      String(brandKey).toUpperCase(),
+      model.name,
+      model.variant,
+      r.year,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    rows.push({
+      kind: "listing",
+      ...meta(r),
+      key: "demo-" + r.key,
+      build: (id) => ({
+        modelId: id("model:" + r.key),
+        modelYear: r.year,
+        code: "DEMO-" + r.key.toUpperCase(),
+        title,
+        condition: "NEW",
+        details: {
+          summary: "DEMO · Ficha de referencia",
+          description:
+            "Ejemplo técnico de una unidad nueva. No representa inventario del taller.",
+        },
+        priceMode: "CONSULT",
+        currency: "PEN",
+        availability: "UNAVAILABLE",
+      }),
+    });
+  }
+  for (const r of extra.products) {
+    const { brandKey, categoryKey, identifiers, description, ...product } =
+      r.payload;
+    rows.push({
+      kind: "product",
+      ...meta(r),
+      build: (id) => ({
+        ...product,
+        brandId: id("brand:" + String(brandKey)),
+        categoryId: id("category:" + String(categoryKey)),
+        // The schema has no unknown availability, so the record says it.
+        description:
+          String(description) + " Disponibilidad y precio por confirmar.",
+        identifiers: (identifiers as Input[]).map(
+          ({ manufacturerKey, ...i }) =>
+            manufacturerKey
+              ? { ...i, manufacturerId: id("brand:" + String(manufacturerKey)) }
+              : i,
+        ),
+        priceMode: "CONSULT",
+        price: null,
+        availability: "OUT_OF_STOCK",
+        fitment: "UNSPECIFIED",
+        compatibilities: [],
+        images: [],
+      }),
+    });
+  }
   const seen = new Set<string>();
   for (const x of rows) {
     const k = x.kind + ":" + x.key;
@@ -143,6 +221,7 @@ export function manifest() {
           "www.kawasaki.com",
           "cdn2.yamaha-motor.eu",
           "www.knfilters.com",
+          ...lot2Hosts,
         ].includes(u.hostname)
       )
         throw Error("Unknown origin");
@@ -167,7 +246,7 @@ export async function ensureTarget(tx: Store) {
   );
   if (!row) throw Error("Wrong target");
 }
-export async function importCatalog(store: Store, limit = 100, demo = false) {
+export async function importCatalog(store: Store, limit = 200, demo = false) {
   if (!Number.isInteger(limit) || limit < 1 || limit > 200)
     throw Error("Invalid limit");
   await ensureTarget(store);
@@ -221,7 +300,7 @@ export async function importCatalog(store: Store, limit = 100, demo = false) {
         item.url ?? null,
         item.market ?? null,
         item.year ?? null,
-        checked,
+        item.checkedOn ?? checked,
       );
       await AuditService.record(
         tx,

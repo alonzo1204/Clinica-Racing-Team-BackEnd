@@ -11,4 +11,10 @@ PostgreSQL 18.4 desechable en 127.0.0.1:55432. Proveedores siempre con `fetch` s
 
 Revisión con Opus (solo lectura): sin críticos; 2 altos, 5 medios y 4 bajos. Corregidos 10; el de reversión de configuración quedó documentado.
 
-No ejecutado localmente: imagen Docker y OCR real (los ejecuta el trabajo `image` de CI), Railway, proveedores reales, carga.
+## CI (GitHub Actions)
+
+Trabajos `check` e `image` aprobados en el commit e3e8572. En la imagen: Tesseract con `spa`, un comprobante sintético reconocido en 222 ms (proceso padre 79 MB), migración, arranque de API, scheduler y worker, health live/ready/automation y apagado ordenado. Memoria en reposo: API 91 MiB, scheduler 69 MiB, worker 71 MiB.
+
+La primera ejecución de `image` falló: con `npm start`, `SIGTERM` no llegaba al apagado ordenado. Se arranca con `node` directamente.
+
+No ejecutado: Docker en local, Railway, proveedores reales, carga.

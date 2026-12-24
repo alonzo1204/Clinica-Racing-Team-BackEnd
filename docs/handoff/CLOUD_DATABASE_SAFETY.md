@@ -17,7 +17,7 @@ El archivo `.env` local apunta a la PostgreSQL de Railway con `NODE_ENV=developm
 - Las pruebas exigen la identidad exacta de la base desechable; una `DATABASE_URL` heredada provoca un conflicto y detiene todo.
 - `development` exige host local. Decide el host, no el nombre del entorno.
 - `undo` y `seed` solo en local y nunca dentro de Railway.
-- `migrate` hacia una base remota solo dentro de Railway o con `ALLOW_REMOTE_MIGRATION=true`.
+- `migrate` hacia una base remota solo dentro de Railway o con `ALLOW_REMOTE_DATABASE=true`.
 - Los datos de demostración siguen limitados a la base de desarrollo exacta.
 - No existe comando de restauración. `scripts/backup-dev.mjs` rechaza cualquier base que no sea la de desarrollo.
 

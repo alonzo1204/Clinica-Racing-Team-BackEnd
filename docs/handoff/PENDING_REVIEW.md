@@ -6,3 +6,5 @@
 - Incidencias sin endpoint de reconocimiento o resolución: corresponde a MP-16.
 - Catálogo: revisar fuentes SPEC_PARTIAL, URLs MY2025 de Yamaha EU, medidas K&N KN-164, referencias DID. Sin imágenes ni licencias. Disponibilidad OUT_OF_STOCK significa "por confirmar".
 - Siguen vigentes los pendientes de MP-02 a MP-13 (proveedores, almacenamiento productivo, retención, lanzamiento). Sin despliegue ni inicio de MP-15.
+
+- Proteger main en GitHub (exigir PR y CI) para impedir pushes directos.

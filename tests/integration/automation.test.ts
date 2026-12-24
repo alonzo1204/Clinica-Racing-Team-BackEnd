@@ -46,7 +46,10 @@ import {
   LeaseLostError,
   CancelRequestedError,
 } from "../../src/modules/automation/repository.js";
-import { handlerCodes } from "../../src/modules/automation/handlers.js";
+import {
+  handlerCodes,
+  handlers,
+} from "../../src/modules/automation/handlers.js";
 describe.skipIf(!existsSync(".env.test"))("MP14 automation", () => {
   let config: Config,
     store: Store,
@@ -764,6 +767,29 @@ describe.skipIf(!existsSync(".env.test"))("MP14 automation", () => {
       await store.one("SELECT status FROM media_assets WHERE id=$1", asset),
     ).toEqual({ status: "failed" });
   }, 40000);
+  it("aborts a handler at its deadline and records the timeout", async () => {
+    const code = "delivery.recover";
+    await quiesce();
+    await store.rows(
+      "UPDATE automation_definitions SET timeout_seconds=10 WHERE code=$1 RETURNING code",
+      code,
+    );
+    const original = handlers[code]!;
+    handlers[code] = (ctx) =>
+      new Promise((_resolve, reject) => {
+        ctx.signal.addEventListener("abort", () => reject(new Error("abort")));
+      });
+    try {
+      const id = await queue(code);
+      await new Worker(store, { codes: [code] }).once();
+      expect(await job(id)).toMatchObject({
+        status: "RETRY",
+        last_outcome: "TIMEOUT",
+      });
+    } finally {
+      handlers[code] = original;
+    }
+  }, 20000);
   it("starts and stops the scheduler and worker loops without pending leases", async () => {
     await quiesce();
     const worker = new Worker(store, { name: "worker-loop", pollMs: 50 });

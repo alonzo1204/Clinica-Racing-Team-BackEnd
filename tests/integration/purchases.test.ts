@@ -3,6 +3,8 @@ import {
   up as closingUp,
   down as closingDown,
 } from "../../src/database/migrations/202612230012-closing.js";
+import { up as automationUp } from "../../src/database/migrations/202612240001-automation.js";
+import { Worker } from "../../src/modules/automation/engine.js";
 import { importCatalog, integrity } from "../../src/database/catalog.js";
 import { createHash } from "node:crypto";
 import { csvCell } from "../../src/modules/closing/routes.js";
@@ -160,6 +162,7 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     await closingUp({ context });
     await closingDown({ context });
     await closingUp({ context });
+    await automationUp({ context });
     root = await mkdtemp(join(tmpdir(), "crt-cms-"));
     disk = new LocalStorage(root, "test");
     bytes = await sharp({
@@ -1425,6 +1428,55 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
       200,
     );
     await post(root + "/freeze", closing(10)).expect(200);
+    expect(
+      await store.rows(
+        "SELECT id FROM notification_deliveries WHERE purchase_id=$1 AND kind='LEGACY_AVAILABLE'",
+        v.purchaseId,
+      ),
+    ).toHaveLength(1);
+    vi.restoreAllMocks();
+  }, 25000);
+  it("MP14 issues authorized LEGACY segments through the worker exactly once", async () => {
+    const { e, v } = await financial("autolegacy", { legacy: true });
+    await approve(v).expect(200);
+    await closeSales(e.path);
+    await api()
+      .patch(base + "/automation/ticket.legacy")
+      .set(headers())
+      .send({
+        version: 1,
+        reason: "Prueba sintetica",
+        enabled: true,
+        confirmSensitive: true,
+      })
+      .expect(200);
+    const run = async (batchId: string) => {
+      const id = (
+        await post("automation/ticket.legacy/run", {
+          version: 2,
+          reason: "Emision autorizada",
+          payload: {
+            eventId: e.id,
+            purchaseId: v.purchaseId,
+            batchId,
+            quantity: 1,
+            authorization: "Autorizacion sintetica",
+          },
+        }).expect(201)
+      ).body.data.id;
+      await new Worker(store, { codes: ["ticket.legacy"] }).once();
+      expect(
+        await store.one("SELECT status FROM automation_jobs WHERE id=$1", id),
+      ).toEqual({ status: "COMPLETED" });
+      return store.one(
+        "SELECT emitted FROM ticket_entitlements WHERE purchase_id=$1",
+        v.purchaseId,
+      );
+    };
+    const batch = randomUUID();
+    expect(await run(batch)).toEqual({ emitted: 1 });
+    expect(await run(batch)).toEqual({ emitted: 1 });
+    expect(await run(randomUUID())).toEqual({ emitted: 2 });
     expect(
       await store.rows(
         "SELECT id FROM notification_deliveries WHERE purchase_id=$1 AND kind='LEGACY_AVAILABLE'",

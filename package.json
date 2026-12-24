@@ -11,6 +11,9 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
+    "start:scheduler": "node dist/modules/automation/cli.js scheduler",
+    "start:worker": "node dist/modules/automation/cli.js worker",
+    "start:migrate": "node dist/database/cli.js migrate",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests",
     "format": "prettier --write src tests *.json *.mjs .github compose.yaml",
@@ -46,6 +49,7 @@
     "pino": "^10.0.0",
     "sequelize": "^6.0.0",
     "sharp": "^0.35.6",
+    "umzug": "^3.0.0",
     "zod": "^4.0.0"
   },
   "devDependencies": {
@@ -60,7 +64,11 @@
     "tsx": "^4.0.0",
     "typescript": "^5.0.0",
     "typescript-eslint": "^8.0.0",
-    "umzug": "^3.0.0",
     "vitest": "^4.0.0"
+  },
+  "overrides": {
+    "@rushstack/node-core-library": {
+      "semver": "^7.8.6"
+    }
   }
 }

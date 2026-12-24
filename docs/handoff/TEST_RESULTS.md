@@ -1,9 +1,15 @@
-# BE-MP-16 · Resultados locales
+# BE-MP-17 · Resultados locales
 
-PostgreSQL 18 efímero aislado en 127.0.0.1:55432. typecheck, ESLint, build y Prettier (fin de línea auto) correctos. Suite completa: 17 archivos y 142 pruebas aprobadas; 1 archivo con 1 prueba omitida (OCR real, sin Tesseract). Migraciones desde una base vacía, reversión a MP-15 y reaplicación correctas por la CLI; la conversión de severidades con incidentes previos se probó en la suite.
+PostgreSQL 18.4 efímero aislado en 127.0.0.1:55432. typecheck, ESLint, Prettier (fin de línea auto), build y `npm ci` en copia limpia correctos. Suite completa con 3 procesos: 18 archivos y 149 pruebas aprobadas; 1 archivo con 1 prueba omitida (OCR real, sin Tesseract). Línea base previa: 142 y 1 omitida. Incluye concurrencia, caídas de procesos (SIGKILL), permisos y contrato OpenAPI frente a rutas registradas.
 
-Con la concurrencia por defecto (11 procesos, unos 3 GB libres) hubo tiempos agotados de 5 s en varias suites, incluido el de identidad ya visto en MP-15. Aislada, esa prueba tarda 1,3 s; su costo es Argon2 (64 MiB). Los scripts de prueba usan ahora 3 procesos; no se aumentaron tiempos límite.
+Fuera de la suite, sobre la misma base desechable:
 
-Terminación real de procesos hijos (SIGKILL): worker tras tomar un trabajo, dentro de una transacción, tras confirmar una aprobación y antes de cerrar el trabajo (sin duplicar pago ni tickets), worker detectado como caído, scheduler reiniciado sin duplicar el plan y envío Telegram interrumpido (queda UNCERTAIN). Worker original con lease perdido: LeaseLostError. El vencimiento del lease se adelanta en la base en vez de esperar 30 s.
+- Migración desde vacío, reversión de las 16 y reaplicación, con `dist` y `tsx`.
+- Restauración de la copia de desarrollo previa a MP-16 (14 migraciones) y actualización a 16 sin cambios en filas existentes; la 202612240004 se revirtió y reaplicó antes de añadirle el índice (con el índice la cubre la suite).
+- API, scheduler y worker compilados: `/health/automation` 503, 200 y 503 tras matar ambos; `/health/ready` 503 con la base detenida.
+- Instalación `npm ci --omit=dev` con migrador operativo, antes del override de semver.
+- Rendimiento en [PERFORMANCE_BASELINE](PERFORMANCE_BASELINE.md).
 
-Telegram solo con adaptador de prueba y respuestas simuladas; sin mensajes reales. Una revisión con Opus (solo lectura) no halló críticos; se corrigieron el hallazgo alto, los medios y los bajos 5, 6, 8 y 9 y parte del 7.
+npm audit: 2 moderadas (uuid vía sequelize). No ejecutado: OCR real, imagen Docker, proveedores reales, carga concurrente.
+
+Una revisión con Opus (solo lectura) no halló críticos; de sus 3 altos se corrigieron 2 y la anulación de movimientos queda para decisión.

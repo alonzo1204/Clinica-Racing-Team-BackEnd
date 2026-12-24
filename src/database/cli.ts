@@ -2,7 +2,7 @@ import { SequelizeStorage, Umzug } from "umzug";
 import type { QueryInterface } from "sequelize";
 import { readConfig } from "../config/env.js";
 import { connect } from "./connection.js";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 async function run() {
   const action = process.argv[2];
   const seed = action === "seed";
@@ -18,9 +18,22 @@ async function run() {
       }),
       migrations: {
         glob: [
-          (seed ? "seeders" : "migrations") + "/[0-9]*.ts",
-          { cwd: fileURLToPath(new URL(".", import.meta.url)) },
+          (seed ? "seeders" : "migrations") + "/[0-9]*.{ts,js}",
+          {
+            cwd: fileURLToPath(new URL(".", import.meta.url)),
+            ignore: ["**/*.d.ts"],
+          },
         ],
+        // The history keeps the .ts name, so the compiled build and the
+        // sources agree on what is already applied.
+        resolve: ({ name, path, context }) => {
+          const load = () => import(pathToFileURL(path!).href);
+          return {
+            name: name.replace(/\.js$/, ".ts"),
+            up: async () => (await load()).up({ context }),
+            down: async () => (await load()).down({ context }),
+          };
+        },
       },
     });
     if (action === "status") {

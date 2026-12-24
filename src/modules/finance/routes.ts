@@ -26,6 +26,7 @@ export function adminFinance(
   store: Store,
   permit: (key: string) => RequestHandler,
   label: RequestHandler,
+  toleranceSeconds = 0,
 ) {
   const r = Router(),
     read = permit("finance.read"),
@@ -58,7 +59,7 @@ export function adminFinance(
           res,
           await decide(
             store,
-            { actor: res.locals.actor },
+            { actor: res.locals.actor, toleranceSeconds },
             res.locals.requestId,
             res.locals.input.body,
             approve,

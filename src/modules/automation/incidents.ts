@@ -200,8 +200,10 @@ export async function detect(store: Store, limit: number): Promise<Finding[]> {
     detail: Record<string, unknown>,
   ) => found.push({ kind, reference, severity, detail });
   for (const row of await store.rows<{ id: string; event_id: string }>(
-    `SELECT p.id,p.event_id FROM purchases p WHERE p.status='CONFIRMED'
- AND NOT EXISTS(SELECT FROM participants x WHERE x.id=p.participant_id)
+    `SELECT p.id,p.event_id FROM purchases p JOIN raffle_events e ON e.id=p.event_id WHERE p.status='CONFIRMED'
+ AND (NOT EXISTS(SELECT FROM payment_approvals a WHERE a.purchase_id=p.id)
+ OR CASE WHEN e.ticket_mode='LEGACY' THEN NOT EXISTS(SELECT FROM ticket_entitlements h WHERE h.purchase_id=p.id)
+ ELSE (SELECT count(*) FROM raffle_tickets t WHERE t.purchase_id=p.id AND t.status='ASSIGNED')<>p.units END)
  ORDER BY p.updated_at DESC,p.id LIMIT $1`,
     limit,
   ))

@@ -25,6 +25,7 @@ import { defaultProviders } from "./modules/providers/provider.js";
 import { observe, handleError } from "./shared/middleware/http.js";
 import type { Probe } from "./modules/health/health.service.js";
 import { routes } from "./routes/index.js";
+import { checkAutomation } from "./modules/operations/health.js";
 export function createApp(
   c: Config,
   probe: Probe,
@@ -33,10 +34,24 @@ export function createApp(
 ) {
   const app = express();
   app.disable("x-powered-by");
-  app.set("trust proxy", false);
+  app.set("trust proxy", c.TRUST_PROXY_HOPS || false);
   app.use(observe(log), helmet());
+  // Monitors poll health often, so it has its own budget.
+  const health = c.API_PREFIX + "/health";
+  app.use(
+    health,
+    rateLimit({
+      windowMs: 60000,
+      limit: 120,
+      legacyHeaders: false,
+      handler: () => {
+        throw new TooManyRequestsError();
+      },
+    }),
+  );
   app.use(
     rateLimit({
+      skip: (req) => req.path === health || req.path.startsWith(health + "/"),
       windowMs: c.RATE_LIMIT_WINDOW_MS,
       limit: c.RATE_LIMIT_MAX_REQUESTS,
       standardHeaders: "draft-7",
@@ -83,7 +98,10 @@ export function createApp(
     express.raw({ type: "application/json", limit: 8192, inflate: false }),
   );
   app.use(express.json({ limit: c.HTTP_BODY_LIMIT }));
-  app.use(c.API_PREFIX, routes(probe));
+  const automation = identity
+    ? () => checkAutomation(new Store(identity.db))
+    : undefined;
+  app.use(c.API_PREFIX, routes(probe, automation));
   if (identity) {
     const store = new Store(identity.db);
     const media = new MediaService(

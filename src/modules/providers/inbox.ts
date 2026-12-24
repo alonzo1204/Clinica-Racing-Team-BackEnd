@@ -8,7 +8,7 @@ import {
   LeaseLostError,
 } from "../automation/repository.js";
 import { AuditService } from "../audit/audit.service.js";
-import { recordMovement } from "../finance/movements.js";
+import { recordMovement, testFeedOnly } from "../finance/movements.js";
 import { digest } from "../identity/secrets.js";
 import type { Store } from "../identity/store.js";
 import type { Headers, ProviderEvent, Providers } from "./provider.js";
@@ -26,6 +26,9 @@ export async function ingest(
   if (!provider) throw new NotFoundError();
   const event = provider.receive(headers, raw);
   if (provider.health() !== "AVAILABLE") throw new ServiceUnavailableError();
+  // No real source is approved to settle money. Accepting its notices would
+  // only queue events that can never be recorded.
+  await testFeedOnly(store);
   const fingerprint = digest(JSON.stringify(Object.entries(event).sort()));
   return store.atomic(async (tx) => {
     const saved = await tx.one<{ id: string }>(
@@ -160,7 +163,7 @@ export async function processInbox(
       }
       // The same transaction announced again under another event identifier.
       const known = await store.one<{ id: string }>(
-        "SELECT id FROM payment_movements WHERE source='TEST_FEED' AND external_id=$1 AND reference=$2 AND channel=$3 AND destination=$4 AND amount=$5 AND currency=$6 AND operation_at=$7",
+        "SELECT id FROM payment_movements WHERE source='TEST_FEED' AND scope=$8 AND external_id=$1 AND reference=$2 AND channel=$3 AND destination=$4 AND amount=$5 AND currency=$6 AND operation_at=$7",
         e.transactionId,
         e.reference,
         e.channel,
@@ -168,23 +171,30 @@ export async function processInbox(
         e.amount,
         e.currency,
         e.operationAt,
+        row.provider,
       );
       if (known) {
         await close(store, row, "PROCESSED", null, known.id);
         counts.processed++;
         continue;
       }
-      const movement = (await recordMovement(store, null, row.correlation_id, {
-        externalId: e.transactionId,
-        reference: e.reference,
-        destination: e.destination,
-        channel: e.channel,
-        methodId: methods[0]!.id,
-        amount: e.amount,
-        currency: e.currency,
-        operationAt: e.operationAt,
-        evidenceRef: row.provider + "." + row.id,
-      })) as { id: string };
+      const movement = (await recordMovement(
+        store,
+        null,
+        row.correlation_id,
+        {
+          externalId: e.transactionId,
+          reference: e.reference,
+          destination: e.destination,
+          channel: e.channel,
+          methodId: methods[0]!.id,
+          amount: e.amount,
+          currency: e.currency,
+          operationAt: e.operationAt,
+          evidenceRef: row.provider + "." + row.id,
+        },
+        row.provider,
+      )) as { id: string };
       await close(store, row, "PROCESSED", null, movement.id);
       counts.processed++;
     } catch (error) {

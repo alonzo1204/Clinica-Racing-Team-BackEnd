@@ -208,7 +208,9 @@ export function businessRoutes(
   r.use(adminOperations(store, permit, label, { config: c, ...providers }));
   r.use(adminClosing(store, permit, label));
   r.use(adminDelivery(store, permit, label));
-  r.use(adminFinance(store, permit, label));
+  r.use(
+    adminFinance(store, permit, label, c.RECONCILIATION_TIME_TOLERANCE_SECONDS),
+  );
   r.use(adminReconciliation(store, permit, label));
   r.use(adminTickets(store, permit, label));
   r.use(adminPurchases(store, media, permit, label));

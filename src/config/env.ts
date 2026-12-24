@@ -24,7 +24,21 @@ const origin = z
     }
   });
 const secret = z.string().regex(/^[a-f0-9]{64}$/);
+const loopback = ["127.0.0.1", "::1", "localhost"];
 const schema = z.object({
+  // Allowed gap between declared and verified payment time, manual review only.
+  RECONCILIATION_TIME_TOLERANCE_SECONDS: z
+    .string()
+    .regex(/^(0|[1-9]\d{0,2})$/)
+    .default("0")
+    .transform(Number)
+    .pipe(z.number().max(300)),
+  // Number of reverse proxies in front of the API. 0 ignores X-Forwarded-For.
+  TRUST_PROXY_HOPS: z
+    .string()
+    .regex(/^[0-5]$/)
+    .default("0")
+    .transform(Number),
   CMS_HTTPS_ORIGINS: z
     .string()
     .default("")
@@ -133,6 +147,8 @@ export function parseConfig(
     c.CORS_ORIGINS.some((s) => !s.startsWith("https://"))
   )
     throw Error("HTTPS required");
+  if (c.NODE_ENV === "production" && !c.DB_SSL && !loopback.includes(c.DB_HOST))
+    throw Error("Database TLS required");
   if (c.NODE_ENV === "test") assertTestTarget(c);
   else if (
     c.DB_NAME.endsWith("_test") ||

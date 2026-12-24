@@ -93,6 +93,15 @@ async function workerHealth(store: Store, kind: "worker" | "scheduler") {
     ? state(name, "UNAVAILABLE", "STALE_HEARTBEAT")
     : state(name, "UNKNOWN", "NOT_RUNNING");
 }
+// For external monitors: fails unless a scheduler and a worker are both alive.
+// It needs neither process, so it still answers when both have died.
+export async function checkAutomation(store: Store) {
+  for (const kind of ["scheduler", "worker"] as const) {
+    const { status } = await workerHealth(store, kind);
+    if (status !== "HEALTHY" && status !== "DEGRADED")
+      throw new Error("Automation is not running");
+  }
+}
 export type HealthOptions = {
   config: Config;
   providers?: Providers;

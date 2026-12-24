@@ -118,3 +118,11 @@ Se respetan pausas y estados terminales. No se liberan reservas con evidencia, n
 - Aprobación automática únicamente con evidencia autenticada de un proveedor aprobado, a través del mismo servicio transaccional de MP-11. Hoy solo proveedores sintéticos en pruebas. Se mantiene la coincidencia exacta de fecha y hora, importe y moneda.
 - Resultados: VERIFIED_MATCH, REVIEW_REQUIRED, NO_MATCH, AMBIGUOUS y DUPLICATE. Un aviso sin evidencia se vuelve a evaluar. INVALID, PROVIDER_UNAVAILABLE y UNCERTAIN quedan reservados; la incertidumbre del proveedor se registra en el aviso y requiere un operador.
 - La aprobación automática exige además que la evidencia del intento ya haya sido revisada (huellas calculadas) y sea legible.
+
+## BE-MP-17 · Ajustes de conciliación (2026-12-24)
+
+- El comprobante rechazado de una compra puede presentarse otra vez para esa misma compra. En cualquier otra compra sigue siendo ambiguo.
+- La coincidencia de fecha y hora admite una tolerancia configurada, 0 por defecto, solo en decisiones manuales. No mueve el cierre del sorteo ni el vencimiento de la reserva.
+- Dos movimientos con la misma referencia, importe, moneda y hora son AMBIGUOUS aunque difieran canal o destino.
+- El identificador externo es único por proveedor o, en registros manuales, por canal.
+- Sigue sin existir anulación de movimientos.

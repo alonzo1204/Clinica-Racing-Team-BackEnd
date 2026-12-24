@@ -2,6 +2,7 @@ import { it, expect, vi } from "vitest";
 import request from "supertest";
 import express from "express";
 import { z } from "zod";
+import { connect } from "../../src/database/connection.js";
 import { createApp } from "../../src/app.js";
 import { config } from "../helpers/config.js";
 import { checkReady } from "../../src/modules/health/health.service.js";
@@ -71,8 +72,10 @@ it("limits repeated requests", async () => {
   const limited = request(
     createApp({ ...config, RATE_LIMIT_MAX_REQUESTS: 1 }, probe),
   );
-  await limited.get(base).expect(200);
-  await limited.get(base).expect(429);
+  await limited.get("/api/v1/unknown").expect(404);
+  await limited.get("/api/v1/unknown").expect(429);
+  // Monitors are not throttled by ordinary traffic.
+  for (let i = 0; i < 3; i++) await limited.get(base + "/live").expect(200);
 });
 it("validates body, params and query and hides unexpected failures", async () => {
   const app = express();
@@ -95,4 +98,15 @@ it("validates body, params and query and hides unexpected failures", async () =>
   await request(app).post("/other?q=ok").send({ value: 1 }).expect(400);
   const r = await request(app).post("/ok?q=ok").send({ value: 1 }).expect(500);
   expect(r.text).not.toContain("private");
+});
+it("reports automation as unavailable without leaking the cause", async () => {
+  // No database is reachable for this application.
+  const db = connect({ ...config, DB_PASSWORD: "wrong" });
+  const server = request(createApp(config, probe, undefined, { db }));
+  const r = await server.get(base + "/automation").expect(503);
+  expect(r.body.error).toEqual({
+    code: "SERVICE_UNAVAILABLE",
+    message: "Service Unavailable",
+  });
+  await db.close();
 });

@@ -29,6 +29,7 @@ import {
   down,
   up,
 } from "../../src/database/migrations/202612240003-operations.js";
+import { up as scope } from "../../src/database/migrations/202612240004-transaction-scope.js";
 import { createApp } from "../../src/app.js";
 import { Store } from "../../src/modules/identity/store.js";
 import { bootstrap } from "../../src/modules/identity/accounts.js";
@@ -220,6 +221,7 @@ describe.skipIf(!existsSync(".env.test"))("MP16 operations", () => {
     await down({ context });
     expect(await levels()).toEqual(["HIGH", "LOW", "MEDIUM"]);
     await up({ context });
+    await scope({ context });
     root = await mkdtemp(join(tmpdir(), "crt-operations-"));
     disk = new LocalStorage(root, "test");
     const login = async (account: typeof form) =>

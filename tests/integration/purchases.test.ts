@@ -1,3 +1,4 @@
+import { Tokens } from "../../src/modules/identity/secrets.js";
 import { demoContent } from "../../src/database/demo.js";
 import {
   up as closingUp,
@@ -64,6 +65,10 @@ import {
   down as reconciliationDown,
 } from "../../src/database/migrations/202612240002-reconciliation.js";
 import { up as operations } from "../../src/database/migrations/202612240003-operations.js";
+import {
+  up as scopeUp,
+  down as scopeDown,
+} from "../../src/database/migrations/202612240004-transaction-scope.js";
 import {
   paycapStandby,
   TestProvider,
@@ -193,6 +198,9 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     await reconciliationDown({ context });
     await reconciliationUp({ context });
     await operations({ context });
+    await scopeUp({ context });
+    await scopeDown({ context });
+    await scopeUp({ context });
     schemaName = schema;
     root = await mkdtemp(join(tmpdir(), "crt-cms-"));
     disk = new LocalStorage(root, "test");
@@ -936,7 +944,7 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
       idempotencyKey: randomUUID() as string,
       reason: "STATEMENT_CHECKED" as const,
     };
-    return { e, form, v, token };
+    return { e, form, v, token, file };
   }
   const approve = (body: object, token = owner) =>
     post("payments/approve", body, token);
@@ -1061,6 +1069,91 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     expect((await approve(shared.v).expect(200)).body.data.classification).toBe(
       "AMBIGUOUS",
     );
+    vi.restoreAllMocks();
+  }, 25000);
+  it("MP17 keeps one transfer to one payment and applies tolerance only to people", async () => {
+    // Provider scope: the same operation number on two channels is not a clash.
+    const first = await financial("finscope");
+    const elsewhere = { ...first.form, channel: "YAPE" };
+    const again = (await post("payment-movements", elsewhere).expect(200)).body
+      .data.id;
+    expect(again).not.toBe(first.v.movementId);
+    // Yet the same transfer typed twice goes to a person.
+    expect((await approve(first.v).expect(200)).body.data.classification).toBe(
+      "AMBIGUOUS",
+    );
+
+    const late = await financial("fintolerance");
+    const shifted = (
+      await post("payment-movements", {
+        ...late.form,
+        externalId: randomUUID(),
+        reference: late.form.reference,
+        operationAt: new Date(
+          Date.parse(late.form.operationAt) - 23000,
+        ).toISOString(),
+      }).expect(200)
+    ).body.data.id;
+    await store.rows(
+      "DELETE FROM payment_reconciliation_cases WHERE movement_id=$1 RETURNING id",
+      late.v.movementId,
+    );
+    await store.rows(
+      "DELETE FROM payment_movements WHERE id=$1 RETURNING id",
+      late.v.movementId,
+    );
+    const body = { ...late.v, movementId: shifted };
+    expect((await approve(body).expect(200)).body.data.classification).toBe(
+      "UNMATCHED",
+    );
+    const actor = await new Tokens(Buffer.from(config.JWT_SECRET, "hex")).read(
+      owner.replace("Bearer ", ""),
+    );
+    expect(
+      await decide(store, { actor, toleranceSeconds: 30 }, randomUUID(), {
+        ...body,
+        movementVersion: 2,
+        idempotencyKey: randomUUID(),
+      }),
+    ).toMatchObject({ classification: "MATCHED", timeToleranceSeconds: 30 });
+    vi.restoreAllMocks();
+  }, 25000);
+  it("MP17 accepts a corrected resubmission of the rejected receipt", async () => {
+    const { v, e, file, token, form } = await financial("finresubmit");
+    const item = "purchases/" + v.purchaseId + "/attempts/" + v.attemptId;
+    await post(item + "/review", { version: 1 }).expect(200);
+    await post(item + "/reject", {
+      version: 2,
+      reason: "INVALID_REFERENCE",
+    }).expect(200);
+    const order = await store.one<{ version: number }>(
+      "SELECT version FROM purchases WHERE id=$1",
+      v.purchaseId,
+    );
+    await api()
+      .post(customer + "/purchases/" + v.purchaseId + "/attempts")
+      .set(headers(token))
+      .set({
+        "X-Purchase-Version": String(order!.version),
+        "X-Method-Id": e.method,
+        "X-Amount": "20.50",
+        "X-Reference": form.reference,
+        "X-Operation-At": form.operationAt,
+      })
+      .type("image/png")
+      .send(file)
+      .expect(201);
+    const retry = (await store.one<{ id: string; purchase: number }>(
+      "SELECT a.id,p.version purchase FROM payment_attempts a JOIN purchases p ON p.id=a.purchase_id WHERE a.purchase_id=$1 AND a.status='SUBMITTED'",
+      v.purchaseId,
+    ))!;
+    const result = await approve({
+      ...v,
+      attemptId: retry.id,
+      purchaseVersion: retry.purchase,
+      idempotencyKey: randomUUID(),
+    }).expect(200);
+    expect(result.body.data.classification).toBe("MATCHED");
     vi.restoreAllMocks();
   }, 25000);
   it("MP11 rolls back ticket failure, protects closed review and rejects frozen or released purchases", async () => {

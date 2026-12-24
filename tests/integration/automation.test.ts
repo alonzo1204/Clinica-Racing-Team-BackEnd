@@ -31,6 +31,7 @@ import {
 } from "../../src/database/migrations/202612240001-automation.js";
 import { up as reconciliation } from "../../src/database/migrations/202612240002-reconciliation.js";
 import { up as operations } from "../../src/database/migrations/202612240003-operations.js";
+import { up as scope } from "../../src/database/migrations/202612240004-transaction-scope.js";
 import { Store } from "../../src/modules/identity/store.js";
 import { bootstrap } from "../../src/modules/identity/accounts.js";
 import { createApp } from "../../src/app.js";
@@ -252,6 +253,7 @@ describe.skipIf(!existsSync(".env.test"))("MP14 automation", () => {
     await up({ context });
     await reconciliation({ context });
     await operations({ context });
+    await scope({ context });
     root = await mkdtemp(join(tmpdir(), "crt-automation-"));
     disk = new LocalStorage(root, "test");
     bytes = await sharp({

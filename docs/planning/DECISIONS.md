@@ -138,3 +138,11 @@ Autorización expresa para desarrollo permanente y lotes incrementales. La prime
 - Telegram usa tablas propias de entrega porque notification_deliveries exige compra y evento de dominio. Contrato verificado el 2026-12-24 en https://core.telegram.org/bots/api y https://core.telegram.org/bots/faq (sendMessage, retry_after, un mensaje por segundo por chat y 20 por minuto en grupos). No hay entrega exactly-once.
 - La salud de proveedores se deduce de resultados registrados; no se hacen sondeos ni llamadas a getMe.
 - Recuperación: un efecto posiblemente duplicable exige confirmación explícita de no entrega; lo sensible y lo incierto de automatizaciones exige revisión manual.
+
+## BE-MP-17 (2026-12-24)
+
+- Fuente: encargo del propietario. Tolerancia horaria configurable solo para revisión manual, 0 por defecto; la automática sigue exacta. Sustituye la nota que la dejaba pendiente de un proveedor real.
+- Ninguna fuente real está aprobada para liquidar: sus avisos se rechazan hasta que se apruebe una.
+- Salud de automatización pública y sin detalle para monitoreo externo.
+- umzug pasa a dependencia de producción porque la imagen compilada ejecuta las migraciones; override de semver bajo @rushstack/node-core-library.
+- Pendiente del propietario: anulación auditada de movimientos (hoy prohibida por MP-11).

@@ -15,7 +15,7 @@ import { evaluate, type Attempt, type Event } from "./reconciliation.js";
 import type { Decision } from "./schema.js";
 
 type Caller =
-  | { actor: Actor }
+  | { actor: Actor; toleranceSeconds?: number }
   | { source: "TEST_FEED"; authenticated: boolean; enabled: boolean };
 export function decide(
   store: Store,
@@ -77,6 +77,7 @@ export function decide(
       v.idempotencyKey,
       a.checksum,
       JSON.stringify([m.channel, m.destination, m.reference]),
+      JSON.stringify(["reference", m.reference]),
     ];
     await tx.rows(
       "SELECT pg_advisory_xact_lock(k) FROM (SELECT DISTINCT hashtextextended(s,11) k FROM unnest($1::text[]) s ORDER BY k) locks",
@@ -103,6 +104,7 @@ export function decide(
       p.eventId,
     );
     if (!e) throw new NotFoundError();
+    const tolerance = "actor" in caller ? (caller.toleranceSeconds ?? 0) : 0;
     const classification = await evaluate(
       tx,
       e,
@@ -111,6 +113,7 @@ export function decide(
       m,
       at,
       !!(r.released_at || r.committed_at),
+      tolerance * 1000,
     );
     let approvalId: string | null = null;
     if (classification !== "MATCHED") {
@@ -181,6 +184,7 @@ VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING id`,
       approvalId,
       purchaseId: p.id,
       ticketMode: e.ticketMode,
+      ...(tolerance ? { timeToleranceSeconds: tolerance } : {}),
     };
     await tx.rows(
       "INSERT INTO payment_decisions(id,payload_hash,movement_id,result) VALUES($1,$2,$3,$4) RETURNING id",

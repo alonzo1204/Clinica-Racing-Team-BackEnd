@@ -64,6 +64,8 @@ export async function recordMovement(
   actor: Actor | null,
   requestId: string,
   v: z.infer<typeof movement>,
+  // Code of the provider that reported it. Manual entries scope by channel.
+  provider?: string,
 ) {
   return store.atomic(async (tx) => {
     if (actor) await authorize(tx, actor, "payment.verify", true);
@@ -77,12 +79,18 @@ export async function recordMovement(
     )
       throw new ValidationError();
     const source = actor ? "MANUAL" : "TEST_FEED";
+    const scope = provider ?? v.channel;
+    // Same key order as the approval, so the two cannot deadlock.
     await tx.rows(
-      "SELECT pg_advisory_xact_lock(hashtextextended($1,11))",
-      JSON.stringify([v.channel, v.destination, v.reference]),
+      "SELECT pg_advisory_xact_lock(k) FROM (SELECT hashtextextended(s,11) k FROM unnest($1::text[]) s ORDER BY k) locks",
+      [
+        JSON.stringify([v.channel, v.destination, v.reference]),
+        JSON.stringify(["reference", v.reference]),
+      ],
     );
     const values = [
       source,
+      scope,
       v.externalId,
       v.reference,
       v.channel,
@@ -94,14 +102,14 @@ export async function recordMovement(
       v.evidenceRef,
     ];
     const saved = await tx.one<{ id: string }>(
-      `INSERT INTO payment_movements(source,external_id,reference,channel,destination,method_id,amount,currency,operation_at,evidence_ref,verified_by)
-VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT(source,external_id) DO NOTHING RETURNING id`,
+      `INSERT INTO payment_movements(source,scope,external_id,reference,channel,destination,method_id,amount,currency,operation_at,evidence_ref,verified_by)
+VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) ON CONFLICT(source,scope,external_id) DO NOTHING RETURNING id`,
       ...values,
       actor?.admin ?? null,
     );
     if (!saved) {
       const same = await tx.one(
-        `SELECT id FROM payment_movements WHERE source=$1 AND external_id=$2 AND reference=$3 AND channel=$4 AND destination=$5 AND method_id=$6 AND amount=$7 AND currency=$8 AND operation_at=$9 AND evidence_ref=$10`,
+        `SELECT id FROM payment_movements WHERE source=$1 AND scope=$2 AND external_id=$3 AND reference=$4 AND channel=$5 AND destination=$6 AND method_id=$7 AND amount=$8 AND currency=$9 AND operation_at=$10 AND evidence_ref=$11`,
         ...values,
       );
       if (!same) throw new ConflictError();

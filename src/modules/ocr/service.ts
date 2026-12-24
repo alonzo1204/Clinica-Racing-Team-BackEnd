@@ -55,7 +55,7 @@ export async function extractPending(
     await store.atomic(async (tx) => {
       const saved = await tx.one<{ id: string }>(
         `INSERT INTO evidence_extractions(attempt_id,checksum,engine,status,fields,duplicate_evidence,phash,similar_evidence)
- VALUES($1,$2,$3,$4,$5,EXISTS(SELECT FROM payment_attempts a JOIN media_assets m ON m.id=a.receipt_id WHERE m.checksum=$2 AND a.id<>$1),$6::bit(64),
+ VALUES($1,$2,$3,$4,$5,EXISTS(SELECT FROM payment_attempts a JOIN media_assets m ON m.id=a.receipt_id WHERE m.checksum=$2 AND a.id<>$1 AND NOT(a.status='REJECTED' AND a.purchase_id=(SELECT purchase_id FROM payment_attempts WHERE id=$1))),$6::bit(64),
  EXISTS(SELECT FROM evidence_extractions o WHERE o.attempt_id<>$1 AND o.checksum<>$2 AND o.phash IS NOT NULL AND bit_count(o.phash # $6::bit(64))<=5))
  ON CONFLICT(attempt_id) DO UPDATE SET status=EXCLUDED.status,fields=EXCLUDED.fields,engine=EXCLUDED.engine,
  duplicate_evidence=EXCLUDED.duplicate_evidence,phash=EXCLUDED.phash,similar_evidence=EXCLUDED.similar_evidence,attempts=evidence_extractions.attempts+1,updated_at=clock_timestamp()

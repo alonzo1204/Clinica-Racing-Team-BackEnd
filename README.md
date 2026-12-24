@@ -184,3 +184,7 @@ F08, F09 e INT13. Aplicar 202612230009-tickets antes de usar el backend actualiz
 ## MP-11 · Validación de pagos y conciliación
 
 Aplicar 202612230010-finance antes de usar el módulo. Las ocho operaciones de /api/v1/admin se documentan en OpenAPI. POST payment-movements registra una verificación humana con referencia a la fuente. GET payment-movements y payment-movements/{id} permiten localizarla. POST payments/reconcile clasifica y POST payments/approve toma la decisión. Solo approvalId no nulo confirma aprobación. GET payment-cases, POST payment-cases/{id}/resolve y GET raffles/{id}/financial-summary completan la revisión. Sin conexión bancaria ni envíos.
+
+## MP-12 · Acceso privado y notificaciones
+
+Aplicar 202612230011-delivery antes de usar la nueva API. Bajo /api/v1/customer, GET purchases lista compras de la cuenta. GET purchases/{id}/tickets muestra resumen y participaciones. POST access/request y access/exchange recuperan la compra de un invitado. POST purchases/{id}/resend y purchases/{id}/revoke-access gestionan avisos y permisos recuperados. Bajo /api/v1/admin, GET deliveries, deliveries/summary y deliveries/{id} requieren delivery.read. POST deliveries/{id}/retry requiere delivery.manage. Ver OpenAPI. No hay proveedor real ni ejecución programada.

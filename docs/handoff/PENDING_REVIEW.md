@@ -23,3 +23,7 @@ Validar anchos y límites de bloque frente a capacidad real, conciliación LEGAC
 ## MP-11 · Validación de pagos y conciliación
 
 Revisar las decisiones financieras y casos ambiguos antes de operar. No hay reembolso, OCR, PayCap, Telegram, correo ni SMS operativos. Sin trabajadores de entrega. La emisión comercial diferida aún exige conciliación y congelamiento MP-13. Revisar permisos y compatibilidad de eventos históricos.
+
+## MP-12 · Acceso privado y notificaciones
+
+Pendientes proveedores reales y validación de correo y SMS, conservación de evidencias, proceso de conciliación de envíos inciertos y límites de reenvío. MP-13 debe confirmar emisión completa antes de avisar. MP-14 programará el procesamiento y la recuperación. MP-15 revisará tolerancias horarias y referencias ambiguas de MP-11. No hay envíos reales ni despliegue.

@@ -1,5 +1,5 @@
-# MP-11 · Validación y conciliación de pagos
+# MP-12 · Acceso privado y notificaciones
 
-Verificado localmente sobre de07888 con CI de MP-10 satisfactoria. Rama mp-11/payment-validation-reconciliation. Consultar el PR para estado de integración. Aplicar 202612230010-finance en un entorno autorizado antes de usar el módulo. Sin despliegue ni inicio de MP-12.
+Verificado localmente sobre fad4c12 con CI de MP-11 satisfactoria. Rama mp-12/private-ticket-access-notifications. Consultar el PR para estado de integración. Aplicar 202612230011-delivery en un entorno autorizado antes de usar el módulo. Sin despliegue ni inicio de MP-13.
 
 [Implementación](LATEST_IMPLEMENTATION.md) · [Pruebas](TEST_RESULTS.md) · [Pendientes](PENDING_REVIEW.md)

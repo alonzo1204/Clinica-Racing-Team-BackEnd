@@ -1,3 +1,4 @@
+import { privateRoutes } from "../delivery/routes.js";
 import express, { Router, type RequestHandler, type Response } from "express";
 import { parse } from "cookie";
 import { rateLimit } from "express-rate-limit";
@@ -43,6 +44,7 @@ const guard =
   (c: Config): RequestHandler =>
   (req, res, next) => {
     res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Referrer-Policy", "no-referrer");
     if (
       !["GET", "HEAD"].includes(req.method) &&
       (!c.CORS_ORIGINS.includes(req.get("Origin") ?? "") ||
@@ -139,6 +141,7 @@ export function customerRoutes(
     credentials = limit(10);
   const body = (schema: z.ZodType) => validate(z.object({ body: schema }));
   r.use(guard(c));
+  r.use(privateRoutes(auth, limit(20), limit(90)));
   for (const forgot of [false, true])
     r.post(
       forgot ? "/auth/forgot" : "/auth/register",

@@ -123,3 +123,10 @@ Autorización expresa para desarrollo permanente y lotes incrementales. La prime
 - Envío y emisión LEGACY deshabilitados hasta autorización.
 - Catálogo lote 2: investigación externa entregada como archivos en data/catalog/mp14. Dominios en lista explícita en código; el importador no descarga nada.
 - El esquema no admite disponibilidad desconocida: los productos nuevos quedan OUT_OF_STOCK, en DRAFT, con la nota "Disponibilidad y precio por confirmar".
+
+## MP-15 (2026-12-24)
+
+- Decisión del propietario: PayCap en STANDBY. La investigación externa del 2026-12-24 no halló API, webhooks, firmas ni sandbox públicos. No se inventa contrato; activarlo exige contrato verificado y autorización expresa.
+- Tesseract local como primer adaptador; Google Vision solo como frontera sin cliente. Enviar evidencia fuera del equipo requiere aprobación expresa (incluye flujo transfronterizo, Ley 29733).
+- Se conserva la igualdad exacta de fecha y hora de MP-11; una ventana de tolerancia queda pendiente de garantías de un proveedor real.
+- Sin dependencias nuevas. Mercado Pago, Culqi, Telegram y OCR en la nube fuera de alcance.

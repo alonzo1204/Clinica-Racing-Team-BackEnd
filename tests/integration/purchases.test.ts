@@ -40,6 +40,7 @@ import request from "supertest";
 import sharp from "sharp";
 import {
   readConfig,
+  parseConfig,
   assertTestTarget,
   type Config,
 } from "../../src/config/env.js";
@@ -58,6 +59,26 @@ import {
   down,
 } from "../../src/database/migrations/202612230008-purchases.js";
 import { Store } from "../../src/modules/identity/store.js";
+import {
+  up as reconciliationUp,
+  down as reconciliationDown,
+} from "../../src/database/migrations/202612240002-reconciliation.js";
+import {
+  paycapStandby,
+  TestProvider,
+  type PaymentProvider,
+} from "../../src/modules/providers/provider.js";
+import { processInbox } from "../../src/modules/providers/inbox.js";
+import { reconcilePending } from "../../src/modules/finance/auto.js";
+import { perceptualHash } from "../../src/modules/ocr/engine.js";
+import { extractPending } from "../../src/modules/ocr/service.js";
+import { MediaService } from "../../src/modules/media/media.service.js";
+import {
+  claim,
+  schedule,
+  LeaseLostError,
+} from "../../src/modules/automation/repository.js";
+import { handlers } from "../../src/modules/automation/handlers.js";
 import { bootstrap } from "../../src/modules/identity/accounts.js";
 import { createApp } from "../../src/app.js";
 import { LocalStorage } from "../../src/modules/media/storage.js";
@@ -163,6 +184,9 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     await closingDown({ context });
     await closingUp({ context });
     await automationUp({ context });
+    await reconciliationUp({ context });
+    await reconciliationDown({ context });
+    await reconciliationUp({ context });
     root = await mkdtemp(join(tmpdir(), "crt-cms-"));
     disk = new LocalStorage(root, "test");
     bytes = await sharp({
@@ -1537,4 +1561,374 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
       closingDown({ context: store.db.getQueryInterface() }),
     ).rejects.toThrow(/history/);
   }, 25000);
+  const secret = randomUUID();
+  const gateway = (lookup?: PaymentProvider["lookup"]) => {
+    const provider = new TestProvider(secret, lookup);
+    const providers = new Map<string, PaymentProvider>([
+      ["TEST", provider],
+      ["PAYCAP", paycapStandby],
+    ]);
+    const app = createApp(config, async () => undefined, undefined, {
+      db: store.db,
+      storage: disk,
+      paymentProviders: providers,
+    });
+    const deliver = (body: object, code = "test", sign = true) => {
+      const at = String(Date.now()),
+        raw = JSON.stringify(body);
+      return request(app)
+        .post(pub + "/providers/" + code + "/events")
+        .set("Content-Type", "application/json")
+        .set("X-Test-Timestamp", at)
+        .set(
+          "X-Test-Signature",
+          sign ? provider.sign(at, Buffer.from(raw)) : "0".repeat(64),
+        )
+        .send(raw);
+    };
+    const process = () =>
+      processInbox(store, providers, 50, new AbortController().signal);
+    return { providers, deliver, process };
+  };
+  const notice = (reference: string, extra: object = {}) => ({
+    externalId: randomUUID(),
+    transactionId: randomUUID(),
+    reference,
+    channel: "OTHER_MANUAL",
+    destination: "DESTINO-PRUEBA",
+    amount: "20.50",
+    currency: "PEN",
+    operationAt: opensAt,
+    ...extra,
+  });
+  const settle = () =>
+    reconcilePending(store, 100, new AbortController().signal);
+  // Automatic approval requires checked evidence, here fingerprints only.
+  const reconcile = async () => {
+    await extractPending(
+      store,
+      new MediaService(store, config, disk),
+      undefined,
+      100,
+      new AbortController().signal,
+    );
+    return settle();
+  };
+  // A fixture without a manual movement: the provider notice is the only one.
+  async function evidence(code: string, shared = false) {
+    const f = await financial(code, { shared });
+    await store.rows(
+      "UPDATE payment_movements SET status='REVIEW' WHERE id=$1 RETURNING id",
+      f.v.movementId,
+    );
+    await store.rows(
+      "UPDATE payment_movements SET reference=reference||'.MANUAL' WHERE id=$1 RETURNING id",
+      f.v.movementId,
+    );
+    return f;
+  }
+  const approvals = async (purchaseId: string) =>
+    (
+      await store.rows(
+        "SELECT id FROM payment_approvals WHERE purchase_id=$1",
+        purchaseId,
+      )
+    ).length;
+  const outcomes = async (externalId: string) =>
+    (
+      await store.rows<{ outcome: string }>(
+        `SELECT r.outcome FROM reconciliation_results r JOIN payment_movements m ON m.id=r.movement_id
+ WHERE m.external_id=$1 ORDER BY r.outcome`,
+        externalId,
+      )
+    ).map((r) => r.outcome);
+  it("MP15 authenticates, deduplicates and reconciles a provider notice exactly once", async () => {
+    const { e, form, v } = await evidence("payauto");
+    const g = gateway(),
+      event = notice(form.reference);
+    await g.deliver(event, "test", false).expect(401);
+    expect((await g.deliver(event, "paycap").expect(503)).body.error.code).toBe(
+      "PROVIDER_NOT_CONFIGURED",
+    );
+    expect(
+      (await get("payment-providers").expect(200)).body.data.items,
+    ).toEqual([
+      {
+        code: "PAYCAP",
+        status: "DISABLED",
+        reason: "PROVIDER_NOT_CONFIGURED",
+        capabilities: [],
+      },
+    ]);
+    expect(() =>
+      parseConfig({ ...process.env, PAYCAP_ENABLED: "true" }),
+    ).toThrow(/PAYCAP_ENABLED/);
+    await g.deliver(event, "other").expect(404);
+    await g.deliver({ ...event, extra: "x" }).expect(400);
+    await g.deliver({ ...event, amount: 20.5 }).expect(400);
+    const first = (await g.deliver(event).expect(202)).body.data;
+    const again = (await g.deliver(event).expect(202)).body.data;
+    expect(again).toEqual({ id: first.id, duplicate: true });
+    await g.deliver({ ...event, amount: "99.00" }).expect(409);
+    await g.process();
+    await g.process();
+    await settle();
+    expect(await outcomes(event.transactionId)).toEqual(["REVIEW_REQUIRED"]);
+    expect(await approvals(v.purchaseId)).toBe(0);
+    // The same transaction under a new event identifier adds nothing.
+    await g.deliver({ ...event, externalId: randomUUID() }).expect(202);
+    expect(await g.process()).toMatchObject({ processed: 1, review: 0 });
+    await reconcile();
+    await Promise.all([settle(), settle()]);
+    await reconcile();
+    expect(await approvals(v.purchaseId)).toBe(1);
+    expect(await outcomes(event.transactionId)).toEqual(["VERIFIED_MATCH"]);
+    expect(await summary11(e.path)).toMatchObject({
+      acceptedPayments: 1,
+      assignedTickets: 2,
+    });
+    // A crash after the business commit leaves no explanation: it is restored
+    // without a second approval or new tickets.
+    await store.rows(
+      "DELETE FROM reconciliation_results WHERE purchase_id=$1 RETURNING id",
+      v.purchaseId,
+    );
+    await reconcile();
+    expect(await outcomes(event.transactionId)).toEqual(["VERIFIED_MATCH"]);
+    expect(await approvals(v.purchaseId)).toBe(1);
+    expect(await summary11(e.path)).toMatchObject({ assignedTickets: 2 });
+    const listed = (
+      await get(
+        "reconciliation-results?status=VERIFIED_MATCH&provider=TEST",
+      ).expect(200)
+    ).body.data.items;
+    expect(listed.map((x: { purchaseId: string }) => x.purchaseId)).toContain(
+      v.purchaseId,
+    );
+    const stored = (await get("provider-events/" + first.id).expect(200)).body
+      .data;
+    expect(stored.status).toBe("PROCESSED");
+    expect(stored.history).toHaveLength(1);
+    expect(JSON.stringify(stored)).not.toContain("DESTINO-PRUEBA");
+    await get("provider-events", operator).expect(403);
+    await get("reconciliation-results", auditor).expect(403);
+    await expect(
+      reconciliationDown({ context: store.db.getQueryInterface() }),
+    ).rejects.toThrow(/history/);
+    vi.restoreAllMocks();
+  }, 30000);
+  it("MP15 never approves mismatches, shared references, closed orders or unconfirmed notices", async () => {
+    const g = gateway();
+    const wrong = await evidence("paywrong");
+    const low = notice(wrong.form.reference, { amount: "20.00" });
+    const dollars = notice(wrong.form.reference, { currency: "USD" });
+    const lost = notice(randomUUID().toUpperCase());
+    await store.rows(
+      "UPDATE payment_methods SET active=(id=$1) RETURNING id",
+      wrong.e.method,
+    );
+    for (const event of [low, lost, dollars])
+      await g.deliver(event).expect(202);
+    await g.process();
+    await store.rows("UPDATE payment_methods SET active=true RETURNING id");
+    await reconcile();
+    expect(await outcomes(low.transactionId)).toEqual(["REVIEW_REQUIRED"]);
+    expect(await outcomes(lost.transactionId)).toEqual(["NO_MATCH"]);
+    expect(await approvals(wrong.v.purchaseId)).toBe(0);
+    // Reusing a transaction identifier with other data is never applied.
+    await g
+      .deliver({ ...low, externalId: randomUUID(), amount: "20.50" })
+      .expect(202);
+    expect(await g.process()).toMatchObject({ review: 1, processed: 0 });
+    const a = await evidence("payshareda"),
+      b = await evidence("paysharedb");
+    await store.rows(
+      "UPDATE payment_attempts SET reference=(SELECT reference FROM payment_attempts WHERE id=$2) WHERE id=$1 RETURNING id",
+      b.v.attemptId,
+      a.v.attemptId,
+    );
+    const shared = notice(a.form.reference);
+    await g.deliver(shared).expect(202);
+    await g.process();
+    await reconcile();
+    const both = await outcomes(shared.transactionId);
+    expect(both.every((x) => x !== "VERIFIED_MATCH")).toBe(true);
+    expect(await approvals(a.v.purchaseId)).toBe(0);
+    expect(await approvals(b.v.purchaseId)).toBe(0);
+    const expired = await evidence("payexpired");
+    await store.rows(
+      "UPDATE purchases SET status='EXPIRED',version=version+1 WHERE id=$1 RETURNING id",
+      expired.v.purchaseId,
+    );
+    const late = notice(expired.form.reference);
+    await g.deliver(late).expect(202);
+    await g.process();
+    await reconcile();
+    expect(await outcomes(late.transactionId)).toEqual(["REVIEW_REQUIRED"]);
+    expect(await approvals(expired.v.purchaseId)).toBe(0);
+    vi.restoreAllMocks();
+  }, 60000);
+  it("MP15 keeps uncertain provider outcomes for an operator and fences lost leases", async () => {
+    let fail = true;
+    const g = gateway(async () => {
+      if (fail) throw Error("timeout");
+      return "CONFIRMED";
+    });
+    const f = await evidence("paylease");
+    const event = notice(f.form.reference);
+    const id = (await g.deliver(event).expect(202)).body.data.id;
+    expect(await g.process()).toMatchObject({ uncertain: 1 });
+    expect(await g.process()).toMatchObject({ uncertain: 0, processed: 0 });
+    fail = false;
+    const version = (await get("provider-events/" + id).expect(200)).body.data
+      .version;
+    await post(
+      "provider-events/" + id + "/retry",
+      { version },
+      operator,
+    ).expect(403);
+    await post("provider-events/" + id + "/retry", { version }).expect(200);
+    await post("provider-events/" + id + "/retry", { version }).expect(409);
+    expect(await g.process()).toMatchObject({ processed: 1 });
+    await store.rows(
+      "UPDATE automation_definitions SET enabled=true,next_run_at=clock_timestamp()-interval '1 minute' WHERE code='payment.reconcile' RETURNING code",
+    );
+    await schedule(store);
+    const lease = (await claim(store, "lost-worker", ["payment.reconcile"]))!;
+    await store.rows(
+      "UPDATE automation_jobs SET lease_until=clock_timestamp()-interval '1 second' WHERE id=$1 RETURNING id",
+      lease.job.id,
+    );
+    await expect(
+      handlers["payment.reconcile"]!({
+        store,
+        lease,
+        requestId: randomUUID(),
+        signal: new AbortController().signal,
+      }),
+    ).rejects.toThrow(LeaseLostError);
+    expect(await approvals(f.v.purchaseId)).toBe(0);
+    const [, manual] = await Promise.all([
+      reconcile(),
+      post("payments/approve", {
+        ...f.v,
+        movementId: (await store.one<{ id: string }>(
+          "SELECT id FROM payment_movements WHERE external_id=$1",
+          event.transactionId,
+        ))!.id,
+      }),
+    ]);
+    expect([200, 409]).toContain(manual.status);
+    expect(await approvals(f.v.purchaseId)).toBe(1);
+    expect(await summary11(f.e.path)).toMatchObject({ assignedTickets: 2 });
+    vi.restoreAllMocks();
+  }, 40000);
+  it("MP15 sends recompressed or contradicting screenshots to a person", async () => {
+    const pattern = Buffer.from(
+      Array.from({ length: 64 * 64 }, (_, i) => ((i * 37) % 251) ^ (i >> 7)),
+    );
+    const picture = sharp(pattern, {
+      raw: { width: 64, height: 64, channels: 1 },
+    });
+    const original = await picture.clone().png().toBuffer();
+    const recompressed = await picture.clone().jpeg({ quality: 70 }).toBuffer();
+    expect(await perceptualHash(original)).not.toBeNull();
+    expect(await perceptualHash(bytes)).toBeNull();
+    const first = await evidence("paysimilar");
+    const media = new MediaService(store, config, disk);
+    const engine = {
+      name: "synthetic",
+      recognize: async () => [
+        { text: "S/ 205.00", confidence: 99 },
+        { text: "Operación 999999", confidence: 99 },
+      ],
+    };
+    const second = await evidence("paysimilarcopy");
+    const images = new Map([
+      [first.v.attemptId, original],
+      [second.v.attemptId, recompressed],
+    ]);
+    const spy = vi
+      .spyOn(media, "receipt")
+      .mockImplementation(async (_, attemptId) => ({
+        mime: "image/png",
+        data: images.get(attemptId) ?? bytes,
+      }));
+    await store.rows(
+      "DELETE FROM evidence_extractions WHERE attempt_id=$1 RETURNING id",
+      first.v.attemptId,
+    );
+    await extractPending(
+      store,
+      media,
+      engine,
+      50,
+      new AbortController().signal,
+    );
+    spy.mockRestore();
+    expect(
+      await store.one(
+        "SELECT count(*)::int n FROM evidence_extractions WHERE attempt_id IN ($1,$2) AND similar_evidence",
+        first.v.attemptId,
+        second.v.attemptId,
+      ),
+    ).toEqual({ n: 1 });
+    const g = gateway(),
+      event = notice(first.form.reference);
+    await g.deliver(event).expect(202);
+    await g.process();
+    await reconcile();
+    expect(await outcomes(event.transactionId)).toEqual(["REVIEW_REQUIRED"]);
+    expect(await approvals(first.v.purchaseId)).toBe(0);
+    vi.restoreAllMocks();
+  }, 40000);
+  it("MP15 treats OCR as private evidence that never approves", async () => {
+    const f = await financial("payocr", { shared: true });
+    const copy = await financial("payocrcopy", { shared: true });
+    const media = new MediaService(store, config, disk);
+    let text = [
+      "Yape",
+      "S/ 20.50",
+      "Nro. de operación 123456",
+      "02 ene. 2030 10:15 p. m.",
+    ];
+    const engine = {
+      name: "synthetic",
+      recognize: async () => text.map((t) => ({ text: t, confidence: 99 })),
+    };
+    const run = () =>
+      extractPending(store, media, engine, 50, new AbortController().signal);
+    await run();
+    expect((await run()).completed).toBe(0);
+    const row = (await store.one<{ id: string }>(
+      "SELECT id FROM evidence_extractions WHERE attempt_id=$1",
+      f.v.attemptId,
+    ))!;
+    const seen = (await get("evidence-extractions/" + row.id).expect(200)).body
+      .data;
+    expect(seen).toMatchObject({
+      status: "COMPLETED",
+      duplicateEvidence: true,
+      fields: { amount: { value: "20.50" }, reference: { value: "123456" } },
+    });
+    await get("evidence-extractions", operator).expect(403);
+    await get("evidence-extractions", auditor).expect(403);
+    await api()
+      .get(pub + "/evidence-extractions")
+      .expect(404);
+    await reconcile();
+    expect(await approvals(f.v.purchaseId)).toBe(0);
+    expect(await approvals(copy.v.purchaseId)).toBe(0);
+    await post("evidence-extractions/" + row.id + "/retry", {}).expect(409);
+    text = [];
+    const blank = await financial("payblank");
+    await run();
+    expect(
+      await store.one(
+        "SELECT status FROM evidence_extractions WHERE attempt_id=$1",
+        blank.v.attemptId,
+      ),
+    ).toEqual({ status: "UNREADABLE" });
+    vi.restoreAllMocks();
+  }, 40000);
 });

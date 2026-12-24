@@ -37,6 +37,9 @@ const schema = z.object({
   MEDIA_MEDIUM: positive.pipe(z.number().max(2048)).default(800),
   MEDIA_LARGE: positive.pipe(z.number().max(4096)).default(1600),
   MEDIA_QUALITY: positive.pipe(z.number().max(100)).default(82),
+  // Activation needs a verified contract and owner authorization in code.
+  PAYCAP_ENABLED: z.literal("false").default("false"),
+  OCR_TESSERACT_PATH: z.string().default(""),
   JWT_SECRET: secret,
   OTP_SECRET: secret,
   SMS_DAILY_LIMIT: z

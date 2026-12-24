@@ -110,3 +110,11 @@ Se respeta draw_at. INTERNAL_DRAW exige un premio activo único mientras no haya
 ## Automatizaciones (MP-14)
 
 Se respetan pausas y estados terminales. No se liberan reservas con evidencia, no se aprueban pagos, no se adjudican ganadores, no hay devoluciones ni corrección automática de inconsistencias. La emisión LEGACY solo se solicita manualmente con cierre conciliado y autorización; no admite reintento del trabajo. Las incidencias se deduplican por tipo y referencia para MP-16.
+
+## MP-15 · Conciliación asistida
+
+- El OCR produce candidatos. Nunca prueba un pago ni habilita una aprobación; solo añade dudas (importe o referencia distintos, campos contradictorios, comprobante idéntico o parecido).
+- Cuatro capas contra duplicados: identificador de evento del proveedor, transacción financiera única (movimiento, referencia por canal y destino, comprobante aprobado), SHA-256 exacto de la evidencia y hash perceptual. El parecido solo envía a revisión.
+- Aprobación automática únicamente con evidencia autenticada de un proveedor aprobado, a través del mismo servicio transaccional de MP-11. Hoy solo proveedores sintéticos en pruebas. Se mantiene la coincidencia exacta de fecha y hora, importe y moneda.
+- Resultados: VERIFIED_MATCH, REVIEW_REQUIRED, NO_MATCH, AMBIGUOUS y DUPLICATE. Un aviso sin evidencia se vuelve a evaluar. INVALID, PROVIDER_UNAVAILABLE y UNCERTAIN quedan reservados; la incertidumbre del proveedor se registra en el aviso y requiere un operador.
+- La aprobación automática exige además que la evidencia del intento ya haya sido revisada (huellas calculadas) y sea legible.

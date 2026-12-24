@@ -367,3 +367,11 @@ freeze contrasta compras, reservas, aprobaciones, movimientos, derechos y emisi�
 ## Motor persistente de automatizaciones (MP-14)
 
 Módulo src/modules/automation. PostgreSQL es la única fuente de verdad; los temporizadores solo despiertan ciclos de consulta. El scheduler planifica un trabajo por definición (índice único parcial) y avanza la siguiente ejecución sin acumular periodos atrasados. El worker adquiere con advisory lock por definición y FOR UPDATE SKIP LOCKED. Cada intento tiene un token; el lease de 30 s se renueva hasta el plazo del trabajo. Las transacciones de negocio comprueban token, lease y cancelación al inicio y antes de confirmar. No se promete exactly-once: los efectos son idempotentes y un resultado externo incierto queda UNCERTAIN sin reintento automático. Límites conocidos: un bloqueo no SQL solo se cancela de forma cooperativa; la confirmación de negocio y el cierre del trabajo son transacciones separadas.
+
+## Proveedores, evidencia y conciliación (MP-15)
+
+- modules/providers: registro de adaptadores, PayCap en standby, adaptador sintético que no se construye fuera de pruebas y bandeja durable. El cuerpo se autentica sobre sus bytes exactos y se guarda normalizado antes de responder 202; no se conserva el payload original.
+- modules/ocr: motor Tesseract local (proceso sin shell, imagen recodificada y acotada, 30 s, salida limitada), analizador determinista y hash perceptual. Guarda valores extraídos, confianza, motor y huella, no el texto completo.
+- modules/finance/auto: busca candidatos y delega toda aprobación en decide. Las explicaciones se persisten aparte y se restauran si el proceso cae tras confirmar.
+- El motor de MP-14 ejecuta las cuatro tareas con transacciones protegidas por lease; no hay otro planificador.
+- Migración 202612240002: provider_events, provider_event_attempts, evidence_extractions y reconciliation_results. La reversión se bloquea si existe historial.

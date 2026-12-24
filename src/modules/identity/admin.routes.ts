@@ -1,3 +1,4 @@
+import type { Providers as PaymentProviders } from "../providers/provider.js";
 import { businessRoutes } from "../business.routes.js";
 import type { MediaService } from "../media/media.service.js";
 import type { StorageProvider } from "../media/storage.js";
@@ -37,6 +38,7 @@ export interface IdentityOptions {
   db: Sequelize;
   providers?: Providers;
   storage?: StorageProvider;
+  paymentProviders?: PaymentProviders;
 }
 const cookie = "__Host-crt-refresh";
 const flags = {

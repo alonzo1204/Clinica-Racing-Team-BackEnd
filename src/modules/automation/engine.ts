@@ -5,6 +5,8 @@ import type { Store } from "../identity/store.js";
 import type { MediaService } from "../media/media.service.js";
 import { ConflictError } from "../../shared/errors/http.js";
 import { raise } from "./incidents.js";
+import type { OcrEngine } from "../ocr/engine.js";
+import type { Providers } from "../providers/provider.js";
 import { handlers } from "./handlers.js";
 import {
   claim,
@@ -28,6 +30,8 @@ const GRACE_MS = 15000;
 type Options = {
   name?: string;
   media?: MediaService;
+  providers?: Providers;
+  ocr?: OcrEngine;
   log?: Logger;
   codes?: readonly string[];
   pollMs?: number;
@@ -125,6 +129,8 @@ export class Worker extends Loop {
           requestId: randomUUID(),
           signal: controller.signal,
           media: this.options.media,
+          providers: this.options.providers,
+          ocr: this.options.ocr,
         });
         outcome = "COMPLETED";
       }

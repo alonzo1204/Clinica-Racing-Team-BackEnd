@@ -43,6 +43,8 @@ export const filters = z
         "notification_delivery",
         "payment_case",
         "payment_decision",
+        "raffle_closing",
+        "catalog_origin",
         "ticket_pool",
         "ticket_block",
         "ticket_assignment",
@@ -161,6 +163,7 @@ export type Trace =
   | {
       process:
         | "delivery.private"
+        | "catalog.import"
         | "finance.automatic"
         | "ticket.engine"
         | "checkout.customer"
@@ -178,6 +181,8 @@ const catalogFields = {
   notification_delivery: [],
   payment_case: [],
   payment_decision: [],
+  raffle_closing: [],
+  catalog_origin: [],
   ticket_pool: [],
   ticket_block: [],
   ticket_assignment: [],

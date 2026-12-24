@@ -22,7 +22,12 @@
     "db:migrate:status": "tsx src/database/cli.ts status",
     "db:migrate:undo": "tsx src/database/cli.ts undo",
     "db:seed": "tsx src/database/cli.ts seed",
-    "media:cleanup": "tsx src/modules/media/cleanup.ts"
+    "media:cleanup": "tsx src/modules/media/cleanup.ts",
+    "db:seed:catalog": "tsx src/database/catalog-cli.ts catalog",
+    "db:seed:demo": "tsx src/database/catalog-cli.ts demo",
+    "db:catalog:status": "tsx src/database/catalog-cli.ts status",
+    "db:catalog:verify": "tsx src/database/catalog-cli.ts verify",
+    "db:catalog:sources": "tsx src/database/catalog-cli.ts sources"
   },
   "dependencies": {
     "argon2": "^0.44.0",

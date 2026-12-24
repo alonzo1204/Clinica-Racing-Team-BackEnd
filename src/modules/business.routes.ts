@@ -1,3 +1,4 @@
+import { adminClosing, publicResults } from "./closing/routes.js";
 import { adminDelivery } from "./delivery/routes.js";
 import { adminFinance } from "./finance/routes.js";
 import { adminTickets } from "./tickets/routes.js";
@@ -62,6 +63,7 @@ export function publicRoutes(store: Store, media: MediaService, c: Config) {
       send(res, await media.content(id, variant, res.locals.requestId));
     },
   );
+  r.use(publicResults(store, label));
   r.use(publicRaffles(store, label));
   r.use(publicCommerce(store, label));
   r.use(publicMotorcycles(c, store, label));
@@ -197,6 +199,7 @@ export function businessRoutes(
         ),
       ),
   );
+  r.use(adminClosing(store, permit, label));
   r.use(adminDelivery(store, permit, label));
   r.use(adminFinance(store, permit, label));
   r.use(adminTickets(store, permit, label));

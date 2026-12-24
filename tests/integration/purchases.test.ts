@@ -1,3 +1,11 @@
+import { demoContent } from "../../src/database/demo.js";
+import {
+  up as closingUp,
+  down as closingDown,
+} from "../../src/database/migrations/202612230012-closing.js";
+import { importCatalog, integrity } from "../../src/database/catalog.js";
+import { createHash } from "node:crypto";
+import { csvCell } from "../../src/modules/closing/routes.js";
 import {
   up as deliveryUp,
   down as deliveryDown,
@@ -53,6 +61,7 @@ import { createApp } from "../../src/app.js";
 import { LocalStorage } from "../../src/modules/media/storage.js";
 import { AuditService } from "../../src/modules/audit/audit.service.js";
 describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
+  let seedOwner: { email: string; password: string };
   let config: Config,
     store: Store,
     root: string,
@@ -134,6 +143,7 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     await commerce({ context });
     await raffles({ context });
     const form = { email: "owner@example.test", password: randomUUID() };
+    seedOwner = form;
     await bootstrap(store, form);
     await up({ context });
     await down({ context });
@@ -147,6 +157,9 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     await deliveryUp({ context });
     await deliveryDown({ context });
     await deliveryUp({ context });
+    await closingUp({ context });
+    await closingDown({ context });
+    await closingUp({ context });
     root = await mkdtemp(join(tmpdir(), "crt-cms-"));
     disk = new LocalStorage(root, "test");
     bytes = await sharp({
@@ -803,14 +816,21 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
   let tint = 30;
   async function financial(
     code: string,
-    options: { legacy?: boolean; shared?: boolean; auto?: boolean } = {},
+    options: {
+      external?: boolean;
+      legacy?: boolean;
+      shared?: boolean;
+      auto?: boolean;
+    } = {},
   ) {
     const e = await setup(
       code,
       true,
-      options.legacy
-        ? { ticketMode: "LEGACY", blockSize: null, refillThreshold: null }
-        : {},
+      options.external
+        ? { winnerMode: "EXTERNAL_RESULT" }
+        : options.legacy
+          ? { ticketMode: "LEGACY", blockSize: null, refillThreshold: null }
+          : {},
     );
     const reference = randomUUID(),
       token = await e.guest();
@@ -1321,4 +1341,148 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     );
     vi.restoreAllMocks();
   }, 20000);
+  const closing = (version: number) => ({
+    version,
+    reason: "Conciliación revisada",
+  });
+  async function closeSales(path: string) {
+    time(closesAt);
+    await post(path + "/close", { version: 8 }).expect(200);
+    await post(path + "/closing/reconcile", closing(9)).expect(200);
+    return path + "/closing";
+  }
+  it("MP13 blocks pending reviews, seals an exact snapshot and draws once", async () => {
+    const { e, v } = await financial("drawinternal");
+    const root = await closeSales(e.path);
+    await post(root + "/freeze", closing(10), operator).expect(403);
+    await post(root + "/freeze", closing(10)).expect(409);
+    const responses = await Promise.all([
+      approve(v).expect(200),
+      post(root + "/freeze", closing(10)),
+    ]);
+    if (responses[1].status === 409)
+      await post(root + "/freeze", closing(10)).expect(200);
+    const report = (await get(root).expect(200)).body.data;
+    expect(report.snapshot.quantity).toBe(2);
+    const ids = await store.rows<{ id: string; code: string }>(
+      "SELECT id,code FROM raffle_tickets WHERE event_id=$1 AND status='ASSIGNED' ORDER BY id",
+      e.id,
+    );
+    expect(report.snapshot.hash).toBe(
+      createHash("sha256")
+        .update(ids.map((t) => t.id + ":" + t.code).join(","))
+        .digest("hex"),
+    );
+    await post(root + "/draw", closing(11)).expect(409);
+    time(drawAt);
+    const outcomes = await Promise.all([
+      post(root + "/draw", closing(11)),
+      post(root + "/draw", closing(11)),
+    ]);
+    expect(outcomes.map((x) => x.status).sort()).toEqual([200, 409]);
+    const result = (await read("raffles/" + e.code + "/results").expect(200))
+      .body.data.items[0];
+    expect(Object.keys(result).sort()).toEqual(["drawnAt", "prize", "ticket"]);
+    expect(ids.map((x) => x.code)).toContain(result.ticket);
+    await expect(
+      store.rows(
+        "UPDATE raffle_results SET ticket_id=NULL WHERE event_id=$1 RETURNING id",
+        e.id,
+      ),
+    ).rejects.toThrow();
+    await expect(
+      store.rows(
+        "DELETE FROM raffle_eligible WHERE event_id=$1 RETURNING ticket_id",
+        e.id,
+      ),
+    ).rejects.toThrow();
+    await get(root + "/results.csv", operator).expect(403);
+    await get(root + "/results.csv").expect(200);
+    expect(csvCell("  =1+2")).toContain("'  =");
+    expect(
+      await store.rows(
+        "SELECT id FROM audit_logs WHERE resource_type='raffle_closing'",
+      ),
+    ).not.toHaveLength(0);
+    vi.restoreAllMocks();
+  }, 25000);
+  it("MP13 reconciles LEGACY segments and queues the final delivery once", async () => {
+    const { e, v } = await financial("drawlegacy", { legacy: true });
+    await approve(v).expect(200);
+    const root = await closeSales(e.path);
+    const segment = {
+      ...closing(10),
+      purchaseId: v.purchaseId,
+      batchId: randomUUID(),
+      quantity: 1,
+    };
+    await Promise.all([
+      post(root + "/legacy", segment).expect(200),
+      post(root + "/legacy", segment).expect(200),
+    ]);
+    await post(root + "/freeze", closing(10)).expect(409);
+    await post(root + "/legacy", { ...segment, batchId: randomUUID() }).expect(
+      200,
+    );
+    await post(root + "/freeze", closing(10)).expect(200);
+    expect(
+      await store.rows(
+        "SELECT id FROM notification_deliveries WHERE purchase_id=$1 AND kind='LEGACY_AVAILABLE'",
+        v.purchaseId,
+      ),
+    ).toHaveLength(1);
+    vi.restoreAllMocks();
+  }, 25000);
+  it("MP13 keeps external evidence pending without a published mapping", async () => {
+    const { e, v } = await financial("drawexternal", { external: true });
+    await approve(v).expect(200);
+    const root = await closeSales(e.path);
+    await post(root + "/freeze", closing(10)).expect(200);
+    time(drawAt);
+    await post(root + "/draw", closing(11)).expect(409);
+    const entry = {
+      ...closing(11),
+      source: "https://example.test/result",
+      prizeId: e.prizeId,
+      reference: "DEMO-1",
+      evidence: "DEMO-REF",
+      occurredAt: drawAt,
+    };
+    await post(root + "/external", entry).expect(200);
+    await post(root + "/external", entry).expect(409);
+    await read("raffles/" + e.code + "/results").expect(404);
+    expect((await get(root)).body.data.results[0].algorithm).toBe(
+      "EXTERNAL_PENDING",
+    );
+    vi.restoreAllMocks();
+  }, 20000);
+  it("MP13 resumes imports, keeps manual edits and verifies media", async () => {
+    expect((await importCatalog(store, 2)).created).toBe(2);
+    await store.rows(
+      "UPDATE brands SET description='Editorial' WHERE slug='honda' RETURNING id",
+    );
+    expect((await importCatalog(store)).created).toBe(36);
+    expect((await importCatalog(store)).created).toBe(0);
+    expect((await importCatalog(store, 10, true)).created).toBe(5);
+    expect((await importCatalog(store, 10, true)).created).toBe(0);
+    expect(
+      await store.one("SELECT description FROM brands WHERE slug='honda'"),
+    ).toEqual({ description: "Editorial" });
+    expect(await integrity(store)).toHaveLength(5);
+    await expect(
+      demoContent(store, { ...config, NODE_ENV: "production" }, seedOwner),
+    ).rejects.toThrow();
+    await demoContent(store, config, seedOwner);
+    await demoContent(store, config, seedOwner);
+    expect(
+      await store.rows(
+        "SELECT id FROM raffle_events WHERE code=$1 AND state=$2",
+        "DEMO-CRT-01",
+        "DRAFT",
+      ),
+    ).toHaveLength(1);
+    await expect(
+      closingDown({ context: store.db.getQueryInterface() }),
+    ).rejects.toThrow(/history/);
+  }, 25000);
 });

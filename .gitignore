@@ -140,3 +140,8 @@ dist
 !.env.test.example
 *.tsbuildinfo
 .crt-media*/
+
+*.dump
+*.backup
+*.pgpass
+backups/

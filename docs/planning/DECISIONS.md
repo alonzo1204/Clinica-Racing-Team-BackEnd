@@ -111,3 +111,7 @@ V2.2. INT16/17/19. Para pool incremental, con b tamaño de bloque, el peor caso 
 ## MP-12 · Acceso privado y notificaciones
 
 V2.2. Propuestas revisables de MP-12 para F11, F12 y F15. Desafío de cinco minutos, permiso de quince minutos y reenvío con espera de cinco minutos. Avisos comerciales de compra por correo, SMS solo en el motor de desafíos. Validar plantillas, canal y presupuesto antes de producción. MP-15 debe revisar la igualdad temporal exacta de MP-11, referencias ambiguas por canal y destino y garantías del proveedor antes de habilitar conciliación automática.
+
+## MP-13 · V2.2
+
+Autorización expresa para desarrollo permanente y lotes incrementales. La primera revisión prioriza trazabilidad, sin importar precios externos ni simular ventas en desarrollo. E19 y E20 quedan restringidos por modalidad. Quedan por aprobar múltiples victorias, correspondencia externa, desempates, resolución de pagos tardíos, publicación de evidencia y protocolo de verificabilidad pública. No hay política de reembolsos implícita.

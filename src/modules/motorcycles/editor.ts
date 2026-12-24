@@ -240,3 +240,7 @@ export async function edit(
     throw e;
   }
 }
+
+export async function seedMotorcycle(tx: Store, isModel: boolean, input: Data) {
+  return isModel ? saveModel(tx, input) : saveListing(tx, input, "created");
+}

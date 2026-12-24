@@ -52,3 +52,20 @@ export function transition(
     conflict();
   return { state: rule.to };
 }
+
+export function closingStep(
+  state: string,
+  command: "reconcile" | "freeze" | "draw" | "legacy" | "external",
+) {
+  const [from, to] = (
+    {
+      reconcile: ["SALES_CLOSED", "RECONCILING"],
+      legacy: ["RECONCILING", "RECONCILING"],
+      freeze: ["RECONCILING", "READY_TO_DRAW"],
+      draw: ["READY_TO_DRAW", "COMPLETED"],
+      external: ["READY_TO_DRAW", "READY_TO_DRAW"],
+    } as const
+  )[command];
+  if (state !== from) throw new ConflictError();
+  return to;
+}

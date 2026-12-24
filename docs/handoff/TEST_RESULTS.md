@@ -1,5 +1,3 @@
-# MP-12 · Verificación local
+# MP-13 · Resultados locales
 
-PostgreSQL 18 temporal y datos sintéticos. Tres grupos específicos aprobados. Se verificaron separación de sesiones, vinculación, recuperación de invitado por tres canales, consumo único, revocación, expiración, consultas cruzadas y paginación. Probados derecho y emisión LEGACY, consumidores concurrentes, deduplicación y reenvío, permisos, auditoría, proveedor deshabilitado, fallos temporales y permanentes y recuperación de intento interrumpido.
-
-Suite de 105 pruebas en 13 archivos aprobada. Typecheck, lint, formato con detección de fin de línea, build y referencias OpenAPI correctos. Once migraciones desde cero sin pendientes. Reversión vacía y reaplicación de MP-12 sobre MP-11 verificadas. Reversión bloqueada con historial. Sin proveedores reales ni escritura en la base permanente.
+PostgreSQL 18 aislado. Cuatro escenarios agrupados de MP-13 y comprobación específica de demos. Verificadas carreras entre aprobación y congelación, sorteo y reintentos de segmentos, hash, inmutabilidad, acceso, auditoría y evidencia pendiente. Importación reanudada, conservación manual, medios y rechazo de producción. La suite consolidada pasó 89 pruebas y detectó un delimitador SQL en la nueva migración. Tras corregirlo pasaron las 20 del archivo afectado. Typecheck, ESLint, formato local con detección de fin de línea y build correctos. Doce migraciones desde cero sin pendientes, reversión vacía y reaplicación de MP-13. Sin pruebas destructivas en desarrollo ni comunicaciones reales.

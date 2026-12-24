@@ -377,3 +377,18 @@ export async function edit(
     throw e;
   }
 }
+
+export async function seedReference(
+  tx: Store,
+  kind: "brand" | "category" | "product",
+  input: Data,
+) {
+  const p = kind === "product" ? schemas.product.parse(input) : undefined;
+  const data =
+    kind === "product"
+      ? await productData(tx, p!, false)
+      : await referenceData(tx, kind, input);
+  const id = await save(tx, kind, { ...data, slug: slug.parse(input.slug) });
+  if (p) await collections(tx, id, p, input);
+  return id;
+}

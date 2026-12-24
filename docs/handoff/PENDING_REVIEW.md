@@ -27,3 +27,7 @@ Revisar las decisiones financieras y casos ambiguos antes de operar. No hay reem
 ## MP-12 · Acceso privado y notificaciones
 
 Pendientes proveedores reales y validación de correo y SMS, conservación de evidencias, proceso de conciliación de envíos inciertos y límites de reenvío. MP-13 debe confirmar emisión completa antes de avisar. MP-14 programará el procesamiento y la recuperación. MP-15 revisará tolerancias horarias y referencias ambiguas de MP-11. No hay envíos reales ni despliegue.
+
+## MP-13
+
+Revisar reglas externas y múltiples premios antes de adjudicar esos eventos. El hash no garantiza verificabilidad pública independiente. Ampliar el catálogo por lotes verificados, confirmar licencias de fotos, stock y precios. Las simulaciones financieras continúan únicamente en pruebas. Definir política de acceso y retención de respaldos. Sin inicio de MP-14.

@@ -1,6 +1,6 @@
 # Roadmap oficial V2.2
 
-Las dependencias son técnicas. No implican autorización de inicio. Los números de fase se expresan sin prefijo en la columna de dependencias. Los códigos T y D remiten a [DECISIONS](DECISIONS.md). Cada fase requiere alcance aceptado y evidencia de los criterios aplicables. Omitir opciones descartadas y documentar su impacto. BE-MP-16 es el último alcance autorizado. Identidad probada localmente. Proveedores pendientes.
+Las dependencias son técnicas. No implican autorización de inicio. Los números de fase se expresan sin prefijo en la columna de dependencias. Los códigos T y D remiten a [DECISIONS](DECISIONS.md). Cada fase requiere alcance aceptado y evidencia de los criterios aplicables. Omitir opciones descartadas y documentar su impacto. BE-MP-17 es el último alcance autorizado. Identidad probada localmente. Proveedores pendientes.
 
 | MP | Fase | Depende de | Criterio de aceptación futuro o documental | Decisión bloqueante |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@ Las dependencias son técnicas. No implican autorización de inicio. Los número
 | MP-14 | Persistent Automation Engine | 01,03,11,12 | Recuperar tareas tras interrupción, acotar reintentos, impedir finalización por intento vencido. | Implementado y probado localmente. Política de reintentos propuesta; D17 pendiente. |
 | MP-15 | PayCap, OCR & Automated Reconciliation | 11,14 | Validar avisos antes y después, duplicados, ilegibles y ambiguos. Revisión humana de dudas. | Implementado con PayCap en STANDBY y sin proveedor real; OCR real sin evaluar. |
 | BE-MP-16 | Operational Control, Monitoring & Recovery (antes MP-16) | 13,14 y 15 | Incidentes accionables, métricas conciliadas y recuperación auditada sin efectos repetidos. | Telegram real requiere autorización y credenciales. |
-| BE-MP-17 | Backend Final Audit, Integration, Security, Performance & Production Readiness (parte backend del antiguo MP-21) | 01–16 aplicables | Evidencia de integración, concurrencia, permisos, restauración, rendimiento y reversión. Sin permiso de despliegue. No iniciado. | D18 y validación real de SMS_OTP antes de V1. |
+| BE-MP-17 | Backend Final Audit, Integration, Security, Performance & Production Readiness (parte backend del antiguo MP-21) | 01–16 aplicables | Evidencia de integración, concurrencia, permisos, restauración, rendimiento y reversión. Sin permiso de despliegue. Auditado; no listo para producción (ver handoff). | D18 y validación real de SMS_OTP antes de V1. |
 
 Los catálogos y sorteos comparten la base de MP-03 pero son independientes entre sí. La auditoría de seguridad se prevé desde MP-02 y se consolida en MP-03. MP-11 debe persistir la intención de entrega y MP-12 resolver el reenvío mínimo antes de generalizar el motor en MP-14. PayCap y Telegram están aprobados para sus fases. La seguridad y las pruebas acompañan cada fase. MP-21 reúne evidencias, sin otorgar permiso de despliegue.
 

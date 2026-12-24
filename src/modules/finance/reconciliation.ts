@@ -32,6 +32,8 @@ export async function evaluate(
   m: Movement,
   at: Date,
   released: boolean,
+  // Manual review only. 0 keeps the exact match.
+  toleranceMs = 0,
 ) {
   if (
     m.status === "CONSUMED" ||
@@ -69,11 +71,11 @@ export async function evaluate(
   )
     return "LATE_PAYMENT";
   if (
-    +m.operation_at !== +a.operation_at ||
+    Math.abs(+m.operation_at - +a.operation_at) > toleranceMs ||
     !(await tx.one(
       "SELECT id FROM purchases WHERE id=$1 AND accepted_at<=$2",
       p.id,
-      m.operation_at,
+      new Date(+m.operation_at + toleranceMs),
     ))
   )
     return "UNMATCHED";
@@ -95,13 +97,23 @@ export async function evaluate(
       m.destination,
       m.id,
     )) ||
+    // The same transfer typed twice with another spelling of the account.
     (await tx.one(
-      `SELECT t.id FROM payment_attempts t JOIN media_assets f ON f.id=t.receipt_id WHERE t.id<>$1 AND f.purpose='receipt' AND (f.checksum=$2 OR (upper(t.reference)=$3 AND t.destination_snapshot->>'type'=$4 AND upper(trim(t.destination_snapshot->>'destination'))=$5 AND t.status<>'REJECTED')) LIMIT 1`,
+      "SELECT id FROM payment_movements WHERE reference=$1 AND amount=$2 AND currency=$3 AND operation_at=$4 AND id<>$5",
+      m.reference,
+      m.amount,
+      m.currency,
+      m.operation_at,
+      m.id,
+    )) ||
+    (await tx.one(
+      `SELECT t.id FROM payment_attempts t JOIN media_assets f ON f.id=t.receipt_id WHERE t.id<>$1 AND f.purpose='receipt' AND ((f.checksum=$2 AND NOT(t.status='REJECTED' AND t.purchase_id=$6)) OR (upper(t.reference)=$3 AND t.destination_snapshot->>'type'=$4 AND upper(trim(t.destination_snapshot->>'destination'))=$5 AND t.status<>'REJECTED')) LIMIT 1`,
       a.id,
       a.checksum,
       m.reference,
       m.channel,
       m.destination,
+      p.id,
     ))
   )
     return "AMBIGUOUS";

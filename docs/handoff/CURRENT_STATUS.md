@@ -1,5 +1,5 @@
-# BE-MP-16 · Control operativo, alertas y recuperación
+# BE-MP-17 · Auditoría final y endurecimiento
 
-Implementado en la rama mp-16/operations-monitoring-recovery: métricas, ciclo de incidentes, supervisión de procesos, alertas Telegram (deshabilitadas), salud de proveedores, recuperación auditada, API en /admin/operations y migración 202612240003. PayCap sigue en STANDBY, ningún proveedor real activo y la aprobación manual no cambia. Sin despliegue ni inicio de BE-MP-17.
+Implementado en la rama mp-17/backend-production-readiness. Veredictos: implementación completa NO, integración frontend SÍ con límites, producción NO. Base permanente: MP-16 aplicada el 2026-12-24 (estaba pendiente); la 202612240004 se aplica tras fusionar. Sin despliegue ni proveedores activados.
 
-[Implementación](LATEST_IMPLEMENTATION.md) · [Pruebas](TEST_RESULTS.md) · [Pendientes](PENDING_REVIEW.md)
+[Estado final](BACKEND_FINAL_STATUS.md) · [Implementación](LATEST_IMPLEMENTATION.md) · [Pruebas](TEST_RESULTS.md) · [Pendientes](PENDING_REVIEW.md)

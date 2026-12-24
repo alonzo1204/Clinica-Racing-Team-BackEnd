@@ -262,3 +262,9 @@ Deshabilitado por defecto. Para activarlo (requiere autorización del propietari
 ### OCR real
 
 Instalar Tesseract 5 para Windows (https://tesseract-ocr.github.io/tessdoc/Installation.html) con el idioma Spanish (`spa.traineddata`), definir `OCR_TESSERACT_PATH` con la ruta absoluta de `tesseract.exe` y ejecutar con esa variable `npx vitest run tests/integration/ocr-runtime.test.ts`, que reconoce un comprobante sintético.
+
+## BE-MP-17 · Preparación para producción
+
+Variables nuevas: `TRUST_PROXY_HOPS` (0 sin proxy) y `RECONCILIATION_TIME_TOLERANCE_SECONDS` (0 a 300, solo revisión manual). En producción la base remota exige `DB_SSL=true`. `GET /api/v1/health/automation` responde 200 solo con scheduler y worker activos. Con la imagen compilada use `npm run start:migrate`, `start:scheduler` y `start:worker`.
+
+Entregables: [estado final](docs/handoff/BACKEND_FINAL_STATUS.md), [producción](docs/handoff/PRODUCTION_READINESS.md), [seguridad](docs/handoff/SECURITY_AUDIT.md), [rendimiento](docs/handoff/PERFORMANCE_BASELINE.md), [operación](docs/handoff/OPERATIONS_RUNBOOK.md) e [integración frontend](docs/handoff/FRONTEND_INTEGRATION_GUIDE.md).

@@ -4508,6 +4508,12 @@
                             "OTHER_MANUAL"
                           ]
                         },
+                        "scope": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40,
+                          "description": "Provider code, or channel for manual entries"
+                        },
                         "external_id": {
                           "type": "string",
                           "pattern": "^[a-zA-Z0-9./_-]{1,80}$"
@@ -4527,6 +4533,7 @@
                         }
                       },
                       "required": [
+                        "scope",
                         "id",
                         "version",
                         "method_id",
@@ -4602,6 +4609,12 @@
                         "approvalId": {
                           "type": ["string", "null"],
                           "format": "uuid"
+                        },
+                        "timeToleranceSeconds": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 300,
+                          "description": "Present only when a manual decision used a configured tolerance"
                         },
                         "purchaseId": { "type": "string", "format": "uuid" },
                         "ticketMode": {
@@ -4707,6 +4720,12 @@
                         "approvalId": {
                           "type": ["string", "null"],
                           "format": "uuid"
+                        },
+                        "timeToleranceSeconds": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 300,
+                          "description": "Present only when a manual decision used a configured tolerance"
                         },
                         "purchaseId": { "type": "string", "format": "uuid" },
                         "ticketMode": {
@@ -5519,6 +5538,42 @@
     "/health/ready": {
       "get": {
         "summary": "Disponibilidad de PostgreSQL",
+        "responses": {
+          "200": {
+            "description": "Healthy",
+            "headers": {
+              "X-Request-ID": {
+                "schema": { "type": "string", "format": "uuid" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Success" }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependency unavailable",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          },
+          "default": {
+            "description": "Request error",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health/automation": {
+      "get": {
+        "summary": "Scheduler y worker activos (monitoreo externo)",
         "responses": {
           "200": {
             "description": "Healthy",

@@ -3,14 +3,16 @@ import { z } from "zod";
 import { success } from "../../shared/http/response.js";
 import { validate } from "../../shared/validation/request.js";
 import { checkReady, type Probe } from "./health.service.js";
-export function healthRoutes(probe: Probe) {
+export function healthRoutes(probe: Probe, automation?: Probe) {
   const router = Router();
   const empty = z.strictObject({});
   for (const [path, status] of [
     ["/", "ok"],
     ["/live", "live"],
     ["/ready", "ready"],
+    ["/automation", "running"],
   ] as const) {
+    if (status === "running" && !automation) continue;
     router.get(
       path,
       (_req, res, next) => {
@@ -21,6 +23,7 @@ export function healthRoutes(probe: Probe) {
       async (_req, res) => {
         res.setHeader("Cache-Control", "no-store");
         if (status === "ready") await checkReady(probe);
+        if (status === "running") await checkReady(automation!);
         success(res, { status });
       },
     );

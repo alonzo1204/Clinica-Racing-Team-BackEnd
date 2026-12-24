@@ -1,3 +1,3 @@
-# BE-MP-16 · Operación y recuperación
+# BE-MP-17 · Cambios
 
-Motor de MP-14 ampliado con latidos, incidentes por fallo definitivo o incierto y supervisión; módulo operations (métricas, salud, Telegram, recuperación); severidades y ciclo de vida de incidentes; migración 202612240003; contratos OpenAPI. Variables nuevas: TELEGRAM_ENABLED, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_IDS, TELEGRAM_MIN_SEVERITY. Sin dependencias nuevas ni frontend. Cambio de contrato: la severidad de /admin/automation/incidents usa los cuatro niveles nuevos.
+Conciliación (reenvío de comprobante rechazado, tolerancia manual, duplicado de transferencia, identificador por proveedor o canal, rechazo de fuentes no aprobadas, integridad de confirmaciones), despliegue (migración desde dist, umzug de producción, scripts de proceso, TRUST_PROXY_HOPS, TLS de base), salud para monitoreo externo, índice de trabajos, prueba de contrato OpenAPI y seis entregables. Migración 202612240004. Sin dependencias nuevas: umzug cambió de sección y semver se fijó por override.

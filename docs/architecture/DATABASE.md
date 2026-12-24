@@ -122,3 +122,7 @@ Aditiva. Tablas automation_definitions (10 filas semilla), automation_jobs, auto
 ## Migración 202612240003-operations
 
 Aditiva salvo la conversión de severidades. Amplía automation_incidents y crea incident_events, automation_processes, recovery_requests, alert_deliveries y alert_attempts (81 tablas), el permiso operations.recover (solo owner) e índices de consulta. La reversión restaura las severidades y se bloquea si existe historial operativo.
+
+## BE-MP-17 · Migración 202612240004
+
+`payment_movements.scope` (proveedor, o canal en registros manuales) reemplaza la unicidad `(source, external_id)` por `(source, scope, external_id)`. Índice `automation_job_recent` para el historial de trabajos. La reversión se bloquea si hay identificadores repetidos entre ámbitos.

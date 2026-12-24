@@ -15,6 +15,11 @@ import {
   legacyReady,
   recoverInterrupted,
 } from "../delivery/processor.js";
+import { reconcilePending } from "../finance/auto.js";
+import type { OcrEngine } from "../ocr/engine.js";
+import { extractPending } from "../ocr/service.js";
+import { processInbox, recoverInbox } from "../providers/inbox.js";
+import { defaultProviders, type Providers } from "../providers/provider.js";
 import { detect, raise } from "./incidents.js";
 import { fence, type Lease } from "./repository.js";
 export type Effects = Record<string, number>;
@@ -24,6 +29,8 @@ export type Context = {
   requestId: string;
   signal: AbortSignal;
   media?: MediaService;
+  providers?: Providers;
+  ocr?: OcrEngine;
 };
 export type Handler = (ctx: Context) => Promise<Effects>;
 // Services that open their own transactions receive a store that fences each one.
@@ -227,4 +234,36 @@ export const handlers: Record<string, Handler> = {
     return { checked, broken };
   },
 };
+Object.assign(handlers, {
+  "provider.inbox": (ctx) =>
+    processInbox(
+      new FencedStore(ctx),
+      ctx.providers ?? defaultProviders,
+      ctx.lease.job.batch_size,
+      ctx.signal,
+    ),
+  "provider.recover": async (ctx) => ({
+    requeued: await recoverInbox(
+      new FencedStore(ctx),
+      ctx.lease.job.batch_size,
+    ),
+  }),
+  // Without a configured engine only the image fingerprints are computed.
+  "evidence.extract": async (ctx) => {
+    if (!ctx.media) throw new ConflictError();
+    return extractPending(
+      new FencedStore(ctx),
+      ctx.media,
+      ctx.ocr,
+      ctx.lease.job.batch_size,
+      ctx.signal,
+    );
+  },
+  "payment.reconcile": (ctx) =>
+    reconcilePending(
+      new FencedStore(ctx),
+      ctx.lease.job.batch_size,
+      ctx.signal,
+    ),
+} satisfies Record<string, Handler>);
 export const handlerCodes = Object.keys(handlers);

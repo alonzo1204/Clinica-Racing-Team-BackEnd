@@ -43,6 +43,8 @@ export const filters = z
         "notification_delivery",
         "payment_case",
         "payment_decision",
+        "provider_event",
+        "evidence_extraction",
         "raffle_closing",
         "catalog_origin",
         "ticket_pool",
@@ -180,6 +182,8 @@ export type Trace =
       requestId: string;
     };
 const catalogFields = {
+  provider_event: [],
+  evidence_extraction: [],
   automation_command: [],
   automation_job: [],
   automation_incident: [],

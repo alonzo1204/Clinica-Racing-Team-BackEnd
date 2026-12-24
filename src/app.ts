@@ -17,7 +17,11 @@ import {
   ForbiddenError,
   TooManyRequestsError,
   NotFoundError,
+  ValidationError,
 } from "./shared/errors/http.js";
+import { success } from "./shared/http/response.js";
+import { ingest } from "./modules/providers/inbox.js";
+import { defaultProviders } from "./modules/providers/provider.js";
 import { observe, handleError } from "./shared/middleware/http.js";
 import type { Probe } from "./modules/health/health.service.js";
 import { routes } from "./routes/index.js";
@@ -64,6 +68,20 @@ export function createApp(
     }),
     express.json({ limit: 1024, inflate: false }),
   );
+  const providerEvents = c.API_PREFIX + "/public/providers/:code/events";
+  // Signatures cover the exact bytes, so this body is never parsed early.
+  app.post(
+    providerEvents,
+    rateLimit({
+      windowMs: 60000,
+      limit: 120,
+      legacyHeaders: false,
+      handler: () => {
+        throw new TooManyRequestsError();
+      },
+    }),
+    express.raw({ type: "application/json", limit: 8192, inflate: false }),
+  );
   app.use(express.json({ limit: c.HTTP_BODY_LIMIT }));
   app.use(c.API_PREFIX, routes(probe));
   if (identity) {
@@ -73,6 +91,18 @@ export function createApp(
       c,
       identity.storage ?? LocalStorage.forEnvironment(c.NODE_ENV),
     );
+    app.post(providerEvents, async (req, res) => {
+      if (!Buffer.isBuffer(req.body)) throw new ValidationError();
+      const saved = await ingest(
+        store,
+        identity.paymentProviders ?? defaultProviders,
+        String(req.params.code).toUpperCase(),
+        req.headers,
+        req.body,
+        res.locals.requestId,
+      );
+      success(res.status(202), saved);
+    });
     app.use(
       c.API_PREFIX + "/customer",
       customerRoutes(c, store, media, identity.providers),

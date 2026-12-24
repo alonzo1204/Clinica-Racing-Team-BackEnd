@@ -226,3 +226,18 @@ Para programar el respaldo en Windows, crear una tarea diaria cuyo programa sea 
 | media.integrity | 24 h | 25 | 2 | deshabilitada | Muestra aleatoria; requiere almacenamiento local. |
 
 La API administrativa está en /admin/automation (permisos automation.read y automation.manage). Habilitar una automatización sensible exige confirmSensitive y su ejecución manual exige payload.authorization.
+
+## Conciliación, OCR y proveedores (MP-15)
+
+PayCap está en STANDBY: no hay contrato técnico verificable, así que el adaptador declara PROVIDER_NOT_CONFIGURED, no llama a servicios externos y `PAYCAP_ENABLED` solo admite `false`. Ningún proveedor real está activo; la aprobación automática solo existe en pruebas aisladas. La aprobación manual no cambia.
+
+El OCR local es opcional. Instale Tesseract 5 con el paquete de idioma `spa` y defina `OCR_TESSERACT_PATH` con la ruta absoluta del ejecutable; vacío lo mantiene deshabilitado. El reconocimiento real aún no se ha ejecutado en este proyecto. Las imágenes no salen del equipo. Google Vision es solo una frontera deshabilitada; Azure y AWS son alternativas documentadas.
+
+| Automatización | Frecuencia | Lote | Función |
+|---|---|---|---|
+| provider.inbox | 60 s | 20 | Convierte avisos verificados en movimientos |
+| provider.recover | 900 s | 20 | Reencola fallos transitorios |
+| evidence.extract | 120 s | 5 | Extrae candidatos OCR de comprobantes |
+| payment.reconcile | 120 s | 20 | Concilia y deja dudas para revisión |
+
+Las cuatro nacen deshabilitadas. Revisión: `/admin/reconciliation-results`, `/admin/evidence-extractions`, `/admin/provider-events` y `/admin/payment-providers`; confirmar o rechazar sigue en los endpoints de pagos existentes.

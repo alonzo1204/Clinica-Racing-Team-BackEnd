@@ -4,6 +4,7 @@ import { connect } from "../../database/connection.js";
 import { Store } from "../identity/store.js";
 import { LocalStorage } from "../media/storage.js";
 import { MediaService } from "../media/media.service.js";
+import { tesseract } from "../ocr/engine.js";
 import { handlerCodes } from "./handlers.js";
 import { Scheduler, Worker } from "./engine.js";
 // Scheduler and worker run outside the HTTP server and share no memory state.
@@ -29,6 +30,9 @@ async function run() {
         ? new Scheduler(store, { log })
         : new Worker(store, {
             log,
+            ocr: config.OCR_TESSERACT_PATH
+              ? tesseract(config.OCR_TESSERACT_PATH)
+              : undefined,
             media: new MediaService(
               store,
               config,

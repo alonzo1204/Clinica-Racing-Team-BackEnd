@@ -2,6 +2,7 @@ import { adminAutomation } from "./automation/routes.js";
 import { adminClosing, publicResults } from "./closing/routes.js";
 import { adminDelivery } from "./delivery/routes.js";
 import { adminFinance } from "./finance/routes.js";
+import { adminReconciliation } from "./finance/reconciliation-routes.js";
 import { adminTickets } from "./tickets/routes.js";
 import { adminPurchases } from "./purchases/admin.js";
 import { adminRaffles, publicRaffles } from "./raffles/routes.js";
@@ -204,6 +205,7 @@ export function businessRoutes(
   r.use(adminClosing(store, permit, label));
   r.use(adminDelivery(store, permit, label));
   r.use(adminFinance(store, permit, label));
+  r.use(adminReconciliation(store, permit, label));
   r.use(adminTickets(store, permit, label));
   r.use(adminPurchases(store, media, permit, label));
   r.use(adminRaffles(store, permit, label));

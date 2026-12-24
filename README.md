@@ -188,3 +188,11 @@ Aplicar 202612230010-finance antes de usar el módulo. Las ocho operaciones de /
 ## MP-12 · Acceso privado y notificaciones
 
 Aplicar 202612230011-delivery antes de usar la nueva API. Bajo /api/v1/customer, GET purchases lista compras de la cuenta. GET purchases/{id}/tickets muestra resumen y participaciones. POST access/request y access/exchange recuperan la compra de un invitado. POST purchases/{id}/resend y purchases/{id}/revoke-access gestionan avisos y permisos recuperados. Bajo /api/v1/admin, GET deliveries, deliveries/summary y deliveries/{id} requieren delivery.read. POST deliveries/{id}/retry requiere delivery.manage. Ver OpenAPI. No hay proveedor real ni ejecución programada.
+
+## MP-13 · Sorteos y base permanente
+
+En pgAdmin 4 abre el servidor PostgreSQL 18 local en 127.0.0.1, puerto 5432. Actualiza Databases y abre clinica_racing_team_dev → Schemas → public → Tables. Puedes usar la conexión local ya autenticada. El backend usa crt_dev. No copiar contraseñas al chat ni al repositorio.
+
+Tras CI de main ejecutar node scripts/backup-dev.mjs, npm run db:migrate, npm run db:migrate:status y npm run db:seed. Para el primer alta local en Windows, scripts/local-access.ps1 crea únicamente la base y el rol dedicados si faltan y prepara .env.local. El respaldo valida el destino y copia la configuración a .env sin sobrescribirla. Tras importar referencias y demos, scripts/local-access.ps1 -Bootstrap solicita correo y clave de al menos 12 caracteres, ejecuta el bootstrap existente y prepara contenido de ejemplo mediante sesión local. Usar -Editorial solamente para reanudar el contenido. Ver [catálogo y comandos](docs/data/CATALOG_SOURCES.md).
+
+El administrador usa /api/v1/admin/raffles/{id}/close y luego /closing con winner.manage. Ver OpenAPI para conciliación, segmentos, congelación, selección, evidencia externa y CSV.

@@ -108,3 +108,9 @@ El original se prepara fuera de la transacción de compra. MediaService registra
 ## MP-12 · Acceso privado y notificaciones
 
 202612230011-delivery crea purchase_access_grants, notification_deliveries y notification_attempts. Una FK compuesta exige correspondencia entre compra y domain_events. Hay una credencial activa por compra, una clave única por aviso y un ordinal por intento. Se conservan estados y tiempos UTC. No se copian destinos, cuerpos ni secretos a las entregas. Los errores se clasifican sin conservar mensajes del proveedor. La reversión rechaza historial o permisos delegados. Solo owner recibe delivery.read y delivery.manage inicialmente.
+
+## MP-13 · PostgreSQL permanente
+
+202612230012-closing añade raffle_snapshots, raffle_eligible, raffle_results, raffle_closing_log y catalog_origins. Claves compuestas restringen ticket y premio al evento. Triggers protegen snapshot, resultados, emisión y estados finales. La reversión se rechaza si hay historial. El importador reutiliza validaciones, normalización, bloqueos de catálogo, MediaService y auditoría. Una transacción por referencia registra recurso y procedencia. Una clave existente se conserva y un conflicto con un registro manual detiene la carga.
+
+Desarrollo local PostgreSQL 18 en 127.0.0.1:5432, base clinica_racing_team_dev, propietario crt_dev sin privilegios globales de administración. Pruebas únicamente en clinica_racing_team_test con puerto cliente 55432. Antes de migrar, node scripts/backup-dev.mjs comprueba base, propietario, codificación, esquema y conexión, crea un archivo de pg_dump en CRT-Backups del perfil local y comprueba su índice con pg_restore --list. No equivale a un ensayo de restauración. Proteger el directorio y definir retención. Nunca restaurar automáticamente.

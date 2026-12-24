@@ -1,3 +1,3 @@
-# MP-12 · F11, F12, F15 e INT17
+# MP-13 · E19, E20, F08, F09, F17
 
-Acceso privado por cuenta, invitado o permiso recuperado. Desafíos EMAIL_LINK, EMAIL_OTP y SMS_OTP. Cola persistente basada en PURCHASE_CONFIRMED con avisos de derechos y emisión separados. Tres tablas, dos permisos y nueve operaciones administrativas y privadas. Sin cambios de frontend, dependencias ni migraciones publicadas. Ver [arquitectura](../architecture/ARCHITECTURE.md) y [reglas](../architecture/BUSINESS_RULES.md).
+Cierre conciliado, emisión LEGACY, conjunto congelado, ganador interno único, evidencia externa pendiente y CSV. Ocho operaciones nuevas. Migración 202612230012-closing. Importación incremental y reglas de continuidad en AGENTS.md. [Fuentes y comandos](../data/CATALOG_SOURCES.md). Sin dependencias nuevas, cambios de frontend ni migraciones publicadas.

@@ -100,3 +100,9 @@ El resumen separa importes aceptados por moneda de intentos pendientes. Los cont
 ## MP-12 · Acceso privado y notificaciones
 
 Los códigos de compra y ticket no autentican. No se atribuye titularidad por coincidencia de datos. La verificación del invitado no crea cuenta ni altera el correo o teléfono verificados. El acceso a números exige confirmación de pago y asignación real. El saldo LEGACY es la diferencia entre unidades autorizadas y emitidas. Los avisos de derecho y de emisión son distintos. Las plantillas v1 usan el nombre comercial configurado y texto escapado. El correo de compra solo remite a la consulta privada. El reenvío no cambia el pago y admite una solicitud nueva por compra cada cinco minutos. El estado privado refleja la entrega más reciente o el evento pendiente. Los desafíos se mantienen en el motor de verificación y no se reenvían desde la cola administrativa.
+
+## MP-13 · Reglas activas
+
+SALES_CLOSED → RECONCILING → READY_TO_DRAW → COMPLETED. Se exige motivo y versión. Las reservas activas, revisiones abiertas, pagos inconsistentes o casos sin resolver relacionados por compra o por coincidencia de referencia, canal y destino bloquean emisión comercial LEGACY y congelación. No se congelan conjuntos vacíos, con derechos incompletos o sobre capacidad. La emisión conserva las condiciones de MP-11. Los casos sin correspondencia identificable siguen en la cola financiera global.
+
+Se respeta draw_at. INTERNAL_DRAW exige un premio activo único mientras no haya política de múltiples victorias. EXTERNAL_RESULT conserva una evidencia por premio con referencia y fuente HTTPS, sin adjudicar ni publicar. No hay regla de correspondencia aprobada. No se asigna un número alternativo, no se reabre un sorteo ni se ejecutan devoluciones.

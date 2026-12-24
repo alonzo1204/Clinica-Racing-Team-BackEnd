@@ -1,6 +1,6 @@
 # Roadmap oficial V2.2
 
-Las dependencias son técnicas. No implican autorización de inicio. Los números de fase se expresan sin prefijo en la columna de dependencias. Los códigos T y D remiten a [DECISIONS](DECISIONS.md). Cada fase requiere alcance aceptado y evidencia de los criterios aplicables. Omitir opciones descartadas y documentar su impacto. MP-12 es el último alcance autorizado. Identidad probada localmente. Proveedores pendientes.
+Las dependencias son técnicas. No implican autorización de inicio. Los números de fase se expresan sin prefijo en la columna de dependencias. Los códigos T y D remiten a [DECISIONS](DECISIONS.md). Cada fase requiere alcance aceptado y evidencia de los criterios aplicables. Omitir opciones descartadas y documentar su impacto. MP-13 es el último alcance autorizado. Identidad probada localmente. Proveedores pendientes.
 
 | MP | Fase | Depende de | Criterio de aceptación futuro o documental | Decisión bloqueante |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@ Las dependencias son técnicas. No implican autorización de inicio. Los número
 | MP-10 | Ticket Generation Engine | 08,09 | Último cupo y solicitudes simultáneas probados en PostgreSQL real aislado sin duplicar ni exceder límites. | Motor probado localmente. LEGACY comercial pendiente de MP-11/13. |
 | MP-11 | Payment Validation & Reconciliation | 09,10 | Aprobación atómica, movimiento irrepetible, rechazo trazable y salida durable sin envío dentro de la transacción. | Implementado y probado localmente. Pendientes política de tardíos y fuente real MP-15. |
 | MP-12 | Private Ticket Access & Notifications | 11 | Aislamiento de compradores, acceso temporal o autenticado y reenvío sin nueva emisión. | Implementado y probado localmente. D15 y canales reales pendientes. |
-| MP-13 | Event Closing, Winners & Reports | 08,10,11 | Cierre reproducible, elegibles congelados, ganador asociado al evento e informe sin doble contabilización. | D14, reglas de adjudicación y publicación. |
+| MP-13 | Event Closing, Winners & Reports | 08,10,11 | Cierre reproducible, elegibles congelados, ganador asociado al evento e informe sin doble contabilización. | Implementado con restricciones para múltiples premios y correspondencia externa. |
 | MP-14 | Persistent Automation Engine | 01,03,11,12 | Recuperar tareas tras interrupción, acotar reintentos, impedir finalización por intento vencido. | D17 y política de reintentos. |
 | MP-15 | PayCap, OCR & Automated Reconciliation | 11,14 | Validar avisos antes y después, duplicados, ilegibles y ambiguos. Revisión humana de dudas. | Contrato PayCap, evidencia, evaluación OCR. |
 | MP-16 | Automation Dashboard, Telegram, Provider Monitoring & Recovery | 13,14 y 15 | Mostrar incidentes accionables, métricas conciliadas y recuperación auditada sin efectos repetidos. | D16, D17, Telegram y presupuesto. |

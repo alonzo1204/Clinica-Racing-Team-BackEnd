@@ -3,6 +3,623 @@
   "info": { "title": "Clínica Racing Team", "version": "0.1.0" },
   "servers": [{ "url": "/api/v1" }],
   "paths": {
+    "/admin/raffles/{id}/closing/reconcile": {
+      "post": {
+        "summary": "winner.manage - reconcile",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "state": { "type": "string" },
+                        "version": { "type": "integer", "minimum": 1 },
+                        "result": { "type": "object" }
+                      },
+                      "required": ["state", "version", "result"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": { "type": "integer", "minimum": 1 },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 160
+                  }
+                },
+                "required": ["version", "reason"],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}/closing/legacy": {
+      "post": {
+        "summary": "winner.manage - legacy",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "state": { "type": "string" },
+                        "version": { "type": "integer", "minimum": 1 },
+                        "result": { "type": "object" }
+                      },
+                      "required": ["state", "version", "result"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": { "type": "integer", "minimum": 1 },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 160
+                  },
+                  "purchaseId": { "type": "string", "format": "uuid" },
+                  "batchId": { "type": "string", "format": "uuid" },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000
+                  }
+                },
+                "required": [
+                  "version",
+                  "reason",
+                  "purchaseId",
+                  "batchId",
+                  "quantity"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}/closing/freeze": {
+      "post": {
+        "summary": "winner.manage - freeze",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "state": { "type": "string" },
+                        "version": { "type": "integer", "minimum": 1 },
+                        "result": { "type": "object" }
+                      },
+                      "required": ["state", "version", "result"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": { "type": "integer", "minimum": 1 },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 160
+                  }
+                },
+                "required": ["version", "reason"],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}/closing/draw": {
+      "post": {
+        "summary": "winner.manage - draw",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "state": { "type": "string" },
+                        "version": { "type": "integer", "minimum": 1 },
+                        "result": { "type": "object" }
+                      },
+                      "required": ["state", "version", "result"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": { "type": "integer", "minimum": 1 },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 160
+                  }
+                },
+                "required": ["version", "reason"],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}/closing/external": {
+      "post": {
+        "summary": "winner.manage - external (evidence only, pending mapping)",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          { "$ref": "#/components/parameters/Origin" },
+          { "$ref": "#/components/parameters/CSRF" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "state": { "type": "string" },
+                        "version": { "type": "integer", "minimum": 1 },
+                        "result": { "type": "object" }
+                      },
+                      "required": ["state", "version", "result"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": { "type": "integer", "minimum": 1 },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 160
+                  },
+                  "prizeId": { "type": "string", "format": "uuid" },
+                  "source": {
+                    "type": "string",
+                    "format": "uri",
+                    "maxLength": 300
+                  },
+                  "reference": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9._/-]{1,120}$"
+                  },
+                  "evidence": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9._/-]{1,120}$"
+                  },
+                  "occurredAt": { "type": "string", "format": "date-time" }
+                },
+                "required": [
+                  "version",
+                  "reason",
+                  "prizeId",
+                  "source",
+                  "reference",
+                  "evidence",
+                  "occurredAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/raffles/{id}/closing": {
+      "get": {
+        "summary": "winner.manage - reconciliation totals, snapshot, first 100 pending rights and results",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "state": { "type": "string" },
+                        "version": { "type": "integer", "minimum": 1 },
+                        "reserved": { "type": "integer", "minimum": 0 },
+                        "committed": { "type": "integer", "minimum": 0 },
+                        "issues": { "type": "integer", "minimum": 0 },
+                        "pending": { "type": "integer", "minimum": 0 },
+                        "unissued": { "type": "integer", "minimum": 0 },
+                        "confirmed": { "type": "integer", "minimum": 0 },
+                        "issued": { "type": "integer", "minimum": 0 },
+                        "invalid": { "type": "integer", "minimum": 0 },
+                        "snapshot": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "quantity": { "type": "integer", "minimum": 1 },
+                                "version": { "type": "integer", "minimum": 1 },
+                                "hash": { "type": "string" },
+                                "created_at": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                }
+                              },
+                              "required": [
+                                "quantity",
+                                "version",
+                                "hash",
+                                "created_at"
+                              ],
+                              "additionalProperties": false
+                            },
+                            { "type": "null" }
+                          ]
+                        },
+                        "rights": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "purchase_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "units": { "type": "integer", "minimum": 1 },
+                              "emitted": { "type": "integer", "minimum": 0 }
+                            },
+                            "required": ["purchase_id", "units", "emitted"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "results": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": { "type": "string", "format": "uuid" },
+                              "prize_id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "algorithm": { "type": "string" },
+                              "created_at": {
+                                "type": "string",
+                                "format": "date-time"
+                              },
+                              "code": {
+                                "anyOf": [
+                                  { "type": "string" },
+                                  { "type": "null" }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "prize_id",
+                              "algorithm",
+                              "created_at",
+                              "code"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "version",
+                        "reserved",
+                        "committed",
+                        "issues",
+                        "pending",
+                        "unissued",
+                        "confirmed",
+                        "issued",
+                        "invalid",
+                        "snapshot",
+                        "rights",
+                        "results"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/admin/raffles/{id}/closing/results.csv": {
+      "get": {
+        "summary": "winner.manage - sanitized CSV",
+        "security": [{ "adminJWT": [] }],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": { "text/csv": { "schema": { "type": "string" } } }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "401": { "$ref": "#/components/responses/Business401" },
+          "403": { "$ref": "#/components/responses/Business403" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "409": { "$ref": "#/components/responses/Business409" },
+          "413": { "$ref": "#/components/responses/Business413" },
+          "415": { "$ref": "#/components/responses/Business415" },
+          "429": { "$ref": "#/components/responses/Business429" },
+          "503": { "$ref": "#/components/responses/Business503" }
+        }
+      }
+    },
+    "/public/raffles/{slug}/results": {
+      "get": {
+        "summary": "Published results without participant identities",
+        "security": [],
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "const": true },
+                    "meta": { "type": "object" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "prize": { "type": "integer", "minimum": 1 },
+                              "ticket": { "type": "string" },
+                              "drawnAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            },
+                            "required": ["prize", "ticket", "drawnAt"],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": ["items"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/Business400" },
+          "404": { "$ref": "#/components/responses/Business404" },
+          "429": { "$ref": "#/components/responses/Business429" }
+        }
+      }
+    },
     "/customer/access/request": {
       "post": {
         "summary": "Request a challenge at the original guest destination",
@@ -3451,6 +4068,8 @@
                 "payment_decision",
                 "purchase_access",
                 "notification_delivery",
+                "raffle_closing",
+                "catalog_origin",
                 "ticket_pool",
                 "ticket_block",
                 "ticket_assignment",
@@ -15118,6 +15737,8 @@
               "payment_decision",
               "purchase_access",
               "notification_delivery",
+              "raffle_closing",
+              "catalog_origin",
               "ticket_pool",
               "ticket_block",
               "ticket_assignment",

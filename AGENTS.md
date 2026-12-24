@@ -35,3 +35,17 @@ El propietario autoriza a Codex a ejecutar este flujo al finalizar cada macropro
 4. Crear commit Conventional Commits, subir solo la rama y abrir o actualizar un único PR hacia main con cambios y pruebas. Nunca usar force push, subir directamente a main ni omitir protecciones.
 5. Esperar GitHub Actions del PR y del push para el último SHA. Corregir fallos relacionados en la misma rama y verificar de nuevo. Sin evidencia de CI satisfactoria, con revisiones pendientes obligatorias o con conflictos, dejar el PR abierto e informar. Si cambia la base, validar la nueva integración antes de fusionar.
 6. Con CI satisfactoria y requisitos del repositorio cumplidos, fusionar automáticamente mediante squash comprobando el SHA esperado del PR. Verificar la CI del commit resultante en main y sincronizar la copia local mediante fast-forward si está limpia. Informar enlace al PR, SHA, resultados y cualquier bloqueo. No desplegar.
+
+## Permanent Development Database
+
+Por autorización del propietario en MP-13, en cada macroprompt futuro:
+
+1. Mantener migraciones acumulativas. No editar las publicadas.
+2. Probar exclusivamente en PostgreSQL aislado con assertTestTarget, jamás en desarrollo. Conservar .env y separar .env.test.
+3. Completar revisión, PR, squash y CI final de main según el protocolo anterior.
+4. Verificar identidad de la base permanente clinica_racing_team_dev, rol crt_dev, esquema public, UTF-8 y servidor local. Detener la aplicación de cambios si hay ambigüedad.
+5. Antes de cambios estructurales crear y comprobar un respaldo local con node scripts/backup-dev.mjs. No restaurar automáticamente.
+6. Aplicar únicamente las migraciones pendientes mediante Umzug en desarrollo.
+7. Ejecutar solo seeds incrementales autorizados. Nunca ejecutar demos en producción.
+8. Comprobar integridad y conservar datos y ediciones anteriores. Sin operaciones destructivas ni recreación de bases.
+9. Informar migraciones y cantidades reales, incluyendo omisiones o bloqueos. Mantener fuera de Git dumps, secretos y datos personales. No desplegar.

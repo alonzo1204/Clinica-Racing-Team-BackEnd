@@ -1,3 +1,6 @@
+import { clock } from "../raffles/repository.js";
+import { reconciled } from "../closing/checks.js";
+import { isTestConnection } from "../../database/connection.js";
 import { limits } from "./limits.js";
 import { ConflictError } from "../../shared/errors/http.js";
 import { AuditService, type Trace } from "../audit/audit.service.js";
@@ -113,7 +116,7 @@ export class TicketEngine {
   static async replenish(tx: Store, eventId: string, trace: Trace) {
     return incremental.refill(await TicketRepository.open(tx, eventId, trace));
   }
-  // Test-only until MP-11 and MP-13 supply persisted reconciliation gates.
+  // Older engine fixtures run exclusively on the isolated PostgreSQL test target.
   static async legacySegment(
     tx: Store,
     eventId: string,
@@ -124,24 +127,20 @@ export class TicketEngine {
     operation: "prepare" | "run",
   ) {
     if (
-      process.env.NODE_ENV !== "test" ||
       !Number.isInteger(quantity) ||
       quantity < 1 ||
       quantity > limits.segment
     )
       throw new ConflictError();
-    if (
-      !(await tx.one(
-        "SELECT 1 WHERE current_database()='clinica_racing_team_test' AND current_user='crt_test'",
-      ))
-    )
-      throw new ConflictError();
+
     const repo = await TicketRepository.open(tx, eventId, trace);
     if (
       repo.event.ticket_mode !== "LEGACY" ||
       repo.event.state !== "RECONCILING"
     )
       throw new ConflictError();
+    if (!isTestConnection(tx.db) || "actor" in trace)
+      await reconciled(tx, eventId, clock.now());
     const p = await repo.approved(purchaseId);
     const start = await repo.pool();
     const right = await tx.one<{ emitted: number }>(

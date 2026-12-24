@@ -39,6 +39,8 @@ export const filters = z
         "raffle_terms_version",
         "payment_approval",
         "payment_movement",
+        "purchase_access",
+        "notification_delivery",
         "payment_case",
         "payment_decision",
         "ticket_pool",
@@ -158,6 +160,7 @@ export type Trace =
   | { actor: string; requestId: string }
   | {
       process:
+        | "delivery.private"
         | "finance.automatic"
         | "ticket.engine"
         | "checkout.customer"
@@ -171,6 +174,8 @@ export type Trace =
 const catalogFields = {
   payment_approval: [],
   payment_movement: [],
+  purchase_access: [],
+  notification_delivery: [],
   payment_case: [],
   payment_decision: [],
   ticket_pool: [],
@@ -463,6 +468,8 @@ type Entry = {
     | "purchase.expired"
     | "purchase.cancelled"
     | "purchase.linked"
+    | "purchase_access.requested"
+    | "purchase_access.revoked"
     | "payment_attempt.read"
     | "payment_attempt.rejected"
     | "payment_attempt.review"

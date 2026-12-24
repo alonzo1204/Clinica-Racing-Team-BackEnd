@@ -107,3 +107,7 @@ V2.2, solicitud MP-10. F08/F09 e INT13 implementados internamente. F10 aplica al
 ## MP-11 · Validación de pagos y conciliación
 
 V2.2. INT16/17/19. Para pool incremental, con b tamaño de bloque, el peor caso desde vacío necesita ceil(min(capacidad, máximo+umbral+1)/b) bloques. Se exige máximo y bloque de hasta 5.000, hasta 64 bloques y 10.000 números con último bloque parcial. LEGACY mantiene segmentos de 1.000. Ante incompatibilidad se bloquean nuevas compras. Revisar configuración antes de vender, reducir la política si aún se permite o crear un evento compatible. Si hay historial, conservarlo y escalar para decisión comercial sin editar el evento publicado. Pendientes tolerancias horarias, referencias por entidad, separación de revisores, pagos tardíos, reembolsos, elegibilidad y proveedores.
+
+## MP-12 · Acceso privado y notificaciones
+
+V2.2. Propuestas revisables de MP-12 para F11, F12 y F15. Desafío de cinco minutos, permiso de quince minutos y reenvío con espera de cinco minutos. Avisos comerciales de compra por correo, SMS solo en el motor de desafíos. Validar plantillas, canal y presupuesto antes de producción. MP-15 debe revisar la igualdad temporal exacta de MP-11, referencias ambiguas por canal y destino y garantías del proveedor antes de habilitar conciliación automática.

@@ -1,3 +1,3 @@
-# MP-11 · G01, G03–G08, G16, G17, F08 y F09
+# MP-12 · F11, F12, F15 e INT17
 
-INT16 evita reutilización de movimientos. INT17 confirma en una transacción y deja un evento durable. INT19 conserva excepciones por prioridad. Cinco tablas, cuatro permisos y ocho operaciones administrativas. Sin cambios de frontend, dependencias ni migraciones publicadas. Ver [arquitectura](../architecture/ARCHITECTURE.md) y [reglas](../architecture/BUSINESS_RULES.md).
+Acceso privado por cuenta, invitado o permiso recuperado. Desafíos EMAIL_LINK, EMAIL_OTP y SMS_OTP. Cola persistente basada en PURCHASE_CONFIRMED con avisos de derechos y emisión separados. Tres tablas, dos permisos y nueve operaciones administrativas y privadas. Sin cambios de frontend, dependencias ni migraciones publicadas. Ver [arquitectura](../architecture/ARCHITECTURE.md) y [reglas](../architecture/BUSINESS_RULES.md).

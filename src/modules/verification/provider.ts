@@ -36,6 +36,7 @@ export const normalize = (channel: Channel, value: string) =>
     : z.email().toLowerCase().parse(value);
 type Delivery = "accepted" | "delivered" | "failed";
 type Request = {
+  template?: { version: number; body: string };
   destination: string;
   challengeId: string;
   purpose: Purpose;

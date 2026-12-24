@@ -1,4 +1,14 @@
 import {
+  up as deliveryUp,
+  down as deliveryDown,
+} from "../../src/database/migrations/202612230011-delivery.js";
+import {
+  consumeEvents,
+  dispatch,
+  legacyReady,
+  recoverInterrupted,
+} from "../../src/modules/delivery/processor.js";
+import {
   up as financeUp,
   down as financeDown,
 } from "../../src/database/migrations/202612230010-finance.js";
@@ -134,6 +144,9 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     await financeUp({ context });
     await financeDown({ context });
     await financeUp({ context });
+    await deliveryUp({ context });
+    await deliveryDown({ context });
+    await deliveryUp({ context });
     root = await mkdtemp(join(tmpdir(), "crt-cms-"));
     disk = new LocalStorage(root, "test");
     bytes = await sharp({
@@ -803,7 +816,17 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
       token = await e.guest();
     const p: string = (
       await e
-        .buy(token, e.payload(randomUUID() + "@example.test", 2))
+        .buy(token, {
+          ...e.payload(randomUUID() + "@example.test", 2),
+          ...(code === "grantaccess"
+            ? {
+                guest: {
+                  ...profile("grant@example.test"),
+                  phone: "+12025550126",
+                },
+              }
+            : {}),
+        })
         .expect(201)
     ).body.data.id;
     const form = {
@@ -859,7 +882,7 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
       idempotencyKey: randomUUID() as string,
       reason: "STATEMENT_CHECKED" as const,
     };
-    return { e, form, v };
+    return { e, form, v, token };
   }
   const approve = (body: object, token = owner) =>
     post("payments/approve", body, token);
@@ -1100,5 +1123,202 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
       );
       vi.restoreAllMocks();
     }
+  }, 20000);
+  it("MP12 scopes recovery to the historical guest channel and purchase", async () => {
+    const { e, v, token } = await financial("grantaccess");
+    const path = "purchases/" + v.purchaseId,
+      url = path + "/tickets";
+    expect((await mine(url, token).expect(200)).body.data.tickets).toEqual([]);
+    await approve(v).expect(200);
+    const before = await mine(url + "?pageSize=1", token).expect(200);
+    expect(before.body.data).toMatchObject({
+      confirmedAmount: "20.50",
+      units: 2,
+      status: "CONFIRMED",
+    });
+    expect(before.body.data.tickets).toHaveLength(1);
+    expect(before.headers["cache-control"]).toBe("no-store");
+    await mine(url, owner).expect(401);
+    await mine(url, await e.guest()).expect(404);
+    const code = (await mine(path, token).expect(200)).body.data.code;
+    await store.rows(
+      "UPDATE guest_sessions SET expires_at=now()-interval '1 minute' WHERE id=(SELECT guest_id FROM purchases WHERE id=$1) RETURNING id",
+      v.purchaseId,
+    );
+    await mine(url, token).expect(401);
+    const generic = await send("access/request", {
+      code: randomUUID(),
+      channel: "EMAIL_OTP",
+    }).expect(202);
+    await send("access/request", {
+      code,
+      channel: "EMAIL_OTP",
+      destination: "other@example.test",
+    }).expect(400);
+    for (const channel of ["EMAIL_LINK", "EMAIL_OTP", "SMS_OTP"]) {
+      await store.rows(
+        "UPDATE verification_challenges SET created_at=now()-interval '16 minutes' WHERE created_at>now()-interval '15 minutes' RETURNING id",
+      );
+      proof = "";
+      const body = { code, channel };
+      const response = await send("access/request", body).expect(202);
+      expect(response.body.data).toEqual(generic.body.data);
+      expect(proof).toHaveLength(channel === "EMAIL_LINK" ? 43 : 6);
+      await mine("access/exchange", token).expect(404);
+      const result = (
+        await send("access/exchange", { ...body, proof }).expect(200)
+      ).body.data;
+      const credential = "Purchase " + result.token;
+      await send("access/exchange", { ...body, proof }).expect(401);
+      await mine("purchases/" + randomUUID() + "/tickets", credential).expect(
+        404,
+      );
+      await mine("purchases", credential).expect(401);
+      expect(
+        (await mine(url, credential).expect(200)).body.data.tickets,
+      ).toHaveLength(2);
+      if (channel === "EMAIL_LINK")
+        await store.rows(
+          "UPDATE purchase_access_grants SET created_at=now()-interval '20 minutes',expires_at=now()-interval '1 minute' WHERE purchase_id=$1 RETURNING id",
+          v.purchaseId,
+        );
+      else await send(path + "/revoke-access", {}, credential).expect(202);
+      await mine(url, credential).expect(404);
+    }
+    expect(
+      await store.rows(
+        "SELECT id FROM audit_logs WHERE resource_type='purchase_access' AND resource_id=$1",
+        v.purchaseId,
+      ),
+    ).toHaveLength(8);
+    vi.restoreAllMocks();
+  }, 25000);
+  it("MP12 checks account ownership, persists events, retries safely and protects financial state", async () => {
+    const { e, v, token } = await financial("notifytest");
+    await approve(v).expect(200);
+    const path = "purchases/" + v.purchaseId;
+    const email = (await store.one<{ email: string }>(
+      "SELECT email FROM customers c JOIN purchases p ON p.customer_id=c.id WHERE p.id=$1",
+      v.purchaseId,
+    ))!.email;
+    const member = await signup(email);
+    await mine(path + "/tickets", member.token).expect(404);
+    await advanceDeliveryWindow();
+    await send(
+      path + "/claim/request",
+      { channel: "EMAIL_OTP" },
+      member.token,
+    ).expect(202);
+    await send(
+      path + "/claim/confirm",
+      { channel: "EMAIL_OTP", proof },
+      member.token,
+    ).expect(200);
+    await mine(path + "/tickets", token).expect(401);
+    expect(
+      (await mine(path + "/tickets", member.token).expect(200)).body.data
+        .tickets,
+    ).toHaveLength(2);
+    await Promise.all([consumeEvents(store), consumeEvents(store)]);
+    await store.rows(
+      "UPDATE domain_events SET status='PENDING' WHERE purchase_id=$1 RETURNING id",
+      v.purchaseId,
+    );
+    await consumeEvents(store);
+    const list = async () =>
+      (await get("deliveries?eventId=" + e.id).expect(200)).body.data.items;
+    expect(await list()).toHaveLength(2);
+    await get("deliveries", operator).expect(403);
+    await dispatch(store);
+    const item = (await list())[0];
+    expect(item.status).toBe("DISABLED");
+    await get("deliveries/summary?status=DISABLED").expect(200);
+    const target = "deliveries/" + item.id;
+    await post(target + "/retry", { version: item.version }, operator).expect(
+      403,
+    );
+    await post(target + "/retry", { version: item.version }).expect(200);
+    await post(target + "/retry", { version: item.version }).expect(409);
+    await dispatch(store, {
+      kind: "test",
+      send: async () => ({ outcome: "TEMPORARY" }),
+    });
+    expect((await get(target).expect(200)).body.data.history[0].outcome).toBe(
+      "TEMPORARY",
+    );
+    await store.rows(
+      "UPDATE notification_deliveries SET next_attempt_at=now() WHERE id=$1 RETURNING id",
+      item.id,
+    );
+    await dispatch(store, {
+      kind: "test",
+      send: async () => ({ outcome: "SENT", externalId: "test_delivery" }),
+    });
+    expect((await get(target).expect(200)).body.data.status).toBe("SENT");
+    const body = { idempotencyKey: randomUUID() };
+    await send(path + "/resend", body, member.token).expect(202);
+    await send(path + "/resend", body, member.token).expect(202);
+    expect(await list()).toHaveLength(3);
+    await dispatch(store, {
+      kind: "test",
+      send: async () => {
+        await store.rows(
+          "UPDATE notification_deliveries SET lease_until=now()-interval '1 minute' WHERE status='SENDING' RETURNING id",
+        );
+        await recoverInterrupted(store);
+        return { outcome: "SENT", externalId: "late" };
+      },
+    });
+    expect((await list())[0].status).toBe("UNCERTAIN");
+    expect(await summary11(e.path)).toMatchObject({
+      assignedTickets: 2,
+      acceptedPayments: 1,
+    });
+    await expect(
+      deliveryDown({ context: store.db.getQueryInterface() }),
+    ).rejects.toThrow(/history/);
+    vi.restoreAllMocks();
+  }, 25000);
+  it("MP12 distinguishes a LEGACY right from issued numbers", async () => {
+    const { e, v, token } = await financial("deliveryold", { legacy: true });
+    await approve(v).expect(200);
+    const url = "purchases/" + v.purchaseId + "/tickets";
+    expect((await mine(url, token).expect(200)).body.data).toMatchObject({
+      tickets: [],
+      legacyPending: 2,
+      ticketMode: "LEGACY",
+    });
+    await consumeEvents(store);
+    expect(await legacyReady(store, v.purchaseId)).toHaveLength(0);
+    await store.rows(
+      "UPDATE raffle_events SET state='RECONCILING' WHERE id=$1 RETURNING id",
+      e.id,
+    );
+    const key = randomUUID();
+    for (const action of ["prepare", "run"] as const)
+      await store.atomic((tx) =>
+        TicketEngine.legacySegment(
+          tx,
+          e.id,
+          v.purchaseId,
+          key,
+          2,
+          trace,
+          action,
+        ),
+      );
+    expect(await legacyReady(store, v.purchaseId)).toHaveLength(1);
+    expect(await legacyReady(store, v.purchaseId)).toHaveLength(0);
+    expect((await mine(url, token).expect(200)).body.data.tickets).toHaveLength(
+      2,
+    );
+    await dispatch(store, {
+      kind: "test",
+      send: async () => ({ outcome: "PERMANENT" }),
+    });
+    expect((await mine(url, token).expect(200)).body.data.deliveryStatus).toBe(
+      "PERMANENT",
+    );
+    vi.restoreAllMocks();
   }, 20000);
 });

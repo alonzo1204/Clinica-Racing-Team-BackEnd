@@ -104,3 +104,7 @@ El original se prepara fuera de la transacción de compra. MediaService registra
 ## MP-11 · Validación de pagos y conciliación
 
 202612230010-finance agrega payment_movements, payment_approvals, payment_decisions, payment_reconciliation_cases y domain_events. FK compuestas vinculan importes, moneda, método, movimiento e intento de la compra. Unicidad por compra, movimiento, intento, referencia con ámbito y checksum aprobado. payment_decisions conserva también reintentos negativos. Reversión protegida con movimientos o permisos delegados. Solo owner recibe finance.read, payment.verify, payment.reconcile y payment.approve. payment.review y payment.evidence.read siguen separados.
+
+## MP-12 · Acceso privado y notificaciones
+
+202612230011-delivery crea purchase_access_grants, notification_deliveries y notification_attempts. Una FK compuesta exige correspondencia entre compra y domain_events. Hay una credencial activa por compra, una clave única por aviso y un ordinal por intento. Se conservan estados y tiempos UTC. No se copian destinos, cuerpos ni secretos a las entregas. Los errores se clasifican sin conservar mensajes del proveedor. La reversión rechaza historial o permisos delegados. Solo owner recibe delivery.read y delivery.manage inicialmente.

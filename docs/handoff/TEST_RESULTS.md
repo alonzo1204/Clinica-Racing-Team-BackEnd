@@ -1,8 +1,5 @@
-# MP-11 · Verificación local
+# MP-12 · Verificación local
 
-PostgreSQL 18 temporal con datos sintéticos. Cinco grupos específicos de MP-11 aprobados. Se verificaron permisos, concurrencia entre revisores y vía automática aislada, reintentos, importes, moneda, destino, comprobantes y referencias, congelación, reservas, capacidad y límites. Un fallo provocado en la inserción de tickets revirtió la confirmación sin perder el movimiento. Probados derechos LEGACY, eventos y métricas.
+PostgreSQL 18 temporal y datos sintéticos. Tres grupos específicos aprobados. Se verificaron separación de sesiones, vinculación, recuperación de invitado por tres canales, consumo único, revocación, expiración, consultas cruzadas y paginación. Probados derecho y emisión LEGACY, consumidores concurrentes, deduplicación y reenvío, permisos, auditoría, proveedor deshabilitado, fallos temporales y permanentes y recuperación de intento interrumpido.
 
-Suite consolidada de 102 pruebas en 13 archivos aprobada. Typecheck, lint, formato con detección de fin de línea, build y referencias OpenAPI correctos. Diez migraciones desde cero sin pendientes. Reversión vacía y reaplicación de MP-11 sobre MP-10 verificadas. Reversión bloqueada con historial. Sin comunicaciones ni pagos reales.
-
-
-La CI inicial rechazó la fuente simulada por comparar el puerto interno de Docker con el publicado. Se identifica ahora la conexión creada tras assertTestTarget y se verifican también entorno, base y usuario en ejecución. Consultar las comprobaciones del último SHA del PR.
+Suite de 105 pruebas en 13 archivos aprobada. Typecheck, lint, formato con detección de fin de línea, build y referencias OpenAPI correctos. Once migraciones desde cero sin pendientes. Reversión vacía y reaplicación de MP-12 sobre MP-11 verificadas. Reversión bloqueada con historial. Sin proveedores reales ni escritura en la base permanente.

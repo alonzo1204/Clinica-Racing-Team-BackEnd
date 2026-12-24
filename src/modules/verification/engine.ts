@@ -65,7 +65,7 @@ export class Verification {
     );
     return !!hit;
   }
-  async request(c: Context) {
+  async request(c: Context, template?: { version: number; body: string }) {
     const { destination, to, ip } = this.keys(c);
     const p = this.providers[c.channel];
     if (!p) return false;
@@ -113,6 +113,7 @@ export class Verification {
     });
     if (!reserved) return false;
     const input = {
+      ...(template ? { template } : {}),
       destination,
       channel: c.channel,
       purpose: c.purpose,

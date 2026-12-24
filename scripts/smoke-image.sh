@@ -5,6 +5,22 @@ set -euo pipefail
 image="$1"
 test "${CI:-}" = "true"
 
+# Job logs need authentication; surface a failure as a public annotation.
+# Everything here is synthetic and no secret is printed.
+exec > >(tee /tmp/smoke.log) 2>&1
+report() {
+  status=$?
+  for n in api scheduler worker; do
+    docker inspect "$n" > /dev/null 2>&1 || continue
+    echo "== $n"
+    docker logs "$n" 2>&1 | tail -8
+  done
+  [ "$status" = 0 ] && return
+  sleep 1
+  echo "::error title=image smoke::$(tail -c 3000 /tmp/smoke.log | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+}
+trap report EXIT
+
 node -e '
 const sharp = require("sharp");
 const lines = ["Transferencia exitosa","S/ 20.50","24 de dic 2026","Número de operación 12345678"];
@@ -32,7 +48,6 @@ run --rm "$image" npm run start:migrate
 run -d --name api "$image" npm start
 run -d --name scheduler "$image" npm run start:scheduler
 run -d --name worker "$image" npm run start:worker
-trap 'for n in api scheduler worker; do echo "== $n"; docker logs "$n" 2>&1 | tail -20; done' EXIT
 
 for path in live ready automation; do
   curl --silent --fail --retry 30 --retry-delay 1 --retry-all-errors \

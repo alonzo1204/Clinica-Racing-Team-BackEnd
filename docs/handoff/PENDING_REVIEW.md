@@ -7,5 +7,5 @@
 - Crear cuentas y dominio de Resend y Twilio; Uptime Kuma; autorizar Telegram.
 - Fijar tolerancia horaria y retención (la auditoría ahora es solo de inserción).
 - Proteger main: PR obligatorio, checks `check` e `image`, sin push directo ni forzado.
-- Aplicar 202612240005 y 006 en la base de desarrollo tras fusionar, con copia previa.
+- `scripts/backup-dev.mjs` lee `.env` antes que `.env.local`: con `.env` apuntando a otra base, se detiene.
 - Pruebas con límite de 5 s y de 20 s fallan a veces con la máquina cargada.

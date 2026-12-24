@@ -1,3 +1,5 @@
 # MP-14 · Resultados locales
 
 PostgreSQL 18.4 efímero aislado en 127.0.0.1:55432. typecheck, ESLint, Prettier (fin de línea auto) y build correctos. Suite completa: 14 archivos, 118 pruebas aprobadas, incluidas emisión LEGACY autorizada por worker y timeout de un handler. CI del push 574636e satisfactoria. Respaldo de desarrollo verificado, restaurado en el clúster aislado y usado para ensayar la migración (aplicada) y el catálogo (113 registros y 13 DEMO; 0 al repetir). Siete escenarios de automatización (permisos y límites, planificación, leases y concurrencia entre conexiones, reintentos y cancelación, ciclo de vida y reservas con evidencia, bloqueo LEGACY, incidencias y medios, parada de bucles) e importación del catálogo ampliado. Trece migraciones desde vacío sin pendientes, reversión y reaplicación. Scheduler y worker arrancados como procesos. No se probó una caída real de proceso ni proveedores. Sin pruebas contra desarrollo.
+
+CI de main en e7988ed satisfactoria. Migración e importación permanentes comprobadas.

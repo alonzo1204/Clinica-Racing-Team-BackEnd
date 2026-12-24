@@ -13,6 +13,7 @@ import {
   requestRecovery,
 } from "./access.js";
 import { retry } from "./processor.js";
+import { background } from "../../shared/background.js";
 const params = z.strictObject({ id: z.uuid() });
 const page = z.strictObject({
   page: z.coerce.number().int().min(1).max(10000).default(1),
@@ -27,13 +28,10 @@ export function privateRoutes(
 ) {
   const r = Router();
   r.post("/access/request", limited, body(recovery), async (req, res) => {
-    await requestRecovery(
-      auth,
-      res.locals.input.body,
-      req.ip ?? "unknown",
-      res.locals.requestId,
-    );
+    const { body: input } = res.locals.input;
+    const [ip, requestId] = [req.ip ?? "unknown", res.locals.requestId];
     success(res.status(202), { accepted: true });
+    background(() => requestRecovery(auth, input, ip, requestId));
   });
   r.post(
     "/access/exchange",

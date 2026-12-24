@@ -1,3 +1,8 @@
+import { providersFrom } from "../../src/modules/notifications/index.js";
+import { Verification } from "../../src/modules/verification/engine.js";
+import { drain } from "../../src/shared/background.js";
+import { up as hardening } from "../../src/database/migrations/202612240005-auth-hardening.js";
+import { up as protection } from "../../src/database/migrations/202612240006-cloud-readiness.js";
 import { Tokens } from "../../src/modules/identity/secrets.js";
 import { demoContent } from "../../src/database/demo.js";
 import {
@@ -18,6 +23,7 @@ import {
   dispatch,
   legacyReady,
   recoverInterrupted,
+  retry,
 } from "../../src/modules/delivery/processor.js";
 import {
   up as financeUp,
@@ -201,6 +207,8 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     await scopeUp({ context });
     await scopeDown({ context });
     await scopeUp({ context });
+    await hardening({ context });
+    await protection({ context });
     schemaName = schema;
     root = await mkdtemp(join(tmpdir(), "crt-cms-"));
     disk = new LocalStorage(root, "test");
@@ -230,6 +238,18 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     if (store) await store.db.close();
     if (root) await rm(root, { recursive: true, force: true });
   });
+  async function unprotected(work: () => Promise<unknown>) {
+    const toggle = async (state: string) => {
+      for (const table of ["payment_movements", "payment_reconciliation_cases"])
+        await store.rows(`ALTER TABLE ${table} ${state} TRIGGER USER`);
+    };
+    await toggle("DISABLE");
+    try {
+      await work();
+    } finally {
+      await toggle("ENABLE");
+    }
+  }
   const create = async (path: string, body: object): Promise<string> =>
     (await post(path, body).expect(201)).body.data.id;
   const get = (path: string, token = owner) =>
@@ -322,6 +342,7 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     const requested = await send("auth/register", { email, channel }).expect(
       202,
     );
+    await drain();
     expect(requested.body.data).toEqual({ accepted: true });
     await send("auth/activate", {
       profile: { ...profile(email), phone: "+12025550123" },
@@ -404,6 +425,7 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
       .set(headers())
       .send({ channel: "EMAIL_OTP", email })
       .expect(202);
+    await drain();
     await api(false)
       .post(customer + "/auth/activate")
       .set(headers())
@@ -437,6 +459,7 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     await advanceDeliveryWindow();
     const reset = { email, channel: "EMAIL_LINK" };
     await send("auth/forgot", reset).expect(202);
+    await drain();
     const password = randomUUID();
     await send("auth/recover", { ...reset, proof, password }).expect(200);
     const session =
@@ -1094,14 +1117,16 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
         ).toISOString(),
       }).expect(200)
     ).body.data.id;
-    await store.rows(
-      "DELETE FROM payment_reconciliation_cases WHERE movement_id=$1 RETURNING id",
-      late.v.movementId,
-    );
-    await store.rows(
-      "DELETE FROM payment_movements WHERE id=$1 RETURNING id",
-      late.v.movementId,
-    );
+    await unprotected(async () => {
+      await store.rows(
+        "DELETE FROM payment_reconciliation_cases WHERE movement_id=$1 RETURNING id",
+        late.v.movementId,
+      );
+      await store.rows(
+        "DELETE FROM payment_movements WHERE id=$1 RETURNING id",
+        late.v.movementId,
+      );
+    });
     const body = { ...late.v, movementId: shifted };
     expect((await approve(body).expect(200)).body.data.classification).toBe(
       "UNMATCHED",
@@ -1309,6 +1334,7 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
       proof = "";
       const body = { code, channel };
       const response = await send("access/request", body).expect(202);
+      await drain();
       expect(response.body.data).toEqual(generic.body.data);
       expect(proof).toHaveLength(channel === "EMAIL_LINK" ? 43 : 6);
       await mine("access/exchange", token).expect(404);
@@ -1721,9 +1747,11 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
       "UPDATE payment_movements SET status='REVIEW' WHERE id=$1 RETURNING id",
       f.v.movementId,
     );
-    await store.rows(
-      "UPDATE payment_movements SET reference=reference||'.MANUAL' WHERE id=$1 RETURNING id",
-      f.v.movementId,
+    await unprotected(() =>
+      store.rows(
+        "UPDATE payment_movements SET reference=reference||'.MANUAL' WHERE id=$1 RETURNING id",
+        f.v.movementId,
+      ),
     );
     return f;
   }
@@ -2177,4 +2205,228 @@ describe.skipIf(!existsSync(".env.test"))("MP09 purchases", () => {
     ).toEqual({ status: "UNREADABLE" });
     vi.restoreAllMocks();
   }, 40000);
+  const voidBody = (version: number) => ({
+    version,
+    reason: "WRONG_AMOUNT",
+    note: "Importe mal digitado del extracto",
+  });
+  const voidIt = (id: string, version: number, token = owner) =>
+    post("payment-movements/" + id + "/void", voidBody(version), token);
+  it("MP18 voids only a mistyped, unconsumed movement and keeps its history", async () => {
+    vi.spyOn(clock, "now").mockReturnValue(new Date(opensAt));
+    const { v, form } = await financial("voidwrong");
+    const typo = { ...form, externalId: randomUUID(), amount: "25.50" };
+    const wrong = (await post("payment-movements", typo).expect(200)).body.data
+      .id as string;
+    expect((await approve(v).expect(200)).body.data.classification).toBe(
+      "AMBIGUOUS",
+    );
+    await voidIt(wrong, 1, operator).expect(403);
+    await voidIt(wrong, 1, auditor).expect(403);
+    await voidIt(wrong, 9).expect(409);
+    await post("payment-movements/" + wrong + "/void", {
+      ...voidBody(1),
+      note: "corto",
+    }).expect(400);
+    expect((await voidIt(wrong, 1).expect(200)).body.data).toMatchObject({
+      status: "VOIDED",
+      version: 2,
+    });
+    await voidIt(wrong, 2).expect(409);
+    expect(
+      (await get("payment-movements/" + wrong).expect(200)).body.data,
+    ).toMatchObject({
+      status: "VOIDED",
+      amount: "25.50",
+      reference: typo.reference,
+      voiding: { reason: "WRONG_AMOUNT", previousStatus: "UNMATCHED" },
+    });
+    await approve({
+      ...v,
+      movementId: wrong,
+      movementVersion: 2,
+      idempotencyKey: randomUUID(),
+    }).expect(409);
+    const fixed = { ...v, movementVersion: 2, idempotencyKey: randomUUID() };
+    expect((await approve(fixed).expect(200)).body.data.classification).toBe(
+      "MATCHED",
+    );
+    await voidIt(v.movementId, 3).expect(409);
+    expect(
+      await store.rows(
+        "SELECT resolution FROM payment_reconciliation_cases WHERE movement_id=$1 AND status<>'RESOLVED'",
+        wrong,
+      ),
+    ).toEqual([]);
+    // A delayed replay of the voided request does not bring it back.
+    await post("payment-movements", typo).expect(409);
+    // The same bank identifier can now record the corrected entry.
+    const again = await post("payment-movements", {
+      ...typo,
+      amount: "26.00",
+    }).expect(200);
+    expect(again.body.data.id).not.toBe(wrong);
+    for (const sql of [
+      "UPDATE payment_movements SET status='UNMATCHED' WHERE status='VOIDED' RETURNING id",
+      "UPDATE payment_movements SET amount=1 WHERE status='UNMATCHED' RETURNING id",
+      "DELETE FROM payment_movement_voids RETURNING movement_id",
+      "UPDATE payment_approvals SET amount=1 RETURNING id",
+      "DELETE FROM payment_decisions RETURNING id",
+      "DELETE FROM audit_logs RETURNING id",
+      "DELETE FROM security_events RETURNING id",
+    ])
+      await expect(store.rows(sql), sql).rejects.toThrow("Protected");
+    vi.restoreAllMocks();
+  }, 25000);
+  it("MP18 lets exactly one of approval and voiding win", async () => {
+    vi.spyOn(clock, "now").mockReturnValue(new Date(opensAt));
+    const { v } = await financial("voidrace");
+    const [a, b] = await Promise.all([approve(v), voidIt(v.movementId, 1)]);
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    expect(
+      await store.one(
+        "SELECT status,(SELECT count(*)::int FROM payment_approvals WHERE movement_id=$1) approvals FROM payment_movements WHERE id=$1",
+        v.movementId,
+      ),
+    ).toEqual(
+      a.status === 200
+        ? { status: "CONSUMED", approvals: 1 }
+        : { status: "VOIDED", approvals: 0 },
+    );
+    vi.restoreAllMocks();
+  }, 25000);
+  it("MP18 releases a case only when its reviewer is disabled", async () => {
+    vi.spyOn(clock, "now").mockReturnValue(new Date(opensAt));
+    const { v } = await financial("voidrelease");
+    const item = (await store.one<{ id: string }>(
+      "SELECT id FROM payment_reconciliation_cases WHERE movement_id=$1",
+      v.movementId,
+    ))!;
+    const resolve = (version: number, action: string) =>
+      post("payment-cases/" + item.id + "/resolve", { version, action });
+    await resolve(1, "CLAIM").expect(200);
+    await resolve(2, "RELEASE").expect(409);
+    const gone = await create("accounts", {
+      email: "leaver@example.test",
+      password: randomUUID(),
+    });
+    await api()
+      .patch(base + "/accounts/" + gone + "/status")
+      .set(headers())
+      .send({ status: "disabled" })
+      .expect(200);
+    await store.rows(
+      "UPDATE payment_reconciliation_cases SET assignee=$2 WHERE id=$1 RETURNING id",
+      item.id,
+      gone,
+    );
+    expect((await resolve(2, "RELEASE").expect(200)).body.data.status).toBe(
+      "OPEN",
+    );
+    await resolve(3, "CLAIM").expect(200);
+    await resolve(4, "ESCALATED_FOR_REFUND").expect(200);
+    // Money owed back can no longer be dismissed as a typing mistake.
+    await voidIt(v.movementId, 1).expect(409);
+    vi.restoreAllMocks();
+  }, 25000);
+  it("MP18 delivers confirmations through the email adapter once", async () => {
+    vi.spyOn(clock, "now").mockReturnValue(new Date(opensAt));
+    const { v } = await financial("mailed");
+    await approve(v).expect(200);
+    const keys: string[] = [];
+    const request = (async (_url: string, init: RequestInit) => {
+      keys.push((init.headers as Record<string, string>)["Idempotency-Key"]!);
+      return Response.json({ id: randomUUID() });
+    }) as unknown as typeof fetch;
+    const { email } = providersFrom(
+      {
+        ...config,
+        EMAIL_ENABLED: true,
+        RESEND_API_KEY: "re_synthetic",
+        EMAIL_FROM: "avisos@example.test",
+        PUBLIC_SITE_ORIGIN: "https://example.test",
+      },
+      undefined,
+      request,
+    );
+    await consumeEvents(store, 50);
+    while (await dispatch(store, email, 50));
+    expect(
+      await store.rows(
+        "SELECT n.status,a.outcome,a.external_id IS NOT NULL ref FROM notification_deliveries n JOIN notification_attempts a ON a.delivery_id=n.id WHERE n.purchase_id=$1",
+        v.purchaseId,
+      ),
+    ).toEqual(Array(2).fill({ status: "SENT", outcome: "SENT", ref: true }));
+    expect(new Set(keys).size).toBe(keys.length);
+    // After an outage used up the automatic attempts, a person can requeue.
+    const stuck = (await store.one<{ id: string }>(
+      "UPDATE notification_deliveries SET status='TEMPORARY',sent_at=NULL,attempts=3,next_attempt_at=NULL WHERE id=(SELECT id FROM notification_deliveries WHERE purchase_id=$1 ORDER BY id LIMIT 1) RETURNING id,version",
+      v.purchaseId,
+    ))!;
+    await store.rows(
+      "UPDATE notification_attempts SET ordinal=3 WHERE delivery_id=$1 RETURNING id",
+      stuck.id,
+    );
+    const { version } = (await store.one<{ version: number }>(
+      "SELECT version FROM notification_deliveries WHERE id=$1",
+      stuck.id,
+    ))!;
+    const reader = await new Tokens(Buffer.from(config.JWT_SECRET, "hex")).read(
+      owner.replace("Bearer ", ""),
+    );
+    await retry(store, reader, stuck.id, version, randomUUID());
+    await dispatch(store, email, 50);
+    expect(
+      await store.one(
+        "SELECT status,attempts FROM notification_deliveries WHERE id=$1",
+        stuck.id,
+      ),
+    ).toEqual({ status: "SENT", attempts: 4 });
+    const sent = keys.length;
+    await dispatch(store, email, 50);
+    expect(keys).toHaveLength(sent);
+    vi.restoreAllMocks();
+  }, 25000);
+  it("MP18 spends no SMS quota on a refused destination and keeps the message id", async () => {
+    let sends = 0;
+    const engine = new Verification(
+      store,
+      { ...config, SMS_DAILY_LIMIT: 1000 },
+      {
+        SMS_OTP: {
+          kind: "test",
+          mode: "local",
+          accepts: (to) => to.startsWith("+51"),
+          send: async () => {
+            sends++;
+            return { delivery: "accepted", reference: "SM-synthetic" };
+          },
+        },
+      },
+    );
+    const context = (destination: string) => ({
+      subject: "customer:" + randomUUID(),
+      purpose: "PHONE_VERIFICATION" as const,
+      channel: "SMS_OTP" as const,
+      destination,
+      ip: "192.0.2.77",
+    });
+    const foreign = context("+12025550199");
+    expect(await engine.request(foreign)).toBe(false);
+    expect(
+      await store.rows(
+        "SELECT id FROM verification_challenges WHERE subject=$1",
+        foreign.subject,
+      ),
+    ).toEqual([]);
+    const local = context("+51987654321");
+    expect(await engine.request(local)).toBe(true);
+    expect(
+      await store.one(
+        "SELECT message_id FROM verification_challenges WHERE subject=$1",
+        local.subject,
+      ),
+    ).toEqual({ message_id: "SM-synthetic" });
+    expect(sends).toBe(1);
+  });
 });

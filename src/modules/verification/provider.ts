@@ -43,10 +43,15 @@ type Request = {
   channel: Channel;
   signal: AbortSignal;
 };
-export type Provider = { kind: "real" | "test" } & (
+// A real adapter may also report the provider's message identifier.
+type LocalResult = Delivery | { delivery: Delivery; reference?: string };
+export type Provider = {
+  kind: "real" | "test";
+  accepts?: (destination: string) => boolean;
+} & (
   | {
       mode: "local";
-      send: (input: Request & { secret: string }) => Promise<Delivery>;
+      send: (input: Request & { secret: string }) => Promise<LocalResult>;
     }
   | {
       mode: "managed";

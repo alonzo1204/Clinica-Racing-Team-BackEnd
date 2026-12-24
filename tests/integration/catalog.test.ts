@@ -1,3 +1,4 @@
+import { up as hardening } from "../../src/database/migrations/202612240005-auth-hardening.js";
 import { up as motosUp } from "../../src/database/migrations/202612230005-motorcycles.js";
 import { up as commerceUp } from "../../src/database/migrations/202612230006-commerce.js";
 import { randomUUID } from "node:crypto";
@@ -96,6 +97,7 @@ describe.skipIf(!existsSync(".env.test"))("MP05 catalog", () => {
     await db.query("CREATE SCHEMA " + schema);
     const context = db.getQueryInterface();
     await identity({ context });
+    await hardening({ context });
     await business({ context });
     await workshop({ context });
     const form = { email: "owner@example.test", password: randomUUID() };

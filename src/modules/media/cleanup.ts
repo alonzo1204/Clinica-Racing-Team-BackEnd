@@ -1,11 +1,11 @@
 import { readConfig } from "../../config/env.js";
 import { connect } from "../../database/connection.js";
 import { Store } from "../identity/store.js";
-import { LocalStorage } from "./storage.js";
+import { storageFor } from "./storage.js";
 import { MediaService } from "./media.service.js";
 async function run() {
   const config = readConfig();
-  const storage = LocalStorage.forEnvironment(config.NODE_ENV);
+  const storage = storageFor(config.NODE_ENV);
   const db = connect(config);
   try {
     const media = new MediaService(new Store(db), config, storage);

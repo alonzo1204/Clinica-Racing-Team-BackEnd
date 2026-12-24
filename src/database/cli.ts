@@ -1,52 +1,39 @@
-import { SequelizeStorage, Umzug } from "umzug";
-import type { QueryInterface } from "sequelize";
-import { readConfig } from "../config/env.js";
+import { isLoopback, readConfig } from "../config/env.js";
 import { connect } from "./connection.js";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { migrate, runner } from "./migrator.js";
 async function run() {
   const action = process.argv[2];
-  const seed = action === "seed";
-  const db = connect(readConfig());
+  if (!["migrate", "status", "undo", "seed"].includes(action!))
+    throw new Error("Invalid action");
+  const config = readConfig();
+  const onRailway = !!process.env.RAILWAY_ENVIRONMENT_ID;
+  const local = isLoopback(config.DB_HOST) && !onRailway;
+  // Reverting or seeding a cloud database is never a supported operation.
+  if ((action === "undo" || action === "seed") && !local)
+    throw new Error("Refused outside a local database");
+  const db = connect({
+    ...config,
+    // The migration lock holds one connection while migrations use others.
+    DB_POOL_MAX: Math.max(config.DB_POOL_MAX ?? 3, 3),
+  });
   try {
     await db.authenticate();
-    const runner = new Umzug<QueryInterface>({
-      context: db.getQueryInterface(),
-      logger: undefined,
-      storage: new SequelizeStorage({
-        sequelize: db,
-        modelName: seed ? "SeedMeta" : "SequelizeMeta",
-      }),
-      migrations: {
-        glob: [
-          (seed ? "seeders" : "migrations") + "/[0-9]*.{ts,js}",
-          {
-            cwd: fileURLToPath(new URL(".", import.meta.url)),
-            ignore: ["**/*.d.ts"],
-          },
-        ],
-        // The history keeps the .ts name, so the compiled build and the
-        // sources agree on what is already applied.
-        resolve: ({ name, path, context }) => {
-          const load = () => import(pathToFileURL(path!).href);
-          return {
-            name: name.replace(/\.js$/, ".ts"),
-            up: async () => (await load()).up({ context }),
-            down: async () => (await load()).down({ context }),
-          };
-        },
-      },
-    });
-    if (action === "status") {
-      console.log({
-        executed: (await runner.executed()).map((m) => m.name),
-        pending: (await runner.pending()).map((m) => m.name),
-      });
-    } else if (action === "undo") {
-      if (!(await runner.executed()).length) throw new Error("Empty history");
-      console.log((await runner.down()).map((m) => m.name));
-    } else if (action === "migrate" || seed) {
-      console.log((await runner.up()).map((m) => m.name));
-    } else throw new Error("Invalid action");
+    if (action === "migrate") console.log(await migrate(db));
+    else if (action === "seed")
+      console.log((await runner(db, "seeders").up()).map((m) => m.name));
+    else {
+      const migrations = runner(db, "migrations");
+      if (action === "status")
+        console.log({
+          executed: (await migrations.executed()).map((m) => m.name),
+          pending: (await migrations.pending()).map((m) => m.name),
+        });
+      else {
+        if (!(await migrations.executed()).length)
+          throw new Error("Empty history");
+        console.log((await migrations.down()).map((m) => m.name));
+      }
+    }
   } finally {
     await db.close();
   }

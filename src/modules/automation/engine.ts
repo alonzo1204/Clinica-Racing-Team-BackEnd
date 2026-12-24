@@ -9,6 +9,7 @@ import { beat, pulse, stopped } from "../operations/monitor.js";
 import type { Telegram } from "../operations/telegram.js";
 import type { OcrEngine } from "../ocr/engine.js";
 import type { Providers } from "../providers/provider.js";
+import type { Adapter } from "../delivery/processor.js";
 import { handlers } from "./handlers.js";
 import {
   claim,
@@ -34,6 +35,7 @@ type Options = {
   name?: string;
   media?: MediaService;
   providers?: Providers;
+  email?: Adapter;
   ocr?: OcrEngine;
   log?: Logger;
   codes?: readonly string[];
@@ -165,6 +167,7 @@ export class Worker extends Loop {
           media: this.options.media,
           providers: this.options.providers,
           ocr: this.options.ocr,
+          email: this.options.email,
         });
         outcome = "COMPLETED";
       }

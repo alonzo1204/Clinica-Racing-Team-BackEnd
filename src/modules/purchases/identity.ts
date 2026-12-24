@@ -12,6 +12,7 @@ import {
   matches,
   Tokens,
 } from "../identity/secrets.js";
+import { throttle } from "../identity/throttle.js";
 import { Verification } from "../verification/engine.js";
 import type { Context, Providers } from "../verification/provider.js";
 import type {
@@ -255,7 +256,8 @@ export class CustomerIdentity {
       accessToken: await this.tokens.sign(id, row!.id),
     };
   }
-  async login(email: string, value: string) {
+  async login(email: string, value: string, ip = "unknown") {
+    const succeeded = await throttle(this.store, "customer", email, ip);
     const dummy = await (this.dummy ??= passwordHash(opaque()));
     const account = await this.store.one<{
       customer_id: string;
@@ -266,22 +268,27 @@ export class CustomerIdentity {
     );
     if (!(await matches(account?.password_hash ?? dummy, value)) || !account)
       throw new UnauthorizedError();
-    return this.store.atomic(async (tx) => {
-      await tx.rows(
-        "SELECT id FROM customers WHERE id=$1 FOR UPDATE",
-        account.customer_id,
-      );
-      if (
-        !(await tx.one(
-          "SELECT id FROM customer_accounts WHERE customer_id=$1 AND password_hash=$2 AND email=$3",
+    return this.store
+      .atomic(async (tx) => {
+        await tx.rows(
+          "SELECT id FROM customers WHERE id=$1 FOR UPDATE",
           account.customer_id,
-          account.password_hash,
-          email,
-        ))
-      )
-        throw new UnauthorizedError();
-      return this.issue(tx, account.customer_id);
-    });
+        );
+        if (
+          !(await tx.one(
+            "SELECT id FROM customer_accounts WHERE customer_id=$1 AND password_hash=$2 AND email=$3",
+            account.customer_id,
+            account.password_hash,
+            email,
+          ))
+        )
+          throw new UnauthorizedError();
+        return this.issue(tx, account.customer_id);
+      })
+      .then(async (session) => {
+        await succeeded();
+        return session;
+      });
   }
   async refresh(raw: string) {
     const key = digest(raw);

@@ -21,6 +21,10 @@ Las rutas de salud admiten 120 peticiones por minuto por IP. La respuesta de fal
 - Arranque: una configuración inválida detiene el proceso nombrando las variables, sin valores.
 - Registros JSON con `requestId` (cabecera X-Request-ID); en automatización el id del trabajo correlaciona. Enviar stdout a un recolector con rotación.
 
+## Railway (BE-MP-18)
+
+Despliegue en [RAILWAY_DEPLOYMENT_GUIDE](RAILWAY_DEPLOYMENT_GUIDE.md) y bases en [CLOUD_DATABASE_SAFETY](CLOUD_DATABASE_SAFETY.md). Un movimiento mal registrado y no consumido se anula desde la API (owner). Un caso bloqueado por un revisor desactivado se libera con `RELEASE`.
+
 ## Incidente
 
 1. Identificar el alcance con las tres rutas y `/admin/operations/overview`.

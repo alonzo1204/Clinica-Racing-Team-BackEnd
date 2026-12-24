@@ -1,7 +1,8 @@
 import { customerRoutes, publicCheckout } from "./modules/purchases/routes.js";
 import { Store } from "./modules/identity/store.js";
 import { publicRoutes } from "./modules/business.routes.js";
-import { LocalStorage } from "./modules/media/storage.js";
+import { storageFor } from "./modules/media/storage.js";
+import { isIP } from "node:net";
 import { MediaService } from "./modules/media/media.service.js";
 import {
   adminRoutes,
@@ -35,6 +36,14 @@ export function createApp(
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", c.TRUST_PROXY_HOPS || false);
+  if (c.CLIENT_IP_SOURCE === "x-real-ip")
+    // Only behind a proxy that always overwrites this header.
+    app.use((req, _res, next) => {
+      const client = req.get("x-real-ip");
+      if (client && isIP(client))
+        Object.defineProperty(req, "ip", { value: client });
+      next();
+    });
   app.use(observe(log), helmet());
   // Monitors poll health often, so it has its own budget.
   const health = c.API_PREFIX + "/health";
@@ -107,7 +116,7 @@ export function createApp(
     const media = new MediaService(
       store,
       c,
-      identity.storage ?? LocalStorage.forEnvironment(c.NODE_ENV),
+      identity.storage ?? storageFor(c.NODE_ENV),
     );
     app.post(providerEvents, async (req, res) => {
       if (!Buffer.isBuffer(req.body)) throw new ValidationError();

@@ -29,6 +29,10 @@ Detección de integridad del worker: 61 a 126 ms por ciclo.
 
 El listado de trabajos sin filtros medía p50 71 ms y p95 105 ms (consulta de 150 ms). Con `automation_job_recent` queda en 16 y 21 ms.
 
+## BE-MP-18
+
+Con 100.000 trabajos sintéticos, la consulta de último éxito y fallo por automatización del resumen operativo pasó de 408 ms a 2 ms al forzar el índice compuesto existente. Se descartó un índice nuevo para la cola: no aportaba nada. El agregado de las últimas 24 horas midió entre 95 y 173 ms. No se hizo prueba de carga.
+
 ## Observaciones
 
 El resumen operativo agrega todo el historial de trabajos (consulta de 155 a 162 ms) y crecerá sin retención. La consulta de compras confirmadas sin respaldo recorre la tabla completa (37 a 83 ms con 20.000). No se midió concurrencia, compatibilidad de motocicletas, lectura de tickets ni conciliación con candidatos. La prueba MP10 asigna 2.000 tickets en unos 375 ms.

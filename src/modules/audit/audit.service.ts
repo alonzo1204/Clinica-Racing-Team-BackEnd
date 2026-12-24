@@ -485,6 +485,8 @@ type Entry = {
   id: string;
   action:
     | "purchase.expired"
+    | "payment_movement.voided"
+    | "payment_case.released"
     | "purchase.cancelled"
     | "purchase.linked"
     | "purchase_access.requested"

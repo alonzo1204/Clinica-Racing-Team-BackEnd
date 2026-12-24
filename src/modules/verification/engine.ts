@@ -68,7 +68,7 @@ export class Verification {
   async request(c: Context, template?: { version: number; body: string }) {
     const { destination, to, ip } = this.keys(c);
     const p = this.providers[c.channel];
-    if (!p) return false;
+    if (!p || p.accepts?.(destination) === false) return false;
     const id = randomUUID();
     const secret =
       p.mode === "managed"
@@ -121,10 +121,17 @@ export class Verification {
       signal: AbortSignal.timeout(4000),
     };
     let delivery = "failed",
-      ref: string | null = null;
+      ref: string | null = null,
+      message: string | null = null;
     try {
-      if (p.mode === "local") delivery = await p.send({ ...input, secret });
-      else {
+      if (p.mode === "local") {
+        const sent = await p.send({ ...input, secret });
+        if (typeof sent === "string") delivery = sent;
+        else {
+          delivery = sent.delivery;
+          message = sent.reference ?? null;
+        }
+      } else {
         const result = await p.start(input);
         if (result.reference) {
           delivery = result.delivery;
@@ -136,10 +143,11 @@ export class Verification {
     }
     return this.store.atomic(async (tx) => {
       const saved = await tx.one(
-        `UPDATE verification_challenges SET delivery=$2,provider_ref=$3,status=CASE WHEN $2='failed' THEN 'failed' ELSE status END WHERE id=$1 AND status='pending' RETURNING id`,
+        `UPDATE verification_challenges SET delivery=$2,provider_ref=$3,message_id=$4,status=CASE WHEN $2='failed' THEN 'failed' ELSE status END WHERE id=$1 AND status='pending' RETURNING id`,
         id,
         delivery,
         ref,
+        message,
       );
       await tx.event("delivery." + delivery, undefined, id);
       return !!saved && delivery !== "failed";

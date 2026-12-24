@@ -1,3 +1,4 @@
+import { up as hardening } from "../../src/database/migrations/202612240005-auth-hardening.js";
 import { existsSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { it, beforeAll, afterAll, describe, expect, vi } from "vitest";
@@ -96,6 +97,7 @@ describe.skipIf(!existsSync(".env.test"))(
       await up({ context });
       await down({ context });
       await up({ context });
+      await hardening({ context });
       const first = await Promise.allSettled([
         bootstrap(store, owner),
         bootstrap(store, owner),

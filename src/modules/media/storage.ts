@@ -14,6 +14,51 @@ export interface StorageProvider {
     authorize: () => Promise<boolean>,
   ): Promise<Buffer>;
 }
+// Every adapter, local or cloud, accepts exactly these keys.
+export function assertStorageKey(key: string) {
+  if (
+    !/^(public|private)\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\.(thumbnail|medium|large|original)$/.test(
+      key,
+    ) ||
+    key.startsWith("private/") !== key.endsWith(".original")
+  )
+    throw new NotFoundError();
+}
+export const maxObjectBytes = 32 * 1024 * 1024;
+// Applies key, size and time limits to any adapter, so none can forget them.
+export function bounded(inner: StorageProvider, ms = 10000): StorageProvider {
+  async function within<T>(key: string, work: () => Promise<T>) {
+    assertStorageKey(key);
+    let timer: NodeJS.Timeout | undefined;
+    try {
+      return await Promise.race([
+        work(),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(new ServiceUnavailableError()), ms);
+        }),
+      ]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return {
+    write: async (key, bytes) => {
+      if (!bytes.length || bytes.length > maxObjectBytes)
+        throw new ServiceUnavailableError();
+      await within(key, () => inner.write(key, bytes));
+    },
+    read: (key) => within(key, () => inner.read(key)),
+    remove: (key) => within(key, () => inner.remove(key)),
+    temporary: (key, deadline, authorize) =>
+      within(key, () => inner.temporary(key, deadline, authorize)),
+  };
+}
+// The single place a production adapter plugs in. None is approved yet, so
+// production has no storage and uploads answer 503.
+export function storageFor(environment: string) {
+  const local = LocalStorage.forEnvironment(environment);
+  return local && bounded(local);
+}
 export class LocalStorage implements StorageProvider {
   static forEnvironment(environment: string) {
     return environment === "production"
@@ -27,13 +72,7 @@ export class LocalStorage implements StorageProvider {
     this.root = resolve(root);
   }
   private async path(key: string) {
-    if (
-      !/^(public|private)\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}\.(thumbnail|medium|large|original)$/.test(
-        key,
-      ) ||
-      key.startsWith("private/") !== key.endsWith(".original")
-    )
-      throw new NotFoundError();
+    assertStorageKey(key);
     const dir = join(this.root, key.split("/")[0]!);
     for (const folder of [this.root, dir]) {
       try {
@@ -67,7 +106,7 @@ export class LocalStorage implements StorageProvider {
       !stat.isFile() ||
       stat.isSymbolicLink() ||
       stat.nlink !== 1 ||
-      stat.size > 32 * 1024 * 1024
+      stat.size > maxObjectBytes
     )
       throw new NotFoundError();
     const file = await open(path, "r");

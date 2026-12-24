@@ -1,9 +1,11 @@
-# Revisión tras BE-MP-17
+# Revisión tras BE-MP-18
 
-Bloqueos de producción en [PRODUCTION_READINESS](PRODUCTION_READINESS.md) y hallazgos abiertos en [SECURITY_AUDIT](SECURITY_AUDIT.md).
+**Autorizar antes de fusionar** (despliega en Railway): seguir los pasos previos de [RAILWAY_DEPLOYMENT_GUIDE](RAILWAY_DEPLOYMENT_GUIDE.md): copia comprobada, historial de migraciones, variables, comando previo, healthcheck y Wait for CI.
 
-- Decidir la anulación auditada de movimientos.
-- Elegir proveedores de almacenamiento, correo y SMS.
-- Fijar tolerancia horaria y retención.
-- Proteger main. MP-16 se publicó sin PR y su migración quedó sin aplicar hasta BE-MP-17.
-- OCR real, Telegram y monitor externo sin probar.
+- `.env` local apunta a la PostgreSQL de Railway: restaurar la configuración local y rotar la contraseña.
+- Aprobar o descartar Cloudflare R2.
+- Crear cuentas y dominio de Resend y Twilio; Uptime Kuma; autorizar Telegram.
+- Fijar tolerancia horaria y retención (la auditoría ahora es solo de inserción).
+- Proteger main: PR obligatorio, checks `check` e `image`, sin push directo ni forzado.
+- Aplicar 202612240005 y 006 en la base de desarrollo tras fusionar, con copia previa.
+- Pruebas con límite de 5 s y de 20 s fallan a veces con la máquina cargada.

@@ -1,5 +1,5 @@
-# BE-MP-17 · Auditoría final y endurecimiento
+# BE-MP-18 · Preparación para Railway y adaptadores
 
-Implementado en la rama mp-17/backend-production-readiness. Veredictos: implementación completa NO, integración frontend SÍ con límites, producción NO. Base permanente: MP-16 aplicada el 2026-12-24 (estaba pendiente); la 202612240004 se aplica tras fusionar. Sin despliegue ni proveedores activados.
+Implementado en la rama mp-18/railway-production-provider-readiness, con PR hacia main **sin fusionar**: fusionar despliega en Railway y requiere tu autorización. Veredictos: implementación SÍ salvo almacenamiento de producción (R2 pendiente), integración frontend SÍ, producción NO. Nada desplegado, configurado ni activado. Migraciones 202612240005 y 202612240006 sin aplicar en desarrollo ni en Railway.
 
-[Estado final](BACKEND_FINAL_STATUS.md) · [Implementación](LATEST_IMPLEMENTATION.md) · [Pruebas](TEST_RESULTS.md) · [Pendientes](PENDING_REVIEW.md)
+[Despliegue](RAILWAY_DEPLOYMENT_GUIDE.md) · [Proveedores](PROVIDER_SETUP_GUIDE.md) · [Bases de datos](CLOUD_DATABASE_SAFETY.md) · [Implementación](LATEST_IMPLEMENTATION.md) · [Pruebas](TEST_RESULTS.md) · [Pendientes](PENDING_REVIEW.md)

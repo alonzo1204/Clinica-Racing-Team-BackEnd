@@ -91,7 +91,7 @@ export async function evaluate(
     return "DUPLICATE";
   if (
     (await tx.one(
-      `SELECT id FROM payment_movements WHERE reference=$1 AND channel=$2 AND destination=$3 AND id<>$4`,
+      `SELECT id FROM payment_movements WHERE reference=$1 AND channel=$2 AND destination=$3 AND id<>$4 AND status<>'VOIDED'`,
       m.reference,
       m.channel,
       m.destination,
@@ -99,7 +99,7 @@ export async function evaluate(
     )) ||
     // The same transfer typed twice with another spelling of the account.
     (await tx.one(
-      "SELECT id FROM payment_movements WHERE reference=$1 AND amount=$2 AND currency=$3 AND operation_at=$4 AND id<>$5",
+      "SELECT id FROM payment_movements WHERE reference=$1 AND amount=$2 AND currency=$3 AND operation_at=$4 AND id<>$5 AND status<>'VOIDED'",
       m.reference,
       m.amount,
       m.currency,

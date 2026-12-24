@@ -1,3 +1,12 @@
-# BE-MP-17 · Cambios
+# BE-MP-18 · Cambios
 
-Conciliación (reenvío de comprobante rechazado, tolerancia manual, duplicado de transferencia, identificador por proveedor o canal, rechazo de fuentes no aprobadas, integridad de confirmaciones), despliegue (migración desde dist, umzug de producción, scripts de proceso, TRUST_PROXY_HOPS, TLS de base), salud para monitoreo externo, índice de trabajos, prueba de contrato OpenAPI y seis entregables. Migración 202612240004. Sin dependencias nuevas: umzug cambió de sección y semver se fijó por override.
+- Entorno: `DATABASE_URL` sin conflictos, desarrollo solo local, base remota fuera de Railway solo con permiso explícito, `undo`/`seed` solo locales, pool e IP de cliente configurables.
+- Migraciones con cerrojo y verificación de historial; readiness exige el esquema al día; scheduler y worker lo esperan.
+- Anulación auditada de movimientos manuales no consumidos (aprobada por el propietario) y liberación de casos.
+- Límite de intentos por cuenta, envío de avisos tras responder, reintento de interbloqueos, historial protegido.
+- Adaptadores Resend y Twilio, deshabilitados. Reintento manual de avisos hasta 10.
+- Almacenamiento: validación y límites comunes; sin adaptador de producción.
+- Imagen con Tesseract y español; trabajo `image` en CI.
+- Resumen operativo: consulta lenta corregida.
+
+Migraciones 202612240005 y 202612240006. Sin dependencias nuevas.

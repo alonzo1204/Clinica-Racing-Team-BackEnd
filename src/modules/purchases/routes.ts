@@ -24,13 +24,8 @@ import { trust } from "../identity/throttle.js";
 import { background } from "../../shared/background.js";
 import { evidence, ownership, submit } from "./payments.js";
 import * as s from "./schema.js";
+import { sessionCookie } from "../../shared/cookie.js";
 const cookie = "__Host-crt-customer-refresh";
-const flags = {
-  secure: true,
-  httpOnly: true,
-  sameSite: "strict",
-  path: "/",
-} as const;
 const accepted = { accepted: true };
 const params = z.strictObject({ id });
 const limit = (max: number) =>
@@ -71,6 +66,7 @@ function confirmed(res: Response, ok: boolean) {
 function grant(
   res: Response,
   v: Awaited<ReturnType<CustomerIdentity["login"]>>,
+  flags: ReturnType<typeof sessionCookie>,
 ) {
   res.cookie(cookie, v.raw, { ...flags, expires: v.expires });
   success(res, { accessToken: v.accessToken, expiresIn: 300 });
@@ -135,6 +131,7 @@ export function customerRoutes(
   media: MediaService,
   providers?: Providers,
 ) {
+  const flags = sessionCookie(c);
   const r = Router(),
     auth = new CustomerIdentity(store, c, providers);
   const member = identify(auth, true),
@@ -175,12 +172,16 @@ export function customerRoutes(
   });
   r.post("/auth/login", credentials, body(s.login), async (req, res) => {
     const v = res.locals.input.body;
-    grant(res, await auth.login(v.email, v.password, req.ip ?? "unknown"));
+    grant(
+      res,
+      await auth.login(v.email, v.password, req.ip ?? "unknown"),
+      flags,
+    );
   });
   r.post("/auth/refresh", limit(30), async (req, res) => {
     const raw = parse(req.get("Cookie") ?? "")[cookie];
     if (!raw) throw new UnauthorizedError();
-    grant(res, await auth.refresh(raw));
+    grant(res, await auth.refresh(raw), flags);
   });
   for (const all of [false, true])
     r.post(

@@ -52,3 +52,7 @@ Mientras no se activen Resend y Twilio no se puede activar una cuenta de cliente
 ## Cambios de contrato en BE-MP-17
 
 Ninguno incompatible. Aditivos: `GET /health/automation`; `timeToleranceSeconds` opcional en approve y reconcile; `scope` en el detalle de un movimiento (actualizar clientes con esquemas cerrados); más resultados `AMBIGUOUS` posibles.
+
+## Producción
+
+API: https://clinica-racing-team-backend-production.up.railway.app/api/v1. Frontend permitido: https://clinica-racing-team.web.app. Enviar `credentials` y `X-CRT-CSRF: 1`.

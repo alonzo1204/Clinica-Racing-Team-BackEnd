@@ -18,3 +18,7 @@ Trabajos `check` e `image` aprobados en el commit e3e8572. En la imagen: Tessera
 La primera ejecución de `image` falló: con `npm start`, `SIGTERM` no llegaba al apagado ordenado. Se arranca con `node` directamente.
 
 No ejecutado: Docker en local, Railway, proveedores reales, carga.
+
+## 2026-12-25 · Cookie de sesión
+
+PostgreSQL aislado: 188 aprobadas, 1 omitida; typecheck, ESLint, Prettier y build correctos. No probado un inicio de sesión real desde web.app.

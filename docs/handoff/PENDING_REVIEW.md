@@ -9,3 +9,8 @@
 - Proteger main: PR obligatorio, checks `check` e `image`, sin push directo ni forzado.
 - `scripts/backup-dev.mjs` lee `.env` antes que `.env.local`: con `.env` apuntando a otra base, se detiene.
 - Pruebas con límite de 5 s y de 20 s fallan a veces con la máquina cargada.
+
+## 2026-12-25
+
+- Probar inicio de sesión, recarga y cierre desde web.app; algunos navegadores bloquean cookies de terceros. Un dominio propio permitiría volver a `strict`.
+- Railway sin comando previo ni healthcheck.

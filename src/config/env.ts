@@ -42,6 +42,8 @@ const schema = z.object({
     .optional(),
   // Where the client address comes from. Railway documents X-Real-IP.
   CLIENT_IP_SOURCE: z.enum(["socket", "x-real-ip"]).default("socket"),
+  // "none" only when the frontend is served from another site.
+  SESSION_COOKIE_SAME_SITE: z.enum(["strict", "none"]).default("strict"),
   EMAIL_ENABLED: flag,
   RESEND_API_KEY: optional(/^[A-Za-z0-9_-]{0,200}$/),
   EMAIL_FROM: optional(

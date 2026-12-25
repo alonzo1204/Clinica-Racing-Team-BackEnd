@@ -42,15 +42,14 @@ export interface IdentityOptions {
   storage?: StorageProvider;
   paymentProviders?: PaymentProviders;
 }
+import { sessionCookie } from "../../shared/cookie.js";
 const cookie = "__Host-crt-refresh";
-const flags = {
-  secure: true,
-  httpOnly: true,
-  sameSite: "strict",
-  path: "/",
-} as const;
 const ip = (req: Request) => req.ip ?? "unknown";
-function grant(res: Response, result: Awaited<ReturnType<Sessions["login"]>>) {
+function grant(
+  res: Response,
+  result: Awaited<ReturnType<Sessions["login"]>>,
+  flags: ReturnType<typeof sessionCookie>,
+) {
   res.cookie(cookie, result.raw, { ...flags, expires: result.expires });
   success(res, { accessToken: result.accessToken, expiresIn: 300 });
 }
@@ -72,7 +71,8 @@ export function adminRoutes(
   media: MediaService,
 ) {
   const router = Router(),
-    store = new Store(db);
+    store = new Store(db),
+    flags = sessionCookie(c);
   const sessions = new Sessions(
     store,
     new Tokens(Buffer.from(c.JWT_SECRET, "hex")),
@@ -111,13 +111,14 @@ export function adminRoutes(
           req.body.password,
           ip(req),
         ),
+        flags,
       );
     },
   );
   router.post("/auth/refresh", label, limit(30), async (req, res) => {
     const raw = parse(req.headers.cookie ?? "")[cookie];
     if (!raw || !/^[-_a-zA-Z0-9]{43}$/.test(raw)) throw new UnauthorizedError();
-    grant(res, await sessions.rotate(raw));
+    grant(res, await sessions.rotate(raw), flags);
   });
   router.post(
     "/auth/recovery/request",

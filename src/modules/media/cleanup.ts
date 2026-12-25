@@ -5,7 +5,7 @@ import { storageFor } from "./storage.js";
 import { MediaService } from "./media.service.js";
 async function run() {
   const config = readConfig();
-  const storage = storageFor(config.NODE_ENV);
+  const storage = storageFor(config);
   const db = connect(config);
   try {
     const media = new MediaService(new Store(db), config, storage);

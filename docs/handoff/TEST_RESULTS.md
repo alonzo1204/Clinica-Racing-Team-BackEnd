@@ -22,3 +22,7 @@ No ejecutado: Docker en local, Railway, proveedores reales, carga.
 ## 2026-12-25 · Cookie de sesión
 
 PostgreSQL aislado: 188 aprobadas, 1 omitida; typecheck, ESLint, Prettier y build correctos. No probado un inicio de sesión real desde web.app.
+
+## Almacenamiento de medios (2026-12-25)
+
+- `typecheck`, `lint`, `build` y unitarias (82/82) correctos; integración no ejecutada en local (sin PostgreSQL aislado), queda para CI. Sin prueba contra un bucket real.

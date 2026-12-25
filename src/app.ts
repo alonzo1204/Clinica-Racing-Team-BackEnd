@@ -113,11 +113,7 @@ export function createApp(
   app.use(c.API_PREFIX, routes(probe, automation));
   if (identity) {
     const store = new Store(identity.db);
-    const media = new MediaService(
-      store,
-      c,
-      identity.storage ?? storageFor(c.NODE_ENV),
-    );
+    const media = new MediaService(store, c, identity.storage ?? storageFor(c));
     app.post(providerEvents, async (req, res) => {
       if (!Buffer.isBuffer(req.body)) throw new ValidationError();
       const saved = await ingest(

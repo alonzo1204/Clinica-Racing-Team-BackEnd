@@ -7,3 +7,5 @@ Implementado en la rama mp-18/railway-production-provider-readiness, con PR haci
 ## 2026-12-25 · Sesión entre sitios
 
 PR #14 fusionado y API desplegada en Railway. El propietario autorizó `SESSION_COOKIE_SAME_SITE=none` para el frontend en https://clinica-racing-team.web.app y la fusión en main.
+
+- Imágenes en Cloud Storage (pedido del propietario, 2026-12-25).

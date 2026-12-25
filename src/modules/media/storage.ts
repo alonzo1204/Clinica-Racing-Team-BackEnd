@@ -1,5 +1,6 @@
 import { lstat, mkdir, open, realpath, unlink } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { CloudStorage, serviceAccount } from "./gcs-storage.js";
 import {
   NotFoundError,
   ServiceUnavailableError,
@@ -53,11 +54,22 @@ export function bounded(inner: StorageProvider, ms = 10000): StorageProvider {
       within(key, () => inner.temporary(key, deadline, authorize)),
   };
 }
-// The single place a production adapter plugs in. None is approved yet, so
-// production has no storage and uploads answer 503.
-export function storageFor(environment: string) {
-  const local = LocalStorage.forEnvironment(environment);
-  return local && bounded(local);
+// The single place a storage adapter plugs in. With a bucket and its service
+// account, files go to Cloud Storage; without them production has no storage
+// and uploads answer 503.
+export function storageFor(c: {
+  NODE_ENV: string;
+  MEDIA_BUCKET: string;
+  MEDIA_CREDENTIALS_BASE64: string;
+}) {
+  const provider =
+    c.MEDIA_BUCKET && c.MEDIA_CREDENTIALS_BASE64
+      ? new CloudStorage(
+          c.MEDIA_BUCKET,
+          serviceAccount(c.MEDIA_CREDENTIALS_BASE64),
+        )
+      : LocalStorage.forEnvironment(c.NODE_ENV);
+  return provider && bounded(provider);
 }
 export class LocalStorage implements StorageProvider {
   static forEnvironment(environment: string) {

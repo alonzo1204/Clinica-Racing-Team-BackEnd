@@ -14,3 +14,7 @@ Migraciones 202612240005 y 202612240006. Sin dependencias nuevas.
 ## 2026-12-25 · Cookie de sesión configurable
 
 `SESSION_COOKIE_SAME_SITE` (`strict` por defecto, `none` para un frontend en otro sitio, con `Partitioned`). Aplica a las cookies de refresco de administración y clientes. Sin migraciones.
+
+## Almacenamiento de medios (2026-12-25)
+
+- `MEDIA_BUCKET` y `MEDIA_CREDENTIALS_BASE64` guardan las imágenes en Cloud Storage (Firebase Storage), sin dependencias nuevas. Sin ambas, producción sigue respondiendo 503.

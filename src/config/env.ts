@@ -44,6 +44,9 @@ const schema = z.object({
   CLIENT_IP_SOURCE: z.enum(["socket", "x-real-ip"]).default("socket"),
   // "none" only when the frontend is served from another site.
   SESSION_COOKIE_SAME_SITE: z.enum(["strict", "none"]).default("strict"),
+  // Cloud Storage for uploaded images. Both empty: no storage in production.
+  MEDIA_BUCKET: optional(/^([a-z0-9][a-z0-9._-]{1,200}[a-z0-9])?$/),
+  MEDIA_CREDENTIALS_BASE64: optional(/^[A-Za-z0-9+/=]{0,8000}$/),
   EMAIL_ENABLED: flag,
   RESEND_API_KEY: optional(/^[A-Za-z0-9_-]{0,200}$/),
   EMAIL_FROM: optional(

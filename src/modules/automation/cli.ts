@@ -51,7 +51,7 @@ async function run() {
             ocr: config.OCR_TESSERACT_PATH
               ? tesseract(config.OCR_TESSERACT_PATH)
               : undefined,
-            media: new MediaService(store, config, storageFor(config.NODE_ENV)),
+            media: new MediaService(store, config, storageFor(config)),
           });
     let stopping = false;
     const shutdown = () => {

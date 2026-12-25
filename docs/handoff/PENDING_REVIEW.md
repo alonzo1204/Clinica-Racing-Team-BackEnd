@@ -14,3 +14,5 @@
 
 - Probar inicio de sesión, recarga y cierre desde web.app; algunos navegadores bloquean cookies de terceros. Un dominio propio permitiría volver a `strict`.
 - Railway sin comando previo ni healthcheck.
+
+- Medios: crear el bucket y la cuenta de servicio, configurar las dos variables en Railway y volver a subir las imágenes registradas sin archivo.

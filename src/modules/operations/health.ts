@@ -62,7 +62,7 @@ export async function ocrHealth(store: Store, path: string) {
   );
 }
 async function mediaHealth(store: Store, c: Config) {
-  if (c.NODE_ENV === "production")
+  if (c.NODE_ENV === "production" && !c.MEDIA_BUCKET)
     return state("MEDIA_STORAGE", "NOT_CONFIGURED");
   const row = await store.one<{ broken: number; audited: boolean }>(
     `SELECT (SELECT count(*)::int FROM media_assets a WHERE a.status='failed' AND a.cleaned_at IS NULL

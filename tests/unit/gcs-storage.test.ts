@@ -4,6 +4,7 @@ import {
   CloudStorage,
   serviceAccount,
 } from "../../src/modules/media/gcs-storage.js";
+import { MediaService } from "../../src/modules/media/media.service.js";
 import { storageFor } from "../../src/modules/media/storage.js";
 
 const account = {
@@ -70,5 +71,17 @@ describe("Cloud Storage", () => {
     expect(
       storageFor({ ...base, MEDIA_CREDENTIALS_BASE64: encoded }),
     ).toBeTruthy();
+  });
+});
+
+describe("media service in production", () => {
+  it("uses the storage it is given", async () => {
+    const storage = new CloudStorage("bucket", account, fake());
+    const service = new MediaService(
+      {} as never,
+      { NODE_ENV: "production" } as never,
+      storage,
+    );
+    expect(service["provider"]()).toBe(storage);
   });
 });

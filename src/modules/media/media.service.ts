@@ -76,7 +76,8 @@ export class MediaService {
     private storage?: StorageProvider,
   ) {}
   private provider() {
-    if (!this.storage || this.config.NODE_ENV === "production")
+    // Which storage is allowed in production is decided once, by storageFor.
+    if (!this.storage)
       throw new ServiceUnavailableError();
     return this.storage;
   }

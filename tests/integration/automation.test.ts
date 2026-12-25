@@ -1,3 +1,5 @@
+import { up as hardening } from "../../src/database/migrations/202612240005-auth-hardening.js";
+import { up as protection } from "../../src/database/migrations/202612240006-cloud-readiness.js";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdtemp, rm, unlink } from "node:fs/promises";
@@ -254,6 +256,8 @@ describe.skipIf(!existsSync(".env.test"))("MP14 automation", () => {
     await reconciliation({ context });
     await operations({ context });
     await scope({ context });
+    await hardening({ context });
+    await protection({ context });
     root = await mkdtemp(join(tmpdir(), "crt-automation-"));
     disk = new LocalStorage(root, "test");
     bytes = await sharp({

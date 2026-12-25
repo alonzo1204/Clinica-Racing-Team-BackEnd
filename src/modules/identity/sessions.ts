@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { UnauthorizedError } from "../../shared/errors/http.js";
 import { digest, opaque, passwordHash, matches, Tokens } from "./secrets.js";
 import { Store } from "./store.js";
+import { throttle } from "./throttle.js";
 export interface Actor {
   admin: string;
   session: string;
@@ -78,7 +79,8 @@ export class Sessions {
       accessToken: await this.tokens.sign(id, row.id),
     };
   }
-  async login(email: string, value: string) {
+  async login(email: string, value: string, ip = "unknown") {
+    const succeeded = await throttle(this.store, "admin", email, ip);
     const dummy = await (this.dummy ??= passwordHash(opaque()));
     const account = await this.store.one<Account>(
       "SELECT * FROM admins WHERE email=$1",
@@ -89,15 +91,20 @@ export class Sessions {
       await this.store.event("auth.denied", account?.id);
       throw new UnauthorizedError();
     }
-    return this.store.atomic(async (tx) => {
-      const valid = await tx.one(
-        "SELECT id FROM admins WHERE id=$1 AND status='active' AND password_hash=$2 FOR UPDATE",
-        account.id,
-        account.password_hash,
-      );
-      if (!valid) throw new UnauthorizedError();
-      return this.issue(tx, account.id);
-    });
+    return this.store
+      .atomic(async (tx) => {
+        const valid = await tx.one(
+          "SELECT id FROM admins WHERE id=$1 AND status='active' AND password_hash=$2 FOR UPDATE",
+          account.id,
+          account.password_hash,
+        );
+        if (!valid) throw new UnauthorizedError();
+        return this.issue(tx, account.id);
+      })
+      .then(async (session) => {
+        await succeeded();
+        return session;
+      });
   }
   async rotate(raw: string) {
     const hash = digest(raw);

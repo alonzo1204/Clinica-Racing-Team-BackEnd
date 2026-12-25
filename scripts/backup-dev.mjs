@@ -15,7 +15,7 @@ import { parseEnv } from "node:util";
 async function run() {
   // Task Scheduler starts in another folder: always work from the repository.
   process.chdir(fileURLToPath(new URL("..", import.meta.url)));
-  const file = existsSync(".env") ? ".env" : ".env.local";
+  const file = existsSync(".env.local") ? ".env.local" : ".env";
   const env = parseEnv(readFileSync(file, "utf8"));
   for (const [key, value] of Object.entries({
     NODE_ENV: "development",
@@ -91,7 +91,8 @@ async function run() {
     }).status !== 0
   )
     throw Error();
-  if (file !== ".env") copyFileSync(file, ".env", constants.COPYFILE_EXCL);
+  if (file !== ".env" && !existsSync(".env"))
+    copyFileSync(file, ".env", constants.COPYFILE_EXCL);
   console.log("Verified database and backup:", target);
 }
 run().catch(() => {

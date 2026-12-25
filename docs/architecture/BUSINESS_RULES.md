@@ -91,7 +91,7 @@ F07–F10, F17 e INT13. El modo y ticketWidth se congelan al publicar o salir de
 
 G01, G03–G08, G17. El importe completo decimal y la moneda deben coincidir. El administrador verifica el extracto o portal financiero e indica identificadores externos de evidencia, nunca claves ni datos personales. Una imagen o un nombre no bastan. La referencia se compara en mayúsculas conservando puntuación, por canal y destino histórico recortado en mayúsculas. Se exige también el mismo método y el instante exacto declarado, desde aceptación hasta envío, anterior a expiración y cierre. Es una política conservadora pendiente de validación comercial.
 
-INT16. Identificador externo único dentro de fuente. Igual registro devuelve su UUID y diferencias generan conflicto. Consumo previo o checksum ya aprobado implica DUPLICATE. Otros movimientos de la misma referencia y destino o recibos repetidos y referencias activas en competencia producen AMBIGUOUS. Cambiar el archivo no prueba otro pago. No hay anulación, suma de abonos ni recuperación de reservas. Rechazo motivado y corrección conservan MP-09.
+INT16. Identificador externo único dentro de fuente. Igual registro devuelve su UUID y diferencias generan conflicto. Consumo previo o checksum ya aprobado implica DUPLICATE. Otros movimientos de la misma referencia y destino o recibos repetidos y referencias activas en competencia producen AMBIGUOUS. Cambiar el archivo no prueba otro pago. Desde BE-MP-18 un movimiento manual no consumido puede anularse con permiso, motivo y nota; no se borra, deja de contar para conciliación y no puede volver a usarse. No hay suma de abonos ni recuperación de reservas. Rechazo motivado y corrección conservan MP-09.
 
 INT19. Se abre un caso por movimiento aún sin compra. Los desajustes quedan por movimiento, compra, intento y motivo. Prioridad alta primero y luego antigüedad. Asumir la revisión con CLAIM y resolver como responsable. Escalar para devolución solo registra la derivación. La resolución no libera un pago ni emite tickets. Una reserva UNDER_REVIEW protegida admite revisión tras cerrar ventas, incluso en conciliación, si la operación fue oportuna. Desde READY_TO_DRAW se bloquea. Tardíos, liberaciones y falta de cupo conservan evidencia.
 
@@ -125,4 +125,4 @@ Se respetan pausas y estados terminales. No se liberan reservas con evidencia, n
 - La coincidencia de fecha y hora admite una tolerancia configurada, 0 por defecto, solo en decisiones manuales. No mueve el cierre del sorteo ni el vencimiento de la reserva.
 - Dos movimientos con la misma referencia, importe, moneda y hora son AMBIGUOUS aunque difieran canal o destino.
 - El identificador externo es único por proveedor o, en registros manuales, por canal.
-- Sigue sin existir anulación de movimientos.
+- La anulación auditada de movimientos no consumidos se añadió en BE-MP-18.

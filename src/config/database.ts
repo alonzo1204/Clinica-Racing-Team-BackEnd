@@ -9,7 +9,7 @@ export function databaseOptions(c: Config): Options {
     timezone: "+00:00",
     pool: {
       min: 0,
-      max: c.NODE_ENV === "test" ? 2 : 10,
+      max: c.DB_POOL_MAX ?? (c.NODE_ENV === "test" ? 2 : 10),
       acquire: 4000,
       idle: 10000,
     },
@@ -18,6 +18,8 @@ export function databaseOptions(c: Config): Options {
       connectionTimeoutMillis: 3000,
       statement_timeout: 10000,
       query_timeout: 12000,
+      idle_in_transaction_session_timeout: 30000,
+      application_name: c.APP_NAME,
     },
     retry: { max: 0 },
   };

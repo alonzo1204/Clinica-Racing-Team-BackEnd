@@ -1,3 +1,4 @@
+import { up as hardening } from "../../src/database/migrations/202612240005-auth-hardening.js";
 import { up as workshop } from "../../src/database/migrations/202612230003-workshop-cms.js";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -76,6 +77,7 @@ describe.skipIf(!existsSync(".env.test"))("MP03", () => {
     await db.query("CREATE SCHEMA " + schema);
     const context = db.getQueryInterface();
     await identity({ context });
+    await hardening({ context });
     const form = { email: "owner@example.test", password: randomUUID() };
     adminId = (await bootstrap(store, form)).id;
     await up({ context });

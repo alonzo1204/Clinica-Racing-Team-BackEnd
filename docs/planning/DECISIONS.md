@@ -146,3 +146,13 @@ Autorización expresa para desarrollo permanente y lotes incrementales. La prime
 - Salud de automatización pública y sin detalle para monitoreo externo.
 - umzug pasa a dependencia de producción porque la imagen compilada ejecuta las migraciones; override de semver bajo @rushstack/node-core-library.
 - Pendiente del propietario: anulación auditada de movimientos (hoy prohibida por MP-11).
+
+## BE-MP-18 (2026-12-24)
+
+- Propietario, en sesión: aprobada la anulación auditada de movimientos manuales no consumidos (modifica MP-11). Sin borrado, reembolsos ni anulación de tickets. Permiso `payment.void` solo para owner.
+- Propietario: Cloudflare R2 aún no aprobado. Sin adaptador ni SDK.
+- Encargo: Railway, Resend, Twilio (SMS) y Uptime Kuma aprobados; aprobar no activa. PayCap en STANDBY. Telegram sin autorización de activación.
+- Twilio Programmable Messaging y no Verify, para no duplicar el estado de OTP.
+- Railway: servicios configurados en el panel; sin archivos de "Config as Code" (obsoleto). Migración solo en el comando previo de la API.
+- Desarrollo exige base local. Sin TLS solo hacia `*.railway.internal` o local.
+- Sin dependencias nuevas.

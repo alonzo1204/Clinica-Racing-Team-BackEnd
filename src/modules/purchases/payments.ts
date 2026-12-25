@@ -1,3 +1,4 @@
+import { retryOnDeadlock } from "../../shared/retry.js";
 import type { z } from "zod";
 import {
   ConflictError,
@@ -212,32 +213,34 @@ export async function ownership(
     purpose: "PURCHASE_OWNERSHIP_VERIFICATION",
   } as const;
   if (!v.proof) return auth.verification.request(context);
-  return auth.store.atomic(async (tx) => {
-    await lockEvent(tx, row.event_id);
-    await current(tx, a, true);
-    const latest = await lookup(tx);
-    if (
-      !latest ||
-      latest.email !== row.email ||
-      !(await auth.verification.consume(tx, context, v.proof!))
-    )
-      return false;
-    const saved = await tx.one<{ guest_id: string; version: number }>(
-      "UPDATE purchases SET account_customer_id=$1,updated_at=clock_timestamp(),version=version+1 WHERE id=$2 AND account_customer_id IS NULL RETURNING guest_id,version",
-      a.id,
-      id,
-    );
-    if (!saved) throw new ConflictError();
-    await tx.rows(
-      "UPDATE guest_sessions SET revoked_at=clock_timestamp() WHERE id=$1 RETURNING id",
-      saved.guest_id,
-    );
-    await AuditService.record(tx, trace(requestId), {
-      resource: "purchase",
-      action: "purchase.linked",
-      id,
-      after: { version: saved.version },
+  const link = () =>
+    auth.store.atomic(async (tx) => {
+      await lockEvent(tx, row.event_id);
+      await current(tx, a, true);
+      const latest = await lookup(tx);
+      if (
+        !latest ||
+        latest.email !== row.email ||
+        !(await auth.verification.consume(tx, context, v.proof!))
+      )
+        return false;
+      const saved = await tx.one<{ guest_id: string; version: number }>(
+        "UPDATE purchases SET account_customer_id=$1,updated_at=clock_timestamp(),version=version+1 WHERE id=$2 AND account_customer_id IS NULL RETURNING guest_id,version",
+        a.id,
+        id,
+      );
+      if (!saved) throw new ConflictError();
+      await tx.rows(
+        "UPDATE guest_sessions SET revoked_at=clock_timestamp() WHERE id=$1 RETURNING id",
+        saved.guest_id,
+      );
+      await AuditService.record(tx, trace(requestId), {
+        resource: "purchase",
+        action: "purchase.linked",
+        id,
+        after: { version: saved.version },
+      });
+      return true;
     });
-    return true;
-  });
+  return retryOnDeadlock(link);
 }

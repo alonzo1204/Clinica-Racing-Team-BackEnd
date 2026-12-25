@@ -1,3 +1,4 @@
+import { up as hardening } from "../../src/database/migrations/202612240005-auth-hardening.js";
 import { up as tickets } from "../../src/database/migrations/202612230009-tickets.js";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
@@ -100,6 +101,7 @@ describe.skipIf(!existsSync(".env.test"))("MP08 raffles", () => {
     await db.query("CREATE SCHEMA " + schema);
     const context = db.getQueryInterface();
     await identity({ context });
+    await hardening({ context });
     await business({ context });
     await workshop({ context });
     await catalog({ context });

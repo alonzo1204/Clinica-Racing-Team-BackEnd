@@ -10,6 +10,7 @@ import { AuditService } from "../audit/audit.service.js";
 import { render } from "./templates.js";
 import type { Principal, CustomerIdentity } from "../purchases/identity.js";
 import { detail } from "../purchases/orders.js";
+import { retryOnDeadlock } from "../../shared/retry.js";
 import type { Channel, Context } from "../verification/provider.js";
 
 type Recovery = { code: string; channel: Channel };
@@ -66,27 +67,29 @@ export async function exchange(
   ip: string,
   requestId: string,
 ) {
-  const result = await auth.store.atomic(async (tx) => {
-    const p = await historical(tx, v, ip, true);
-    if (!p || !(await auth.verification.consume(tx, p.context, v.proof)))
-      return null;
-    await tx.rows(
-      "UPDATE purchase_access_grants SET revoked_at=clock_timestamp() WHERE purchase_id=$1 AND revoked_at IS NULL RETURNING id",
-      p.id,
-    );
-    const token = opaque();
-    const grant = await tx.one<{ expiresAt: Date }>(
-      `INSERT INTO purchase_access_grants(purchase_id,token_digest,expires_at) VALUES($1,$2,clock_timestamp()+interval '15 minutes') RETURNING expires_at AS "expiresAt"`,
-      p.id,
-      digest(token),
-    );
-    await AuditService.record(tx, trace(requestId), {
-      resource: "purchase_access",
-      action: "purchase_access.created",
-      id: p.id,
+  const redeem = () =>
+    auth.store.atomic(async (tx) => {
+      const p = await historical(tx, v, ip, true);
+      if (!p || !(await auth.verification.consume(tx, p.context, v.proof)))
+        return null;
+      await tx.rows(
+        "UPDATE purchase_access_grants SET revoked_at=clock_timestamp() WHERE purchase_id=$1 AND revoked_at IS NULL RETURNING id",
+        p.id,
+      );
+      const token = opaque();
+      const grant = await tx.one<{ expiresAt: Date }>(
+        `INSERT INTO purchase_access_grants(purchase_id,token_digest,expires_at) VALUES($1,$2,clock_timestamp()+interval '15 minutes') RETURNING expires_at AS "expiresAt"`,
+        p.id,
+        digest(token),
+      );
+      await AuditService.record(tx, trace(requestId), {
+        resource: "purchase_access",
+        action: "purchase_access.created",
+        id: p.id,
+      });
+      return { purchaseId: p.id, token, expiresAt: grant!.expiresAt };
     });
-    return { purchaseId: p.id, token, expiresAt: grant!.expiresAt };
-  });
+  const result = await retryOnDeadlock(redeem);
   // A rejected challenge must commit the failed attempt counter.
   if (!result) throw new UnauthorizedError();
   return result;

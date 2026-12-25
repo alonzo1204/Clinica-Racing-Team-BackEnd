@@ -4346,7 +4346,7 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "enum": ["UNMATCHED", "REVIEW", "CONSUMED"]
+              "enum": ["UNMATCHED", "REVIEW", "CONSUMED", "VOIDED"]
             }
           }
         ],
@@ -4386,7 +4386,12 @@
                               },
                               "status": {
                                 "type": "string",
-                                "enum": ["UNMATCHED", "REVIEW", "CONSUMED"]
+                                "enum": [
+                                  "UNMATCHED",
+                                  "REVIEW",
+                                  "CONSUMED",
+                                  "VOIDED"
+                                ]
                               },
                               "amount": {
                                 "type": "string",
@@ -4468,6 +4473,41 @@
                     "data": {
                       "type": "object",
                       "properties": {
+                        "voiding": {
+                          "type": ["object", "null"],
+                          "properties": {
+                            "actorId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "reason": {
+                              "type": "string",
+                              "enum": [
+                                "WRONG_AMOUNT",
+                                "WRONG_REFERENCE",
+                                "WRONG_DESTINATION",
+                                "WRONG_DATE",
+                                "DUPLICATE_ENTRY",
+                                "NOT_IN_STATEMENT"
+                              ]
+                            },
+                            "note": {
+                              "type": "string"
+                            },
+                            "previousStatus": {
+                              "type": "string",
+                              "enum": ["UNMATCHED", "REVIEW"]
+                            },
+                            "requestId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "at": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          }
+                        },
                         "id": { "type": "string", "format": "uuid" },
                         "version": { "type": "integer", "minimum": 1 },
                         "method_id": { "type": "string", "format": "uuid" },
@@ -4481,7 +4521,7 @@
                         },
                         "status": {
                           "type": "string",
-                          "enum": ["UNMATCHED", "REVIEW", "CONSUMED"]
+                          "enum": ["UNMATCHED", "REVIEW", "CONSUMED", "VOIDED"]
                         },
                         "amount": {
                           "type": "string",
@@ -4794,6 +4834,135 @@
         }
       }
     },
+    "/admin/payment-movements/{id}/void": {
+      "post": {
+        "summary": "Void a manual, unconsumed movement (payment.void). Nothing is deleted",
+        "security": [
+          {
+            "adminJWT": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          },
+          {
+            "$ref": "#/components/parameters/CSRF"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "const": true
+                    },
+                    "meta": {
+                      "type": "object"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": ["VOIDED"]
+                        },
+                        "version": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      },
+                      "required": ["id", "status", "version"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "meta", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Business400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Business401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Business403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Business404"
+          },
+          "409": {
+            "$ref": "#/components/responses/Business409"
+          },
+          "413": {
+            "$ref": "#/components/responses/Business413"
+          },
+          "415": {
+            "$ref": "#/components/responses/Business415"
+          },
+          "429": {
+            "$ref": "#/components/responses/Business429"
+          },
+          "503": {
+            "$ref": "#/components/responses/Business503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "reason": {
+                    "type": "string",
+                    "enum": [
+                      "WRONG_AMOUNT",
+                      "WRONG_REFERENCE",
+                      "WRONG_DESTINATION",
+                      "WRONG_DATE",
+                      "DUPLICATE_ENTRY",
+                      "NOT_IN_STATEMENT"
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 200
+                  }
+                },
+                "required": ["version", "reason", "note"],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
     "/admin/payment-cases": {
       "get": {
         "summary": "Review queue (finance.read)",
@@ -4995,7 +5164,8 @@
                       "CLAIM",
                       "DISMISS_DUPLICATE",
                       "ESCALATED_FOR_REFUND",
-                      "NO_MATCH_CONFIRMED"
+                      "NO_MATCH_CONFIRMED",
+                      "RELEASE"
                     ]
                   }
                 },
@@ -5636,6 +5806,9 @@
           }
         },
         "responses": {
+          "429": {
+            "description": "Too many attempts for this address or account"
+          },
           "200": {
             "description": "Success",
             "headers": {

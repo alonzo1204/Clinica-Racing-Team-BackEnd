@@ -53,6 +53,8 @@ export function tesseract(binary: string): OcrEngine {
             SystemRoot: process.env.SystemRoot,
             PATH: process.env.PATH,
             TESSDATA_PREFIX: process.env.TESSDATA_PREFIX,
+            // One recognition uses one CPU.
+            OMP_THREAD_LIMIT: "1",
           },
         });
         const chunks: Buffer[] = [];

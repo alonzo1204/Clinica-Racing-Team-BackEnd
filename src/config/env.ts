@@ -25,7 +25,39 @@ const origin = z
   });
 const secret = z.string().regex(/^[a-f0-9]{64}$/);
 const loopback = ["127.0.0.1", "::1", "localhost"];
+const flag = z
+  .enum(["true", "false"])
+  .default("false")
+  .transform((s) => s === "true");
+const optional = (pattern: RegExp) => z.string().regex(pattern).default("");
+export const isLoopback = (host: string) => loopback.includes(host);
+// Railway private networking is already encrypted (WireGuard) and never leaves
+// the project, so it is the one remote target that may skip TLS.
+const isPrivateNetwork = (host: string) => host.endsWith(".railway.internal");
 const schema = z.object({
+  DB_POOL_MAX: z
+    .string()
+    .regex(/^([2-9]|[1-4]\d|50)?$/)
+    .transform((s) => (s ? Number(s) : undefined))
+    .optional(),
+  // Where the client address comes from. Railway documents X-Real-IP.
+  CLIENT_IP_SOURCE: z.enum(["socket", "x-real-ip"]).default("socket"),
+  EMAIL_ENABLED: flag,
+  RESEND_API_KEY: optional(/^[A-Za-z0-9_-]{0,200}$/),
+  EMAIL_FROM: optional(
+    /^(|[^<>\r\n@]{1,60} <[^<>@\s]+@[^<>@\s]+>|[^<>@\s]+@[^<>@\s]+)$/,
+  ),
+  SMS_ENABLED: flag,
+  TWILIO_ACCOUNT_SID: optional(/^(AC[a-f0-9]{32})?$/),
+  TWILIO_API_KEY_SID: optional(/^(SK[a-f0-9]{32})?$/),
+  TWILIO_API_KEY_SECRET: optional(/^[A-Za-z0-9]{0,100}$/),
+  TWILIO_FROM: optional(/^(\+[1-9]\d{6,14})?$/),
+  TWILIO_MESSAGING_SERVICE_SID: optional(/^(MG[a-f0-9]{32})?$/),
+  SMS_ALLOWED_PREFIXES: z
+    .string()
+    .default("+51")
+    .transform((s) => s.split(",").map((x) => x.trim()))
+    .pipe(z.array(z.string().regex(/^\+[1-9]\d{0,4}$/)).min(1)),
   // Allowed gap between declared and verified payment time, manual review only.
   RECONCILIATION_TIME_TOLERANCE_SECONDS: z
     .string()
@@ -129,9 +161,40 @@ export function assertTestTarget(c: Config) {
   )
     throw new Error("Unauthorized test database");
 }
+// DATABASE_URL is an alternative spelling of the DB_* variables. Both may be
+// present only when they name exactly the same database.
+function withDatabaseUrl(values: Record<string, string | undefined>) {
+  const raw = values.DATABASE_URL?.trim();
+  if (!raw) return values;
+  let parts: Record<string, string>;
+  try {
+    const url = new URL(raw);
+    if (
+      !["postgres:", "postgresql:"].includes(url.protocol) ||
+      url.search ||
+      url.hash
+    )
+      throw Error();
+    parts = {
+      DB_HOST: url.hostname.replace(/^\[|\]$/g, ""),
+      DB_PORT: url.port || "5432",
+      DB_NAME: decodeURIComponent(url.pathname.slice(1)),
+      DB_USER: decodeURIComponent(url.username),
+      DB_PASSWORD: decodeURIComponent(url.password),
+    };
+  } catch {
+    // The value holds a password, so it is never echoed.
+    throw new Error("Invalid configuration: DATABASE_URL");
+  }
+  for (const [key, value] of Object.entries(parts))
+    if (values[key]?.trim() && values[key] !== value)
+      throw new Error("Conflicting database configuration: " + key);
+  return { ...values, ...parts };
+}
 export function parseConfig(
   values: Record<string, string | undefined>,
 ): Config {
+  values = withDatabaseUrl(values);
   const result = schema.safeParse(values);
   if (!result.success)
     throw new Error(
@@ -147,8 +210,37 @@ export function parseConfig(
     c.CORS_ORIGINS.some((s) => !s.startsWith("https://"))
   )
     throw Error("HTTPS required");
-  if (c.NODE_ENV === "production" && !c.DB_SSL && !loopback.includes(c.DB_HOST))
+  if (
+    c.NODE_ENV === "production" &&
+    !c.DB_SSL &&
+    !isLoopback(c.DB_HOST) &&
+    !isPrivateNetwork(c.DB_HOST)
+  )
     throw Error("Database TLS required");
+  // A workstation must never reach a cloud database by accident: the host
+  // decides, not the environment name.
+  if (
+    c.NODE_ENV === "development" &&
+    !isLoopback(c.DB_HOST) &&
+    values.ALLOW_REMOTE_DATABASE !== "true"
+  )
+    throw Error("Development requires a local database");
+  if (
+    c.EMAIL_ENABLED &&
+    !(c.RESEND_API_KEY && c.EMAIL_FROM && c.PUBLIC_SITE_ORIGIN)
+  )
+    throw Error("Invalid configuration: email");
+  if (
+    c.SMS_ENABLED &&
+    !(
+      c.TWILIO_ACCOUNT_SID &&
+      c.TWILIO_API_KEY_SID &&
+      c.TWILIO_API_KEY_SECRET &&
+      !c.TWILIO_FROM !== !c.TWILIO_MESSAGING_SERVICE_SID &&
+      c.SMS_DAILY_LIMIT > 0
+    )
+  )
+    throw Error("Invalid configuration: sms");
   if (c.NODE_ENV === "test") assertTestTarget(c);
   else if (
     c.DB_NAME.endsWith("_test") ||
@@ -158,10 +250,25 @@ export function parseConfig(
     throw new Error("Database environment mismatch");
   return c;
 }
+// A cloud database is used from inside the platform. Anywhere else it takes a
+// deliberate variable, whatever NODE_ENV says.
+export function assertHostAllowed(
+  c: Config,
+  env: Record<string, string | undefined>,
+) {
+  if (
+    !isLoopback(c.DB_HOST) &&
+    !env.RAILWAY_ENVIRONMENT_ID &&
+    env.ALLOW_REMOTE_DATABASE !== "true"
+  )
+    throw new Error("Remote database not authorized on this machine");
+  return c;
+}
 export function readConfig() {
   const file = process.env.NODE_ENV === "test" ? ".env.test" : ".env";
-  return parseConfig({
+  const values = {
     ...(existsSync(file) ? parseEnv(readFileSync(file, "utf8")) : {}),
     ...process.env,
-  });
+  };
+  return assertHostAllowed(parseConfig(values), values);
 }

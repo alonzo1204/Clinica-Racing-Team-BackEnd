@@ -20,6 +20,8 @@ import type { MediaService } from "../media/media.service.js";
 import { CustomerIdentity, current, type Principal } from "./identity.js";
 import { buy, cancel, detail, orders, startGuest } from "./orders.js";
 import { publicMethods } from "./methods.js";
+import { trust } from "../identity/throttle.js";
+import { background } from "../../shared/background.js";
 import { evidence, ownership, submit } from "./payments.js";
 import * as s from "./schema.js";
 const cookie = "__Host-crt-customer-refresh";
@@ -148,8 +150,10 @@ export function customerRoutes(
       challenges,
       body(s.register),
       async (req, res) => {
-        await auth.request(res.locals.input.body, req.ip ?? "unknown", forgot);
+        const input = res.locals.input.body;
+        const ip = req.ip ?? "unknown";
         success(res.status(202), accepted);
+        background(() => auth.request(input, ip, forgot));
       },
     );
   r.post("/auth/activate", challenges, body(s.activation), async (req, res) =>
@@ -162,15 +166,16 @@ export function customerRoutes(
       ),
     ),
   );
-  r.post("/auth/recover", challenges, body(s.recovery), async (req, res) =>
-    confirmed(
-      res,
-      await auth.recover(res.locals.input.body, req.ip ?? "unknown"),
-    ),
-  );
-  r.post("/auth/login", credentials, body(s.login), async (_req, res) => {
+  r.post("/auth/recover", challenges, body(s.recovery), async (req, res) => {
+    const input = res.locals.input.body;
+    const ip = req.ip ?? "unknown";
+    const ok = await auth.recover(input, ip);
+    if (ok) await trust(store, "customer", input.email, ip);
+    confirmed(res, ok);
+  });
+  r.post("/auth/login", credentials, body(s.login), async (req, res) => {
     const v = res.locals.input.body;
-    grant(res, await auth.login(v.email, v.password));
+    grant(res, await auth.login(v.email, v.password, req.ip ?? "unknown"));
   });
   r.post("/auth/refresh", limit(30), async (req, res) => {
     const raw = parse(req.get("Cookie") ?? "")[cookie];

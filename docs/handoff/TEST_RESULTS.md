@@ -1,15 +1,20 @@
-# BE-MP-17 · Resultados locales
+# BE-MP-18 · Resultados locales
 
-PostgreSQL 18.4 efímero aislado en 127.0.0.1:55432. typecheck, ESLint, Prettier (fin de línea auto), build y `npm ci` en copia limpia correctos. Suite completa con 3 procesos: 18 archivos y 149 pruebas aprobadas; 1 archivo con 1 prueba omitida (OCR real, sin Tesseract). Línea base previa: 142 y 1 omitida. Incluye concurrencia, caídas de procesos (SIGKILL), permisos y contrato OpenAPI frente a rutas registradas.
+PostgreSQL 18.4 desechable en 127.0.0.1:55432. Proveedores siempre con `fetch` simulado; nada contra Railway.
 
-Fuera de la suite, sobre la misma base desechable:
+- typecheck, ESLint, Prettier (fin de línea auto) y build correctos.
+- Suite: 21 archivos y 186 pruebas aprobadas; 1 omitida (OCR real, sin Tesseract local). Línea base: 148, 1 fallo por tiempo y 1 omitida.
+- Con la máquina cargada hubo ejecuciones con hasta 4 fallos por tiempo agotado (commerce y procesos hijos); aislados y en la ejecución final pasaron.
+- Incluye migración de vacío a 18, reversión completa y reaplicación, contrato OpenAPI, anulación contra aprobación concurrente y rechazo de comandos destructivos remotos.
+- Base de desarrollo permanente, solo lectura: 16 migraciones, incluida 202612240004.
+- npm audit (producción): 2 moderadas (uuid vía sequelize).
 
-- Migración desde vacío, reversión de las 16 y reaplicación, con `dist` y `tsx`.
-- Restauración de la copia de desarrollo previa a MP-16 (14 migraciones) y actualización a 16 sin cambios en filas existentes; la 202612240004 se revirtió y reaplicó antes de añadirle el índice (con el índice la cubre la suite).
-- API, scheduler y worker compilados: `/health/automation` 503, 200 y 503 tras matar ambos; `/health/ready` 503 con la base detenida.
-- Instalación `npm ci --omit=dev` con migrador operativo, antes del override de semver.
-- Rendimiento en [PERFORMANCE_BASELINE](PERFORMANCE_BASELINE.md).
+Revisión con Opus (solo lectura): sin críticos; 2 altos, 5 medios y 4 bajos. Corregidos 10; el de reversión de configuración quedó documentado.
 
-npm audit: 2 moderadas (uuid vía sequelize). No ejecutado: OCR real, imagen Docker, proveedores reales, carga concurrente.
+## CI (GitHub Actions)
 
-Una revisión con Opus (solo lectura) no halló críticos; de sus 3 altos se corrigieron 2 y la anulación de movimientos queda para decisión.
+Trabajos `check` e `image` aprobados en el commit e3e8572. En la imagen: Tesseract con `spa`, un comprobante sintético reconocido en 222 ms (proceso padre 79 MB), migración, arranque de API, scheduler y worker, health live/ready/automation y apagado ordenado. Memoria en reposo: API 91 MiB, scheduler 69 MiB, worker 71 MiB.
+
+La primera ejecución de `image` falló: con `npm start`, `SIGTERM` no llegaba al apagado ordenado. Se arranca con `node` directamente.
+
+No ejecutado: Docker en local, Railway, proveedores reales, carga.

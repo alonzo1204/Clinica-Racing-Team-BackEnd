@@ -4,7 +4,7 @@ import { success } from "../../shared/http/response.js";
 import { NotFoundError } from "../../shared/errors/http.js";
 import { validate } from "../../shared/validation/request.js";
 import type { Store } from "../identity/store.js";
-import { recordMovement, resolve } from "./movements.js";
+import { recordMovement, resolve, voidMovement } from "./movements.js";
 import { decide } from "./service.js";
 import * as s from "./schema.js";
 const params = z.strictObject({ id: z.uuid() });
@@ -16,11 +16,11 @@ const summary = `SELECT
 (SELECT count(*)::int FROM raffle_tickets WHERE event_id=e.id AND assigned_at IS NOT NULL) AS "assignedTickets",
 (SELECT coalesce(sum(units-emitted),0)::int FROM ticket_entitlements WHERE event_id=e.id) AS "pendingLegacyUnits",
 (SELECT count(*)::int FROM ticket_entitlements WHERE event_id=e.id AND emitted<units) AS "pendingLegacyRights",
-(SELECT count(*)::int FROM payment_movements WHERE status<>'CONSUMED') AS "globalUnreconciled",
+(SELECT count(*)::int FROM payment_movements WHERE status NOT IN ('CONSUMED','VOIDED')) AS "globalUnreconciled",
 (SELECT count(*)::int FROM payment_reconciliation_cases WHERE reason='DUPLICATE') AS "globalDuplicates",
 (SELECT count(*)::int FROM payment_reconciliation_cases c JOIN purchases p ON p.id=c.purchase_id WHERE p.event_id=e.id AND c.reason='DUPLICATE') AS duplicates,
 (SELECT count(*)::int FROM payment_reconciliation_cases c JOIN purchases p ON p.id=c.purchase_id WHERE p.event_id=e.id AND c.status<>'RESOLVED') AS exceptions,
-(SELECT count(distinct m.id)::int FROM payment_movements m JOIN payment_reconciliation_cases c ON c.movement_id=m.id JOIN purchases p ON p.id=c.purchase_id WHERE p.event_id=e.id AND m.status<>'CONSUMED') AS unreconciled
+(SELECT count(distinct m.id)::int FROM payment_movements m JOIN payment_reconciliation_cases c ON c.movement_id=m.id JOIN purchases p ON p.id=c.purchase_id WHERE p.event_id=e.id AND m.status NOT IN ('CONSUMED','VOIDED')) AS unreconciled
 FROM raffle_events e WHERE e.id=$1`;
 export function adminFinance(
   store: Store,
@@ -43,6 +43,24 @@ export function adminFinance(
           store,
           res.locals.actor,
           res.locals.requestId,
+          res.locals.input.body,
+        ),
+      );
+    },
+  );
+  r.post(
+    "/payment-movements/:id/void",
+    label,
+    permit("payment.void"),
+    validate(z.object({ params, body: s.voiding })),
+    async (_, res) => {
+      success(
+        res,
+        await voidMovement(
+          store,
+          res.locals.actor,
+          res.locals.requestId,
+          res.locals.input.params.id,
           res.locals.input.body,
         ),
       );
@@ -116,7 +134,10 @@ ORDER BY (status='RESOLVED'),priority DESC,detected_at,id LIMIT $2 OFFSET $3`
       validate(z.object({ params })),
       async (_, res) => {
         const row = await store.one(
-          report ? summary : "SELECT * FROM payment_movements WHERE id=$1",
+          report
+            ? summary
+            : `SELECT m.*,CASE WHEN v.movement_id IS NOT NULL THEN jsonb_build_object('actorId',v.actor_id,'reason',v.reason,'note',v.note,'previousStatus',v.previous_status,'requestId',v.request_id,'at',v.created_at) END AS "voiding"
+FROM payment_movements m LEFT JOIN payment_movement_voids v ON v.movement_id=m.id WHERE m.id=$1`,
           res.locals.input.params.id,
         );
         if (!row) throw new NotFoundError();

@@ -14,6 +14,7 @@ import {
   dispatch,
   legacyReady,
   recoverInterrupted,
+  type Adapter,
 } from "../delivery/processor.js";
 import { reconcilePending } from "../finance/auto.js";
 import type { OcrEngine } from "../ocr/engine.js";
@@ -31,6 +32,7 @@ export type Context = {
   media?: MediaService;
   providers?: Providers;
   ocr?: OcrEngine;
+  email?: Adapter;
 };
 export type Handler = (ctx: Context) => Promise<Effects>;
 // Services that open their own transactions receive a store that fences each one.
@@ -193,12 +195,12 @@ export const handlers: Record<string, Handler> = {
       ctx.lease.job.batch_size,
     ),
   }),
-  // Real providers stay disabled. Without an adapter the dispatcher only
-  // records the disabled outcome and never contacts an external service.
+  // Without an enabled provider the dispatcher only records the disabled
+  // outcome and never contacts an external service.
   "delivery.dispatch": async (ctx) => ({
     attempted: await dispatch(
       new FencedStore(ctx),
-      undefined,
+      ctx.email,
       ctx.lease.job.batch_size,
     ),
   }),

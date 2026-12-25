@@ -1,10 +1,10 @@
-# BE-MP-17 · Estado final del backend
+# BE-MP-18 · Estado final del backend
 
 [Producción](PRODUCTION_READINESS.md) · [Seguridad](SECURITY_AUDIT.md) · [Rendimiento](PERFORMANCE_BASELINE.md) · [Operación](OPERATIONS_RUNBOOK.md) · [Integración frontend](FRONTEND_INTEGRATION_GUIDE.md)
 
 | Veredicto | Resultado |
 |---|---|
-| Implementación del backend completa | **NO**: faltan adaptadores de almacenamiento privado de producción, correo y SMS |
+| Implementación del backend completa | **NO**: falta el adaptador de almacenamiento de producción (R2 sin aprobar) |
 | Listo para integrar el frontend | **SÍ**, contra desarrollo y con los límites indicados en la guía |
 | Listo para desplegar en producción | **NO** |
 
@@ -16,24 +16,24 @@ COMPLETE: implementada y probada localmente. COMPLETE_WITH_CONFIGURATION: códig
 |---|---|---|
 | Autenticación y autorización | COMPLETE | |
 | Roles y permisos | COMPLETE | Matriz cerrada owner, auditor, operator |
-| Cuentas de clientes | BLOCKED | Alta y recuperación exigen correo real |
-| Verificación de correo y SMS OTP | BLOCKED | Motor probado con adaptadores de prueba; no hay adaptador real |
+| Cuentas de clientes | COMPLETE_WITH_CONFIGURATION | Resend sin configurar |
+| Verificación de correo y SMS OTP | COMPLETE_WITH_CONFIGURATION | Resend y Twilio probados solo con simulación |
 | Catálogos de motocicletas y productos | COMPLETE_WITH_CONFIGURATION | Imágenes requieren almacenamiento de producción |
 | Gestión de servicios y CMS | COMPLETE_WITH_CONFIGURATION | Igual que catálogos |
 | Flujo comercial por WhatsApp | COMPLETE_WITH_CONFIGURATION | Enlaces wa.me; definir número en ajustes. Sin API de WhatsApp |
 | Ciclo de vida de sorteos | COMPLETE | D14 y reglas comerciales pendientes |
 | Compra y reserva | COMPLETE | Invitado sin proveedores; cliente registrado requiere correo |
 | Evidencia de pago | BLOCKED | Sin almacenamiento privado de producción responde 503 |
-| Aprobación manual | PARTIAL | No existe anulación de un movimiento mal digitado (regla MP-11) |
+| Aprobación manual | COMPLETE | Con anulación auditada |
 | Conciliación independiente de proveedor | COMPLETE | Aprobación automática solo en pruebas aisladas |
 | PayCap | STANDBY | Sin contrato verificable |
-| OCR | COMPLETE_WITH_CONFIGURATION | Tesseract no instalado; reconocimiento real sin probar |
+| OCR | COMPLETE_WITH_CONFIGURATION | Incluido en la imagen; desactivado |
 | Generación de tickets | COMPLETE | |
 | Selección de ganadores | COMPLETE | Correspondencia externa (EXTERNAL_RESULT) pendiente |
-| Notificaciones | BLOCKED | Sin canal real quedan DISABLED |
+| Notificaciones | COMPLETE_WITH_CONFIGURATION | Deshabilitadas |
 | Automatización persistente | COMPLETE | |
 | Incidentes y recuperación | COMPLETE | |
-| Monitoreo operativo | PARTIAL | Contrato externo listo; ningún monitor configurado |
+| Monitoreo operativo | PARTIAL | Uptime Kuma sin desplegar |
 | Telegram | COMPLETE_WITH_CONFIGURATION | Deshabilitado; sin mensajes reales |
 | APIs administrativas | COMPLETE | |
 

@@ -21,6 +21,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
@@ -33,3 +34,23 @@ jobs:
         env:
           DB_PASSWORD: ephemeral-ci-only
       - run: npm run build
+  image:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: crt_smoke
+          POSTGRES_DB: crt_smoke
+          POSTGRES_PASSWORD: ephemeral-ci-only
+        ports: ["55432:5432"]
+        options: --health-cmd "pg_isready -U crt_smoke -d crt_smoke" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: docker build -t crt-backend:ci .
+      - run: bash scripts/smoke-image.sh crt-backend:ci

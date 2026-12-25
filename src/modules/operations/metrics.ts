@@ -28,8 +28,8 @@ export async function metrics(store: Store) {
   );
   const automations = await store.rows(
     `SELECT d.code,d.enabled,d.next_run_at AS "nextRunAt",
- (SELECT max(finished_at) FROM automation_jobs j WHERE j.definition_code=d.code AND j.status='COMPLETED') AS "lastSuccessAt",
- (SELECT max(finished_at) FROM automation_jobs j WHERE j.definition_code=d.code AND j.status='FAILED') AS "lastFailureAt"
+ (SELECT finished_at FROM automation_jobs j WHERE j.definition_code=d.code AND j.status='COMPLETED' ORDER BY j.definition_code,j.status,j.finished_at DESC LIMIT 1) AS "lastSuccessAt",
+ (SELECT finished_at FROM automation_jobs j WHERE j.definition_code=d.code AND j.status='FAILED' ORDER BY j.definition_code,j.status,j.finished_at DESC LIMIT 1) AS "lastFailureAt"
  FROM automation_definitions d ORDER BY d.priority,d.code`,
   );
   const uncertain = await store.one(

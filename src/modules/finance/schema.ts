@@ -46,7 +46,24 @@ export const queue = page.extend({
   purchaseId: z.uuid().optional(),
 });
 export const list = page.extend({
-  status: z.enum(["UNMATCHED", "REVIEW", "CONSUMED"]).optional(),
+  status: z.enum(["UNMATCHED", "REVIEW", "CONSUMED", "VOIDED"]).optional(),
+});
+export const voiding = z.strictObject({
+  version: z.int().positive(),
+  reason: z.enum([
+    "WRONG_AMOUNT",
+    "WRONG_REFERENCE",
+    "WRONG_DESTINATION",
+    "WRONG_DATE",
+    "DUPLICATE_ENTRY",
+    "NOT_IN_STATEMENT",
+  ]),
+  note: z
+    .string()
+    .trim()
+    .min(10)
+    .max(200)
+    .regex(/^[^<>@]+$/),
 });
 export const resolution = z.strictObject({
   version: z.int().positive(),
@@ -55,5 +72,7 @@ export const resolution = z.strictObject({
     "DISMISS_DUPLICATE",
     "ESCALATED_FOR_REFUND",
     "NO_MATCH_CONFIRMED",
+    // Frees a case claimed by an administrator who can no longer work on it.
+    "RELEASE",
   ]),
 });

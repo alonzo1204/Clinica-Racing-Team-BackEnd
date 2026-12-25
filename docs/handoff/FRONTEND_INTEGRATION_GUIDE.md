@@ -39,7 +39,15 @@ El contrato es [openapi.json](../../openapi.json) (OpenAPI 3.1). Una prueba comp
 
 ## Qué no funciona todavía
 
-Sin proveedores de correo y SMS no se puede activar una cuenta de cliente, verificar contactos ni recuperar acceso de invitado, tampoco en desarrollo. El recorrido de invitado hasta enviar el comprobante sí funciona en desarrollo. En producción las cargas de archivos responden 503.
+Mientras no se activen Resend y Twilio no se puede activar una cuenta de cliente, verificar contactos ni recuperar acceso de invitado, tampoco en desarrollo. El recorrido de invitado hasta enviar el comprobante sí funciona en desarrollo. En producción las cargas de archivos responden 503.
+
+## Cambios de contrato en BE-MP-18
+
+- `POST /admin/payment-movements/{id}/void` con `version`, `reason` y `note` (permiso `payment.void`); estado nuevo `VOIDED`, que también es filtro del listado, y `voiding` en el detalle. Actualizar clientes con enumeraciones cerradas.
+- `RELEASE` en la resolución de casos cuyo revisor está desactivado.
+- El ingreso puede responder 429 por cuenta además de por IP.
+- Registro, olvido y acceso de invitado responden antes de enviar.
+- El canal `EMAIL_LINK` envía un código para pegar, no un enlace con el código.
 
 ## Cambios de contrato en BE-MP-17
 

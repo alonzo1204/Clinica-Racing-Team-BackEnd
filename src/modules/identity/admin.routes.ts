@@ -22,8 +22,10 @@ import {
 import { success } from "../../shared/http/response.js";
 import { validate } from "../../shared/validation/request.js";
 import { Verification } from "../verification/engine.js";
+import { background } from "../../shared/background.js";
 import type { Providers } from "../verification/provider.js";
 import { Store } from "./store.js";
+import { trust } from "./throttle.js";
 import {
   authorize,
   permissions,
@@ -104,7 +106,11 @@ export function adminRoutes(
     async (req, res) => {
       grant(
         res,
-        await sessions.login(res.locals.input.body.email, req.body.password),
+        await sessions.login(
+          res.locals.input.body.email,
+          req.body.password,
+          ip(req),
+        ),
       );
     },
   );
@@ -122,9 +128,10 @@ export function adminRoutes(
       const address = res.locals.input.body.email;
       const source = ip(req);
       success(res, accepted);
-      void identity
-        .forgot(address, source)
-        .catch(() => store.event("recovery.failed").catch(() => undefined));
+      background(
+        () => identity.forgot(address, source),
+        () => store.event("recovery.failed"),
+      );
     },
   );
   router.post(
@@ -143,6 +150,7 @@ export function adminRoutes(
         ))
       )
         throw new ValidationError();
+      await trust(store, "admin", data.email, ip(req));
       success(res, accepted);
     },
   );
